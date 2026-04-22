@@ -1,0 +1,81 @@
+﻿@using DAL.Models
+@model Commons.Models.Page<DAL.Models.Creditos>
+
+<box-header title="Listado">
+    <box-search update-div="tablaPrestamos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearSolicitudPrestamo()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Solicita Nuevo Prestamo</span></i>
+            </a>
+        </div>
+    </box-search>
+</box-header>
+<box-body table="true">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>
+                    Estado
+                </th>
+                <th>
+                    Entidad
+                </th>
+                <th>
+                    Convenio
+                </th>
+                <th>
+                    Desde
+                </th>
+                <th>
+                    Hasta
+                </th>
+                <th>
+                    Valor Cuota
+                </th>
+                <th>
+                    Descontado
+                </th>
+                <th>
+                    Cuotas Descontadas
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Estado)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Entidad)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Numero)
+                    </td>
+                    <td>
+                        @item.Desde.ToString("dd/MM/yyyy")
+                    </td>
+                    <td>
+                        @item.Hasta.ToString("dd/MM/yyyy")
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ValorCuota)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Descontado)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Cuotas)
+                    </td>
+                    <td>
+                        <a onclick="printResumen(@item.Id)" title="Resumen" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</box-body>
+<box-footer page-update-div="tablaPrestamos"></box-footer>
+<modal title="Impresion de Resumen" function="printResumen" load-url="/Prestamos/Resumen/" size="Large"></modal>
+<modal title="Solicitud de Nuevo Prestamo" function="crearSolicitudPrestamo" load-url="/Prestamos/_Create/" size="Large"></modal>

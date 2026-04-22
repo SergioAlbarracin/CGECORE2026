@@ -1,0 +1,64 @@
+﻿@using DAL.Models
+@model List<DAL.Models.RecibosAlquilerDTO>
+
+<box color="Success">
+    <box-header title="Recibos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearRecibo('?Id=@ViewBag.ContratoId')" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Agregar Recibo</span></i>
+            </a>
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.ContratoId" name="ContratoId" />
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RecibosDataTable"></table>
+    </div>
+</box>
+<script type="text/javascript">
+$(function () {
+    var RecibosTable = $('#RecibosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("RecibosDataTable")',
+                    type: "POST",
+                    data: {
+                        id: @ViewBag.ContratoId
+                    },
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Periodo", title: "Periodo"},
+                    { data: "ImporteComprobante", title: "$ Comprobante"},
+                    { data: "ImporteMaximo", title: "Tope Escala" },
+                    { data: "Importe", title: "a Reintegrar" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Recibo' onclick="editBinario(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Recibo Digitalizado' href="/Alquileres/_VerReciboDigitalizado/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agregar Recibo" function="crearRecibo" load-url="/Alquileres/_CreateRecibo/" size="Large"></modal>
+<modal title="Editar Recibo" function="editRecibo" load-url="/Alquileres/_EditRecibo/" size="Large"></modal>

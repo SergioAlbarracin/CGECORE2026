@@ -1,0 +1,36 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ElevacionCGEViaticos
+@{
+    ViewData["Title"] = "Edicion de Datos de O/P";
+}
+    <form asp-action="_CompletaDatos">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="table">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Nro O/P</label>
+                                <input asp-for="NumeroOP" class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Ejercicio O/P</label>
+                                <input asp-for="AnoOP" class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Fecha O/P</label>
+                                <input asp-for="ConfeccionOP" class="form-control" type="date">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                        <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                    </div>
+                </div>
+    </form>

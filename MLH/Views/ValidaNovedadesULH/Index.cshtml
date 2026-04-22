@@ -1,0 +1,122 @@
+﻿@model IList<DAL.Models.PersonasConceptosDTO>
+
+@{
+    ViewData["Title"] = "Validacion de Novedades de ULH";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Novedades de ULH">
+        <div class="input-group input-group-sm pull-right" style="max-width: 500px;">
+            <div class="col-md-2 text-right" style="vertical-align: central">
+                <h5><b>Estado:</b></h5>
+            </div>
+            <div class="col-md-10">
+                <select id="estadoId" asp-items="@ViewBag.Estados" name="estado" class="pull-right"></select>
+            </div>
+        </div>
+        <div class="input-group input-group-sm pull-right" style="max-width: 500px;">
+            <div class="col-md-2 text-right" style="vertical-align: central">
+                <h5><b>Unidad:</b></h5>
+            </div>
+            <div class="col-md-10">
+                <select id="unidadId" asp-items="@ViewBag.Unidades" name="unidad" class="pull-right"><option selected value="0">Todas</option></select>
+            </div>
+        </div>
+        <div class="input-group input-group-sm pull-right" style="max-width: 500px;">
+            <div class="col-md-2 text-right" style="vertical-align: central">
+                <h5><b>Periodo:</b></h5>
+            </div>
+            <div class="col-md-10">
+                <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" name="liquidacion" class="pull-right"></select>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ValidaNovedadesULHDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ValidaNovedadesULHTable;
+$(function () {
+    ValidaNovedadesULHTable = $('#ValidaNovedadesULHDataTable').DataTable({
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("ValidaNovedadesULHDataTable")',
+            type: "POST",
+            data: function (d) {
+                d.LiquidacionId = $("#liquidacionId").val(),
+                d.EstadoId = $("#estadoId").val(),
+                d.UnidadId = $("#unidadId").val();
+            }
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Id", title: "Id Evento" },
+            { data: "Unidad", title: "Unidad" },
+            { data: "DNI", title: "DNI" },
+            { data: "Apellido", title: "Apellido, Nombres" },
+            { data: "Concepto", title: "Concepto" },
+            { data: "Desde", title: "Desde" },
+            { data: "Hasta", title: "Hasta" },
+            { data: "Valor", title: "Valor" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-danger'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['EstadoId'] == 1) {
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaNovedad(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Aprobar Novedad' href="/ValidaNovedadesULH/Autorizar/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        action = action + `<a datatoggle='tooltip' title='Anular Novedad' href="/ValidaNovedadesULH/Delete/?Id=${row['Id']}" data-conf='Seguro de Anular Novedad?' class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                    }
+                    if (row['ConDocumentacion'] == true) {
+                        action = action + `<a datatoggle='tooltip' title='Ver Documentacion Respaldatoria' onclick="verNovedad(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-download"></i></a>`;
+                    }
+                    if (row['EstadoId'] != 2) {
+                        action = action + `<a datatoggle='tooltip' title='Rechazar Novedad' onclick="rechazaNovedad(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                    }
+                    return action;
+                }
+            }]
+    });
+    $("#liquidacionId").change(function () {
+        ValidaNovedadesULHTable.draw();
+    });
+    $("#unidadId").change(function () {
+        ValidaNovedadesULHTable.draw();
+    });
+    $("#estadoId").change(function () {
+        ValidaNovedadesULHTable.draw();
+    });
+});
+</script>
+<modal title="Rechaza Novedad" function="rechazaNovedad" load-url="/ValidaNovedadesULH/Rechaza/" size="Large"></modal>
+<modal title="Ver Documentacion Respaldatoria" function="verNovedad" load-url="/ValidaNovedadesULH/BajaDocumento/" size="Large"></modal>

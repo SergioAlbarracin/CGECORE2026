@@ -1,0 +1,133 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasSeguros
+@{
+    ViewData["Title"] = "Edita Solicitud de Seguros";
+}
+<form asp-action="_Update" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona en caso de Cambiar a @Model.Persona.Apellido, @Model.Persona.Nombres</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"CargaSeguros")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipos de Seguros</label>
+                <select asp-items="@ViewBag.Tipos" id="tiposeguro" asp-for="TipoSeguro.Id" class="form-control"><option selected>Seleccione Tipo de Seguro</option></select>
+            </div>
+        </div>
+    </div>
+    <script>
+        $('#tiposeguro').on('change', function () {
+            $.ajax({
+                url: "/DatosSeguros/_CalculaCuota",
+                data: {
+                    TipoSeguroId: $('#tiposeguro').val(),
+                    Conyuge: document.getElementById('Conyuge').checked,
+                    AmparoFamiliar: document.getElementById('AmparoFamiliar').checked,
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#valorcuota').replaceWith($('#valorcuota').html(data));
+                }
+            });
+        });
+    </script>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Conyuge" />
+                <label class="control-label">Con Conyuge</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="AmparoFamiliar" />
+                <label class="control-label">Con Amparo Familiar</label>
+            </div>
+        </div>
+    </div>
+    <script>
+        $('#Conyuge').on('change', function () {
+            $.ajax({
+                url: "/DatosSeguros/_CalculaCuota",
+                data: {
+                    TipoSeguroId: $('#tiposeguro').val(),
+                    Conyuge: document.getElementById('Conyuge').checked,
+                    AmparoFamiliar: document.getElementById('AmparoFamiliar').checked,
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#valorcuota').replaceWith($('#valorcuota').html(data));
+                }
+            });
+        });
+    </script>
+    <script>
+        $('#AmparoFamiliar').on('change', function () {
+            $.ajax({
+                url: "/DatosSeguros/_CalculaCuota",
+                data: {
+                    TipoSeguroId: $('#tiposeguro').val(),
+                    Conyuge: document.getElementById('Conyuge').checked,
+                    AmparoFamiliar: document.getElementById('AmparoFamiliar').checked,
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#valorcuota').replaceWith($('#valorcuota').html(data));
+                }
+            });
+        });
+    </script>
+    <div class="row" id="valorcuota">
+        <div class="col-md-12">
+            <div class="form-group">
+                <div class="box box-primary box-solid">
+                    <div class="box-header with-border bg-primary text-center">
+                        <h3 class="box-title">Valor de La Cuota de Acuerdo al Tipo de Seguro Seleccionado: @Model.CuotaInicial.ToString("c2")</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Observacion</label>
+                <textarea asp-for="Observaciones" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Complete La Observacion"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona Formulario Alta Beneficiario</label>
+                <input type="file" name="AltaBeneficiario" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" onclick="return confirm('Esta seguro de anular esta Solicitud?');" class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

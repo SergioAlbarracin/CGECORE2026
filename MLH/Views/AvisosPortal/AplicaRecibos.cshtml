@@ -1,0 +1,25 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Avisos
+@{
+    ViewData["Title"] = "Aplica Notificacion en Recibos";
+}
+<form asp-action="AplicaRecibos">
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxBody())
+        {
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Filtra Liquidaciones</label>
+                <select asp-items="@ViewBag.Liquidaciones" asp-for="Liquidacion.Id" class="form-control"></select>
+            </div>
+        }
+        using (Html.BoxFooter())
+        {
+            <a class="btn btn-default" asp-action="Index">Cancelar</a>
+            <input type="submit" value="Aplicar en Recibos" class="btn btn-primary pull-right" />
+        }
+    }
+</form>

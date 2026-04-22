@@ -1,0 +1,55 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Resultado de Generacion de Seguros";
+}
+<form asp-action="_GeneraSeguros">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">@ViewBag.Nombre1</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad</label>
+                        <input value="@ViewBag.Cantidad1" class="form-control" type="text">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe</label>
+                        <input value="@ViewBag.Importe1" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">@ViewBag.Nombre2</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad</label>
+                        <input value="@ViewBag.Cantidad2" class="form-control" type="text">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe</label>
+                        <input value="@ViewBag.Importe2" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    using (Html.BoxFooter())
+    {
+        <input type="submit" value="Confirmar" class="btn btn-primary pull-right" />
+    }
+</form>

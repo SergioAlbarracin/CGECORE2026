@@ -1,0 +1,157 @@
+﻿
+
+@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Estadisticas de Prestamos";
+}
+@using System.Globalization;
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<a onclick="print()" class="btn btn-primary btn-sm">
+    <i class="fa fa-print"></i><span class="hidden-xs"> Imprime Estadisticas</span>
+</a>
+<div class="row">
+    <div class="col-lg-3 col-xs-6">
+        <!-- small box -->
+        <div class="small-box bg-aqua">
+            <div class="inner">
+                <h3>@((int)ViewBag.CantidadSolicitados)</h3>
+
+                <p>Cantidad Solicitados</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-users"></i>
+            </div>
+            <a href="#" class="small-box-footer">Ver</a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-xs-6">
+        <!-- small box -->
+        <div class="small-box bg-green">
+            <div class="inner">
+                <h3>@((int)ViewBag.CantidadAnulados)</h3>
+
+                <p>Cantidad Anulados</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-trash"></i>
+            </div>
+            <a href="#" class="small-box-footer">Ver</a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-xs-6">
+        <!-- small box -->
+        <div class="small-box bg-yellow">
+            <div class="inner">
+                <h3>@ViewBag.ImportePrestado.ToString("c0", CultureInfo.GetCultureInfo("es-AR"))</h3>
+
+                <p>Importe Prestado</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-bank"></i>
+            </div>
+            <a href="#" class="small-box-footer">Ver</a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-xs-6">
+        <!-- small box -->
+        <div class="small-box bg-red">
+            <div class="inner">
+                <h3>@ViewBag.ImporteSolicitado.ToString("c0", CultureInfo.GetCultureInfo("es-AR"))</h3>
+
+                <p>Importe Solicitado</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-life-saver"></i>
+            </div>
+            <a href="#" class="small-box-footer">Ver</a>
+        </div>
+    </div>
+    <!-- ./col -->
+</div>
+<section class="ui-sortable" id="DARSSortable">
+    <div class="row">
+        <div class="col-md-6">
+            <box color="Info" class="ui-sortable-helper" style="cursor: move;">
+                <load id="PrestamosSolicitadosCantidadesBar" load-url="/EstadisticasPrestamos/_PrestamosSolicitadosCantidadesBar">
+                    <box-header title="Prestamos Solicitados en Cantidades"></box-header>
+                </load>
+            </box>
+        </div>
+        <div class="col-md-6">
+            <box color="Danger" class="ui-sortable-helper" style="cursor: move;">
+                <load id="PrestamosSolicitadosImportesBar" load-url="/EstadisticasPrestamos/_PrestamosSolicitadosImportesBar">
+                    <box-header title="Prestamos Solicitados en Pesos"></box-header>
+                </load>
+            </box>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <box color="Warning" class="ui-sortable-helper" style="cursor: move;">
+                <load id="CuotasDescontadasCantidadesBar" load-url="/EstadisticasPrestamos/_CuotasDescontadasCantidadesBar">
+                    <box-header title="Cuotas Descontadas en Cantidades"></box-header>
+                </load>
+            </box>
+        </div>
+        <div class="col-md-6">
+            <box color="Primary" class="ui-sortable-helper" style="cursor: move;">
+                <load id="CuotasDescontadasImportesBar" load-url="/EstadisticasPrestamos/_CuotasDescontadasImportesBar">
+                    <box-header title="Cuotas Descontadas en Pesos"></box-header>
+                </load>
+            </box>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <box color="Success" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine1" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine1">
+                    <box-header title="Entidad 1"></box-header>
+                </load>
+            </box>
+        </div>
+        <div class="col-md-6">
+            <box color="Info" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine2" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine2">
+                    <box-header title="Entidad 2"></box-header>
+                </load>
+            </box>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <box color="Danger" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine3" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine3">
+                    <box-header title="Entidad 3"></box-header>
+                </load>
+            </box>
+        </div>
+        <div class="col-md-6">
+            <box color="Primary" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine4" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine4">
+                    <box-header title="Entidad 4"></box-header>
+                </load>
+            </box>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <box color="Warning" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine5" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine5">
+                    <box-header title="Entidad 5"></box-header>
+                </load>
+            </box>
+        </div>
+        <div class="col-md-6">
+            <box color="Info" class="ui-sortable-helper" style="cursor: move;">
+                <load id="EvolucionEntidadLine6" load-url="/EstadisticasPrestamos/_EvolucionEntidadLine6">
+                    <box-header title="Entidad 6"></box-header>
+                </load>
+            </box>
+        </div>
+    </div>
+</section>

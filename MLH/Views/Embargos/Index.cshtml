@@ -1,0 +1,139 @@
+﻿@model IList<DAL.Models.EmbargosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Embargos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Embargos">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoEmbargo()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Embargo</span>
+            </a>
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+            <a onclick="reporteEmbargos('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-success btn-sm">
+                <i class="fa fa-print"><span class="hidden-xs"> Reporte</span></i>
+            </a>
+            <a onclick="reporteActivaciones('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-info btn-sm">
+                <i class="fa fa-print"><span class="hidden-xs"> Activaciones</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EmbargosDataTable"></table>
+    </div>
+</div>
+<div id="listadoeventos">
+</div>
+<div id="listadoacreditaciones">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EmbargosTable = $('#EmbargosDataTable').DataTable({
+        order: [[1, 'asc'], [2, 'asc'], [7, 'asc'], [8, 'asc']],
+        columnDefs: [{ targets: [4,5], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EmbargosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.FiltroId = $("#FiltroId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Desde", title: "Desde" },
+                    { data: "Hasta", title: "Hasta" },
+                    { data: "MontoTotal", title: "Monto Total" },
+                    { data: "Saldo", title: "Saldo" },
+                    { data: "Cuenta", title: "Cuenta" },
+                    { data: "SubCuenta", title: "SubCuenta" },
+                    { data: "CBU", title: "Ultimos 12 Dig.CBU" },
+                    { data: "Autos", title: "Autos" },
+                    { data: "Usuario", title: "Usuario" },
+                        {
+                            "title": "Estado",
+                            "sortable": false,
+                            "render": function (data, type, row) {
+                                    if (row['EstadoId'] == 0 ) {
+                                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                                    }
+                                    if (row['EstadoId'] == 1) {
+                                    return `<span class='label label-success'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 2) {
+                                    return `<span class='label label-danger'>${row['Estado']}</span>`;
+                                }
+                            }
+                        },
+                        {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Embargo' onclick="editEmbargo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Impresion Detalle Del Embargo' onclick="verEmbargo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Eventos' onclick="verEventos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calendar-check-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Acreditaciones Bancarias' onclick="verAcreditaciones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bank"></i></a>`;
+                        return action;
+                        }
+                 }]
+         });
+    $("#FiltroId").change(function () {
+        EmbargosTable.draw();
+    });
+    }
+)
+    function verEventos(id) {
+        $.ajax({
+            url: "/Embargos/_Eventos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoeventos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+        function verAcreditaciones(id) {
+            $.ajax({
+                url: "/Embargos/_Acreditaciones",
+                data: {
+                    id: id
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#listadoacreditaciones').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+</script>
+<modal title="Nuevo Embargo" function="nuevoEmbargo" load-url="/Embargos/_Create/" size="Large"></modal>
+<modal title="Edita Embargos" function="editEmbargo" load-url="/Embargos/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Reporte de Embargos" function="reporteEmbargos" load-url="/Embargos/_Reporte/" size="Large"></modal>
+<modal title="Reporte de Activaciones" function="reporteActivaciones" load-url="/Embargos/_ReporteActivaciones/" size="Large"></modal>
+<modal title="Impresion Detalle Embargo" function="verEmbargo" load-url="/Embargos/_Ver/" size="Large" callback-modal="true"></modal>

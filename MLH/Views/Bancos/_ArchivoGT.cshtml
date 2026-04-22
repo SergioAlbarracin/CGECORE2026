@@ -1,0 +1,37 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EnviosBNADTO
+@{
+    ViewData["Title"] = "Envia Archivo GT";
+}
+    <form id="myForm" asp-action="_ArchivoGT" data-loader-text="Generando Archivo GT..." >
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input id="Id" type="hidden" value="@Model.Id" name="Id" />
+        <input id="LiquidacionId" type="hidden" value="@Model.LiquidacionId" name="LiquidacionId" />
+        <div class="row">
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label asp-for="Denominacion" class="control-label"></label>
+                    <input asp-for="Denominacion" class="form-control" type="text">
+                    <span asp-validation-for="Denominacion" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label asp-for="FechaCompensacion" class="control-label"></label>
+                    <input asp-for="FechaCompensacion" class="form-control" type="date">
+                    <span asp-validation-for="FechaCompensacion" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Generar" onclick="cierraModals()" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>
+    <script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+    </script>

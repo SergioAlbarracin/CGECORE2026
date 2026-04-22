@@ -1,0 +1,77 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SolicitaPrestamo
+@{
+    ViewData["Title"] = "Simulacion De Prestamo";
+}
+    <form asp-action="_Create">
+        @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Datos Basicos del Prestamo")) { }
+        using (Html.BoxBody())
+        {
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+            <label for="inputEmail3" class="control-label">Linea de Prestamo Disponible</label>
+            <select asp-items="@ViewBag.LineasPrestamos" name="TipoId" class="form-control"></select>
+        </div>
+        <div class="form-group">
+            <label asp-for="HaberTabla" class="control-label"></label>
+            <input asp-for="HaberTabla" class="form-control" />
+            <span asp-validation-for="HaberTabla" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="ImporteSolicitado" class="control-label"></label>
+            <input asp-for="ImporteSolicitado" class="form-control" autopostback="true" />
+            <span asp-validation-for="ImporteSolicitado" class="text-danger"></span>
+        </div>
+        <div class="box box-success">
+            <h4>Seleccione Cantidad de Cuotas</h4>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            Selecciona
+                        </th>
+                        <th>
+                            Cantidad Cuotas
+                        </th>
+                        <th>
+                            Importe Cuota
+                        </th>
+                        <th>
+                            PIC
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Renglones != null)
+                        {
+                        @foreach (var item in Model.Renglones)
+                                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" />
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.CantidadCuotas)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.ValorCuota)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.PIC)
+                        </td>
+                    </tr>
+                                }
+                        }
+                </tbody>
+            </table>
+        </div>
+        }
+        using (Html.BoxFooter())
+        {
+        <input type="submit" value="Imprime Simulacion" class="btn btn-primary pull-right" />
+        <h3>S.E.U.O.</h3>
+        }
+    }
+    </form>

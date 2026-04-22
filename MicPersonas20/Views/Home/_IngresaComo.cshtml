@@ -1,0 +1,29 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasExterior
+@{
+    ViewData["Title"] = "Seleccione Persona Que Ingresa";
+}
+<form asp-action="_IngresaComo">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"Home")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Ingresar Como Esta Persona" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,65 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Formulario1357DTO
+@{
+    ViewData["Title"] = "Resultado de Generacion de F1357 Mensual";
+}
+    <form asp-action="_Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+            <div class="box box-primary box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Periodo</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label asp-for="Descripcion" class="control-label"></label>
+                                <input asp-for="Descripcion" class="form-control" type="text">
+                                <span asp-validation-for="Descripcion" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Ejercicio" class="control-label"></label>
+                                <input asp-for="Ejercicio" class="form-control" type="text">
+                                <span asp-validation-for="Ejercicio" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box box-success box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Cantidades Generados</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Militares</label>
+                                <input asp-for="CantidadMilitares" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Civiles</label>
+                                <input asp-for="CantidadCiviles" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Docentes</label>
+                                <input asp-for="CantidadDocentes" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Tiempo</label>
+                                <input asp-for="Minutos" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </form>

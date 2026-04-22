@@ -1,0 +1,67 @@
+﻿@model IList<DAL.Models.EnviosBNARenglonesDTO>
+
+@{
+    ViewData["Title"] = "Renglones del Envio BNA";
+}
+
+
+<div class="box box-info">
+    <box-header title="Renglones del Envio BNA">
+    </box-header>
+    <input type="hidden" value="@ViewBag.LiquidacionId" id="LiquidacionId" />
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EnviosBNARenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EnviosBNARenglonesTable = $('#EnviosBNARenglonesDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("EnviosBNARenglonesDataTable")',
+                    data: {
+                        Id: $('#LiquidacionId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "DNI", title: "DNI" },
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "Importe", title: "Importe" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                               return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Marca Como Rechazado' href="/EnviosBNA/_MarcaRechazado/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Marca Como Pagado' href="/EnviosBNA/_MarcaPagado/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Marca Como Pendiente de Pago' href="/EnviosBNA/_MarcaPendiente/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>

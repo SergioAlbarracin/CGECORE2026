@@ -1,0 +1,84 @@
+﻿@model IList<DAL.Models.PersonasCuentasDTO>
+
+@{
+    ViewData["Title"] = "Actualiza Datos Bancarios";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Cambios de Sucursales">
+        <div class="input-group input-group-sm pull-right" style="max-width: 450px;">
+                <select id="unidadId" asp-items="@ViewBag.Unidades" name="unidad" class="pull-right"> <option selected value="0">Todas las Unidades</option></select>
+            </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ActualizaCuentasBNADataTable"></table>
+    </div>
+</div>
+<div id="Historial">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ActualizaCuentasBNATable = $('#ActualizaCuentasBNADataTable').DataTable({
+        order: [[0, 'asc'],[1,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ActualizaCuentasBNADataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.UnidadId = $("#unidadId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+            { data: "Apellido", title: "Apellido" },
+            { data: "Nombres", title: "Nombres" },
+            { data: "DNI", title: "DNI" },
+            { data: "Grado", title: "Grado" },
+            { data: "Sucursal", title: "Sucursal" },
+            { data: "CBU", title: "CBU" },
+            { data: "NumeroCuenta", title: "NumeroCuenta" },
+            { data: "TarjetaDebito", title: "TarjetaDebito" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Borra Cuenta' data-conf='Seguro de Borrar la Cuenta?' href="/ActualizaCuentasBNA/_BorrarCuenta/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Editar Datos BNA' onclick="editaCuenta(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Datos Causante' onclick="verDatosPersona(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver en el Mapa' onclick="verMapa(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-map-marker"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Historial' onclick="verHistorial(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#unidadId").change(function () {
+        ActualizaCuentasBNATable.draw();
+    });
+}
+)
+    function verHistorial(Id) {
+        $.ajax({
+            url: "/ActualizaCuentasBNA/IndexHistorial",
+            data: {
+                PersonaId: Id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#Historial').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Ver Datos Del Causante" function="verDatosPersona" load-url="/ActualizaCuentasBNA/_VerDatosPersona/" size="Large"></modal>
+<modal title="Actualiza Datos BNA" function="editaCuenta" load-url="/ActualizaCuentasBNA/_Edit/" size="Large"></modal>
+<modal title="Ver Sucursal En El Mapa" function="verMapa" load-url="/ActualizaCuentasBNA/_VerMapa/" size="Large"></modal>

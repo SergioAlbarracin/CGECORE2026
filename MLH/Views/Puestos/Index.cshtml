@@ -1,0 +1,57 @@
+﻿@model IList<DAL.Models.PuestosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Puestos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<div class="box box-info">
+    <box-header title="Listado de Puestos">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoPuesto()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Puesto</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PuestosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PuestosTable = $('#PuestosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PuestosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Nombre", title: "Nombre" },
+                    { data: "Tipo", title: "Tipo" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Puesto' onclick="editPuesto(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Generar QR' onclick="generaQR(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-qrcode"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Imprime Afiche' href="/Puestos/_Afiche/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+        }
+    )
+</script>
+<modal title="Edicion de Puesto" function="editPuesto" load-url="/Puestos/_Edit/" size="Medium"></modal>
+<modal title="Nuevo Puesto" function="nuevoPuesto" load-url="/Puestos/_Create/" size="Medium"></modal>
+<modal title="Crear QR" function="generaQR" load-url="/Puestos/_GenerarQR/" size="Medium"></modal>
+<modal title="Imprime Afiche" function="imprimeAfiche" load-url="/Puestos/_Afiche/" size="Large"></modal>

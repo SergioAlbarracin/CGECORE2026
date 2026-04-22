@@ -1,0 +1,130 @@
+﻿@model IList<DAL.Models.Haberes>
+
+@{
+    ViewData["Title"] = "Certificaciones de Haberes de la ULH";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Certificaciones Liquidaciones de Haberes">
+        <div class="input-group input-group-sm pull-right">
+            <div class="col-md-4">
+                <select id="Dependenciad" asp-items="@ViewBag.Dependencias" name="dependencia" style="width: 600px;" class="pull-right"><option selected value="0">Seleccione Dependencia</option></select>
+            </div>
+            <div class="col-md-4">
+                <select id="EstadoId" name="EstadoId" class="pull-right">
+                <option value="1" selected>Sin Certificar</option>
+                <option value="2">Certificados</option>
+                <option value="3">Todos</option>
+            </select>
+            </div>
+            <div class="col-md-4">
+                <a onclick="nuevaLiquidacion()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Liquidacion</span>
+                </a>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="CertificacionesHaberesDataTable"></table>
+    </div>
+</div>
+<div id="CertificacionRenglones">
+</div>
+
+<script type="text/javascript">
+var CertificacionesHaberesTable;
+$(function () {
+    HaberesTable = $('#CertificacionesHaberesDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("CertificacionesHaberesDataTable")',
+            type: "POST",
+                data: function (d) {
+                            d.dependenciaId = $("#Dependenciad").val();
+                }
+            },
+        rowId: 'Id',
+        columns: [
+            { data: "Fecha", title: "Fecha" },
+            { data: "Descripcion", title: "Descripcion" },
+            {
+                "title": "Pago",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoPagoId'] == 1) {
+                        return `<span class='label label-info'>${row['EstadoPago']}</span>`;
+                    }
+                    else if (row['EstadoPagoId'] == 2) {
+                        return `<span class='label label-success'>${row['EstadoPago']}</span>`;
+                    }
+                        else {
+                            return `<span class='label label-info'>${row['EstadoPago']}</span>`;
+                        }
+                    }
+            },
+            {
+                "title": "Certificacion",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoCertificadoId'] == 0) {
+                        return `<span class='label label-primary'>${row['EstadoCertificado']}</span>`;
+                    }
+                    else if (row['EstadoCertificadoId'] == 1) {
+                        return `<span class='label label-warning'>${row['EstadoCertificado']}</span>`;
+                    }
+                    else if (row['EstadoCertificadoId'] == 2) {
+                        return `<span class='label label-success'>${row['EstadoCertificado']}</span>`;
+                    }
+                        else {
+                            return `<span class='label label-primary'>${row['EstadoCertificado']}</span>`;
+                        }
+                    }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    action = action + `<a datatoggle='tooltip' title='Reporte Certificacion' onclick="printCertificacion(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                    if (row['TokenULH'] == null) {
+                        action = action + `<a datatoggle='tooltip' title='Rechazar Certificacion' href="/CertificacionHaberes/_RechazaCertificacion/${row['Id']}" data-conf='Seguro de Rechazar Certificacion de Haberes a CGE?' class="btn btn-success btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Generar Documento' onclick="generaDocumento(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-envelope-o"></i></a>`;
+                    }
+                    if (row['EstadoCertificadoId'] == 1) {
+                        action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/CertificacionHaberes/_CertificaHaberes/${row['Id']}" data-conf='Seguro de Enviar Certificacion de Haberes a CGE?' class="btn btn-success btn-xs"><i class="fa fa-plane"></i></a>`;
+                    }
+                    action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-bars"></i></a>`;
+                        return action;
+                }
+            }]
+    });
+            $("#Dependenciad").change(function () {
+                HaberesTable.draw();
+        });
+    });
+        function verRenglones(Id) {
+            $.ajax({
+                url: "/CertificacionHaberes/IndexRenglones",
+                data: {
+                    Id: Id,
+                            EstadoId: $("#EstadoId").val()
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                        $('#CertificacionRenglones').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+</script>
+<modal title="Impresion de Certificacion de Haberes" function="printCertificacion" load-url="/CertificacionHaberes/Reporte/" size="Large" load-text="Este Reporte Puede Tomar Unos Minutos en Cargar..."></modal>
+<modal title="Genera Documento Certificacion de Haberes" function="generaDocumento" load-url="/CertificacionHaberes/_GenerarDocumento/" size="Medium"></modal>

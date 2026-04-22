@@ -1,0 +1,105 @@
+﻿@model DAL.Models.Personas
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+<form>
+    @if (Model.Foto != null)
+        {
+    <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+        }
+    <h3 class="profile-username text-center">@Model.Apellido, @Model.Nombres</h3>
+
+    <div class="box box-info">
+        <box-header title="Listado de Solicitudes de Seguros">
+            <div class="input-group input-group-sm pull-right">
+                <a href="/DatosSeguros/_InstructivoSeguros" class="btn btn-info btn-sm">
+                    <i class="fa fa-download"></i><span class="hidden-xs"> Instructivo de Seguros</span>
+                </a>
+                <a href="/DatosSeguros/_FormularioAlta" class="btn btn-primary btn-sm">
+                    <i class="fa fa-download"></i><span class="hidden-xs"> Formulario Alta Beneficiario</span>
+                </a>
+                <a href="/DatosSeguros/_FormularioModificacion" class="btn btn-warning btn-sm">
+                    <i class="fa fa-download"></i><span class="hidden-xs"> Descarga Formulario Modificacion</span>
+                </a>
+                <a href="/DatosSeguros/_FormularioBaja" class="btn btn-danger btn-sm">
+                    <i class="fa fa-download"></i><span class="hidden-xs"> Descarga Formulario Baja</span>
+                </a>
+                @if (ViewBag.Habilitado == true)
+                {
+                <a onclick="nuevaSolicitud()" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Nueva Solicitud de Seguro</span>
+                </a>
+                }
+            </div>
+        </box-header>
+        <div class="box-body">
+            <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="SegurosDataTable"></table>
+        </div>
+    </div>
+</form>
+<script type="text/javascript">
+var SegurosTable;
+$(function () {
+    SegurosTable = $('#SegurosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,1], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("SegurosDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Alta", title: "Alta" },
+            { data: "Baja", title: "Baja" },
+            { data: "TipoSeguro", title: "Tipo Seguro" },
+            { data: "ValorCuota", title: "Cuota Inicial" },
+            { data: "Prima", title: "Prima Inicial" },
+            { data: "Observaciones", title: "Observaciones" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1 || row['EstadoId'] == 4 || row['EstadoId'] == 6) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3 || row['EstadoId'] == 5 || row['EstadoId'] == 7) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 8 || row['EstadoId'] == 9 || row['EstadoId'] == 10 ) {
+                        return `<span class='label label-danger'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2 || row['EstadoId'] == 1) {
+                        return `<span class='label label-warning'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['EstadoId'] == 4) {
+                        action = action + `<a datatoggle='tooltip' title='Editar Solicitud' onclick="editaSolicitud(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                    }
+                    if (row['EstadoId'] == 6) {
+                        action = action + `<a datatoggle='tooltip' title='Solicitar Modificacion Seguro' onclick="modificacionSolicitud(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-pencil"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Solicitar Baja Seguro' onclick="bajaSolicitud(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                    }
+                    action = action + `<a datatoggle='tooltip' title='Ver/Descargar Certificado de Cobertura' onclick="printSolicitud(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+});
+
+</script>
+<modal title="Nueva Solicitud de seguros" function="nuevaSolicitud" load-url="/DatosSeguros/_Create/" size="Large"></modal>
+<modal title="Edita Solicitud de seguros" function="editaSolicitud" load-url="/DatosSeguros/_Update/" size="Large"></modal>
+<modal title="Solicitud de Baja de Seguros" function="bajaSolicitud" load-url="/DatosSeguros/_Baja/" size="Large"></modal>
+<modal title="Solicitud de Modificacion de Seguros" function="modificacionSolicitud" load-url="/DatosSeguros/_Modifica/" size="Large"></modal>
+<modal title="Ver / Descargar Certificado de Cobertura" function="printSolicitud" load-url="/DatosSeguros/_CertificadoCobertura/" size="Large"></modal>

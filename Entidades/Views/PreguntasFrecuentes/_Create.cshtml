@@ -1,0 +1,49 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PreguntasFrecuentes
+@{
+    ViewData["Title"] = "Crear Pregunta Frecuente";
+}
+<form asp-action="_Create" method="post" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-md-12">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label class="control-label">Numero de Orden</label>
+                <input asp-for="Orden" class="form-control" type="text">
+                <span asp-validation-for="Orden" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Motivo de Consulta</label>
+                <select asp-items="@ViewBag.Rubros" asp-for="Rubro.Id" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pregunta" class="control-label"></label>
+                <textarea asp-for="Pregunta" rows="5" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa su Pregunta Frecuente"></textarea>
+                <span asp-validation-for="Pregunta" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Respuesta" class="control-label"></label>
+                <textarea asp-for="Respuesta" id="compose-textarea" class="form-control" style="height: 300px; display: ;" placeholder="Describa su Respuesta">
+                </textarea>
+            </div>
+            <div class="form-group">
+                <label class="control-label">Subida de Archivo PDF</label>
+                <input type="file" name="file" alt="Seleccione Archivo Para Subir" />
+            </div>
+        </div>
+        </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+<script src="~/js/bootstrap3-wysihtml5.all.min.js"></script>
+<link href="~/css/bootstrap3-wysihtml5.min.css" rel="stylesheet" type="text/css" />
+<script>
+    $(function () {
+        //Add text editor
+        $("#compose-textarea").wysihtml5();
+    });
+</script>

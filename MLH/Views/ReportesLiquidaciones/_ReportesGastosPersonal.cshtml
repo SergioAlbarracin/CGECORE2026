@@ -1,0 +1,34 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ReportesLiquidacionesDTO
+@{
+    ViewData["Title"] = "Seleccione Reporte";
+}
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="_ReportesGastosPersonal">
+            @using (Html.BoxDefault(BoxColor.Info))
+            {
+                using (Html.BoxHeader("Reportes Disponibles")) { }
+                using (Html.BoxBody())
+                {
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" name="LiquidacionId" value="@ViewBag.LiquidacionId" />
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            <div class="form-group form-check">
+                                <br />
+                                <input type="checkbox" class="form-check-input" asp-for="AltasDelPersonal" id="AltasDelPersonal" />
+                                <label class="form-check-label" for="exampleCheck1">Altas Del Personal</label>
+                            </div>
+                        </div>
+                    </div>
+                }
+                using (Html.BoxFooter())
+                {
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" class="btn btn-primary pull-right" value="Ejecutar Reporte">
+                }
+            }
+        </form>
+    </div>
+</div>

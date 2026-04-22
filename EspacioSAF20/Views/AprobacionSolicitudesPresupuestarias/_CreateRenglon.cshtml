@@ -1,0 +1,77 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SolicitudesPresupuestariasRenglones
+@{
+    ViewData["Title"] = "Crear Renglon";
+}
+<form asp-action="_CreateRenglon" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='xhrError'>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Cabecera.Id" />
+    <div class="row">
+        <div class="col-md-10">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Estructura Programatica</label>
+                <select asp-items="@ViewBag.Estructuras" asp-for="Estructura.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">IPP</label>
+                <select asp-items="@ViewBag.IPP" asp-for="IPP.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <input asp-for="Descripcion" class="form-control">
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Credito" class="control-label"></label>
+                <input asp-for="Credito" class="form-control">
+                <span asp-validation-for="Credito" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Compromiso" class="control-label"></label>
+                <input asp-for="Compromiso" class="form-control">
+                <span asp-validation-for="Compromiso" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="DevengadoMes1" class="control-label"></label>
+                <input asp-for="DevengadoMes1" class="form-control">
+                <span asp-validation-for="DevengadoMes1" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="DevengadoMes2" class="control-label"></label>
+                <input asp-for="DevengadoMes2" class="form-control">
+                <span asp-validation-for="DevengadoMes2" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="DevengadoMes3" class="control-label"></label>
+                <input asp-for="DevengadoMes3" class="form-control">
+                <span asp-validation-for="DevengadoMes3" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

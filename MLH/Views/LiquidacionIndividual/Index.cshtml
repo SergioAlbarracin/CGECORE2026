@@ -1,0 +1,185 @@
+﻿@model IList<DAL.Models.UsuariosDTO>
+
+@{
+    ViewData["Title"] = "Liquidacion Individual";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Personas">
+        <div class="input-group input-group-sm pull-right">
+            <div class="col-md-2">
+                <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" name="liquidacion" style="width: 450px;" class="pull-right"><option selected value="@ViewBag.LiquidacionId">@ViewBag.LiquidacionNombre</option></select>
+            </div>
+            <div class="col-md-2">
+                <a onclick="agregarPersona()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs"> Agrega Persona</span></i>
+                </a>
+            </div>
+            <div class="col-md-2">
+                <a onclick="liquidaPlantilla()" class="btn btn-danger btn-sm">
+                    <i class="fa fa-calculator"><span class="hidden-xs"> Liquida Plantilla</span></i>
+                </a>
+            </div>
+            <div class="col-md-2">
+                <a onclick="importaPersonas()" class="btn btn-warning btn-sm">
+                    <i class="fa fa-upload"><span class="hidden-xs">  Importa Personas</span></i>
+                </a>
+            </div>
+            <div class="col-md-2">
+                <a onclick="importaConceptos()" class="btn btn-primary btn-sm">
+                    <i class="fa fa-upload"><span class="hidden-xs"> Importa Conceptos</span></i>
+                </a>
+            </div>
+            <div class="col-md-2">
+                <a onclick="importaConceptosNuevos()" class="btn btn-success btn-sm">
+                    <i class="fa fa-upload"><span class="hidden-xs"> Conceptos Nuevos</span></i>
+                </a>
+            </div>
+        </div>
+    </box-header>
+    <box-header title="">
+        <div class="col-md-4 text-right">
+            <h5><b>Buscar x Persona:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group">
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="Personaid"
+                             url="@Url.Action("BuscarPersonas", $"LiquidacionIndividual")"
+                             route-name="Persona"
+                             color="Default"
+                             width="350px"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LiquidacionIndividualDataTable"></table>
+    </div>
+</div>
+<div id="listadoRenglones"></div>
+<div id="listadoAcumulados"></div>
+
+
+<script type="text/javascript">
+$(function () {
+    var LiquidacionIndividualTable = $('#LiquidacionIndividualDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("LiquidacionIndividualDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = $("#Personaid").val(),
+                        d.LiquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "GradoAbreviatura", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "CodigoUnidad", title: "Unidad" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (row['PermiteLiquidar'] == true)
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Liquidar' onclick="liquidaIndividual(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Acumulados Ganancias' onclick="verAcumulados(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Recibo' onclick="verRecibo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Formulario 1357 Parcial' onclick="verFormulario1357(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Enviar Recibo por Mateo'href="/LiquidacionIndividual/_EnviaReciboMateo?id=${row['PersonaId']}" class="btn btn-info btn-xs"><i class="fa fa-phone"></i></a>`;
+                                if (row['PermiteLiquidar'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Elimina de Liquidacion' data-conf='Seguro de Eliminar de Esta Liquidacion?' href="/LiquidacionIndividual/_AnulaPersona?id=${row['PersonaId']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                            }
+                                return action;
+                        }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        LiquidacionIndividualTable.draw();
+    });
+    $("#Personaid").change(function () {
+        LiquidacionIndividualTable.draw();
+    });
+    }
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/LiquidacionIndividual/_Renglones",
+            data: {
+                PersonaId: id,
+                LiquidacionId:  $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verAcumulados(id) {
+        $.ajax({
+            url: "/LiquidacionIndividual/_Acumulados",
+            data: {
+                PersonaId: id,
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoAcumulados').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function liquidaIndividual(id) {
+        $.ajax({
+            url: "/LiquidacionIndividual/_LiquidaIndividual",
+            data: {
+                PersonaId: id,
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function recibo(id) {
+        verRecibo('?PersonaId=' + id + '&LiquidacionId=' + document.querySelector('#liquidacionId').value);
+        }
+    function agregarPersona(id) {
+        agregaPersona('?LiquidacionId=' + document.querySelector('#liquidacionId').value);
+    }
+</script>
+<modal title="Recibo de Haberes" function="verRecibo" load-url="/LiquidacionIndividual/_Recibo/" size="Large" callback-modal="true"></modal>
+<modal title="Formulario 1357 Parcial" function="verFormulario1357" load-url="/LiquidacionIndividual/_Formulario1357/" size="Large" callback-modal="true"></modal>
+<modal title="Agrega Persona" function="agregaPersona" load-url="/LiquidacionIndividual/Create/" size="Large" callback-modal="true"></modal>
+<modal title="Agrega Personas Desde Excel" function="importaPersonas" load-url="/LiquidacionIndividual/_ImportaDesdeExcel/" size="Large"></modal>
+<modal title="Agrega Conceptos Desde Excel" function="importaConceptos" load-url="/LiquidacionIndividual/_ImportaDesdeExcelConceptos/" size="Large"></modal>
+<modal title="Agrega Conceptos Desde Excel Sin Suspender x Errores" function="importaConceptosNuevos" load-url="/LiquidacionIndividual/_ImportaDesdeExcelConceptosNuevos/" size="Large"></modal>
+<modal title="Liquida Desde Plantilla" function="liquidaPlantilla" load-url="/LiquidacionIndividual/_LiquidaPlantilla/" size="Large" callback-modal="true"></modal>

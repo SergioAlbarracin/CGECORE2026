@@ -1,0 +1,57 @@
+﻿@using DAL.Models
+@model List<DAL.Models.EscalasConceptos>
+
+<box color="Info">
+    <box-header title="Conceptos de la Escala">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearConcepto('@ViewBag.EscalaId')" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Agregar Concepto</span></i>
+            </a>
+            <a onclick="importarConcepto('@ViewBag.EscalaId')" class="btn btn-primary btn-sm">
+                <i class="fa fa-upload"><span class="hidden-xs">Importar Conceptos</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ConceptosDataTable"></table>
+    </div>
+</box>
+<script type="text/javascript">
+$(function () {
+    var RenglonesTable = $('#ConceptosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("ConceptosDataTable")',
+                    data: {
+                        Id: @ViewBag.EscalaId
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Codigo", title: "Codigo" },
+                    { data: "SubCodigo", title: "SubCodigo" },
+                    { data: "CodigoCategoria", title: "Codigo" },
+                    { data: "Categoria", title: "Categoria" },
+                    { data: "Nombre", title: "Nombre" },
+                    { data: "Importe", title: "Valor"},
+                    { data: "ImporteHora", title: "ValorHora" },
+                {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Concepto' onclick="editConcepto(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agregar Concepto" function="crearConcepto" load-url="/Escalas/_CreateConcepto/" size="Large"></modal>
+<modal title="Editar Concepto" function="editConcepto" load-url="/Escalas/_EditConcepto/" size="Large"></modal>
+<modal title="Importar Conceptos" function="importarConcepto" load-url="/Escalas/_ImportaConcepto/" size="Large"></modal>

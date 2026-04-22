@@ -1,0 +1,81 @@
+﻿@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Anexos DGP";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Anexos DPTO">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+        @if (ViewBag.EsAdministrador == true)
+        {
+        <a onclick="calculoAnexos()" class="btn btn-primary btn-sm">
+            <i class="fa fa-calculator"><span class="hidden-xs"> Calcular Anexos</span></i>
+        </a>
+        <a onclick="solicitaFirma()" class="btn btn-info btn-sm">
+            <i class="fa fa-pencil"><span class="hidden-xs"> Solicitar Firma</span></i>
+        </a>
+        <a onclick="generaDocumento()" class="btn btn-success btn-sm">
+            <i class="fa fa-"><span class="hidden-xs"> Genera Documentos</span></i>
+        </a>
+        }
+    </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AnexosDataTable"></table>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var AnexosTable = $('#AnexosDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AnexosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden", title: "Nro Orden" },
+                    { data: "Nombre", title: "Nombre"},
+                    { data: "FechaHora", title: "Generado" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (row['Binario'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Descarga Excel' href="/AnexosDGP/_DescargaExcel/?id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        AnexosTable.draw();
+    });
+    }
+)
+    function calculoAnexos() {
+        calcularAnexos('?liquidacionId='+$('#liquidacionId').val());
+    }
+    function solicitaFirma() {
+        solicitarFirma('?liquidacionId=' + $('#liquidacionId').val());
+    }
+    function generaDocumento() {
+        generarDocumentos('?liquidacionId=' + $('#liquidacionId').val());
+    }
+</script>
+<modal title="Calcular Anexos" function="calcularAnexos" load-url="/AnexosDGP/_Calculo/" size="Large"></modal>
+<modal title="Solicita Firma" function="solicitarFirma" load-url="/AnexosDGP/_SolicitaFirma/" size="Large"></modal>
+<modal title="Genera Documentos" function="generarDocumentos" load-url="/AnexosDGP/_GeneraDocumentos/" size="Large"></modal>

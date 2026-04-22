@@ -1,0 +1,61 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EscalasCabecera
+@{
+    ViewData["Title"] = "Crear Escala";
+}
+    <form asp-action="_Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Desde</label>
+                    <input asp-for="Desde" class="form-control" type="date">
+                    <span asp-validation-for="Desde" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Hasta</label>
+                    <input asp-for="Hasta" class="form-control" type="date">
+                    <span asp-validation-for="Hasta" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">Observaciones</label>
+                    <input asp-for="Observaciones" class="form-control" >
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="control-label">SMVM</label>
+                    <input asp-for="ValorSMVM" class="form-control" type="text">
+                    <span asp-validation-for="ValorSMVM" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="control-label">Referencia Viatico</label>
+                    <input asp-for="ValorReferenciaViatico" class="form-control" type="text">
+                    <span asp-validation-for="ValorReferenciaViatico" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Valor Hora Docente</label>
+                <input asp-for="Valor88Hora" class="form-control" type="number" step="0.0001">
+                    <span asp-validation-for="Valor88Hora" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

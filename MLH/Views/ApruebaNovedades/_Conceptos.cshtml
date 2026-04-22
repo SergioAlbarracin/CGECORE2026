@@ -1,0 +1,93 @@
+﻿@using DAL.Models
+@model List<DAL.Models.PersonasConceptos>
+
+<box color="Info">
+    <box-header title="Conceptos Ordenados x Codigo de la Persona: @ViewBag.Persona">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearConcepto('@ViewBag.PersonaId')" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Agregar Concepto</span></i>
+            </a>
+        </div>
+    </box-header>
+    <box-body table="true">
+        <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Codigo
+                    </th>
+                    <th>
+                        SubCodigo
+                    </th>
+                    <th>
+                        Descripcion
+                    </th>
+                    <th>
+                        Desde
+                    </th>
+                    <th>
+                        Hasta
+                    </th>
+                    <th>
+                        Origen del
+                    </th>
+                    <th>
+                        Origen al
+                    </th>
+                    <th>
+                        Valor
+                    </th>
+                    <th>
+                        Observaciones
+                    </th>
+                    <th>
+                        Anula
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Conceptos.Codigo)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Conceptos.SubCodigo)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Conceptos.Nombre)
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.Desde).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.Hasta).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.DesdeOrigen).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.HastaOrigen).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Valor)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Observaciones)
+                        </td>
+                        <td>
+                            @(item.Anulaconcepto == true ? "SI" : "")
+                        </td>
+                        <td>
+                            <a onclick="editConcepto(@item.Id)" title="Edita" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>
+<modal title="Agregar Concepto" function="crearConcepto" load-url="/ApruebaNovedades/_CreateConcepto/" size="Large"></modal>
+<modal title="Editar Concepto" function="editConcepto" load-url="/ApruebaNovedades/_EditConcepto/" size="Large"></modal>

@@ -1,0 +1,101 @@
+﻿@model IList<DAL.Models.Haberes>
+
+@{
+    ViewData["Title"] = "Certificaciones de Haberes de la ULH";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Certificaciones de Haberes">
+        <div class="input-group input-group-sm pull-right">
+            <select id="EstadoId" width="150px" name="estado"><option value="0">Todos los Estados</option><option selected value="1">Solo Sin Justificar</option><option value="2">Solo Sin Certificar</option><option value="3">Solo Certificados</option></select>
+            <select id="LiquidacionId" asp-items="@ViewBag.Liquidaciones" width="150px" name="liquidacion"></select>
+            <a onclick="imprimeCertificacion()" class="btn btn-warning btn-sm">
+                <i class="fa fa-print"></i><span class="hidden-xs"> Ver Certificacion</span>
+            </a>
+            <a onclick="GeneraDocumento()" class="btn btn-primary btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Genera Documento</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="OfPersonalCertificacionDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var OfPersonalCertificacionTable;
+$(function () {
+    OfPersonalCertificacionTable = $('#OfPersonalCertificacionDataTable').DataTable({
+        order: [[0, 'asc'], [1, 'asc'],  [2, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("OfPersonalCertificacionDataTable")',
+            type: "POST",
+            data: function (d) {
+                d.LiquidacionId = $("#LiquidacionId").val();
+                d.EstadoId = $("#EstadoId").val();
+            }
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Categoria", title: "Categoria" },
+            { data: "Apellido", title: "Apellido" },
+            { data: "Nombres", title: "Nombres" },
+            { data: "Unidad", title: "Unidad" },
+            { data: "Motivo", title: "Motivo" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-info'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-warning'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 4) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['EstadoId'] < 3) {
+                        action = action + `<a datatoggle='tooltip' title='Especificar Motivo' onclick="verMotivo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                    }
+                    return action;
+                }
+            }]
+    });
+    $("#LiquidacionId").change(function () {
+        OfPersonalCertificacionTable.draw();
+    });
+    $("#EstadoId").change(function () {
+        OfPersonalCertificacionTable.draw();
+    });
+});
+    function imprimeCertificacion() {
+        printCertificacion($('#LiquidacionId').val());
+    }
+    function GeneraDocumento() {
+        generaDocumento($('#LiquidacionId').val());
+    }
+</script>
+<modal title="Impresion de Certificacion de Haberes" function="printCertificacion" load-url="/OfPersonalCertificacion/Reporte/" size="Large" load-text="Este Reporte Puede Tomar Unos Minutos en Cargar..."></modal>
+<modal title="Genera Documento Certificacion de Haberes" function="generaDocumento" load-url="/OfPersonalCertificacion/_GenerarDocumento/" size="Medium"></modal>
+<modal title="Especifica Motivo No Toma Conocimiento" function="verMotivo" load-url="/OfPersonalCertificacion/_CargaMotivo/" size="Medium"></modal>

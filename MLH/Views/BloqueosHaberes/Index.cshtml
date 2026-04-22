@@ -1,0 +1,101 @@
+﻿@model DAL.Models.BloqueosDTO
+@{
+    ViewData["Title"] = "Bloqueos de Haberes";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Bloqueos de Haberes">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"><option value="@ViewBag.LiquidacionId" selected>@ViewBag.LiquidacionNombre</option></select>
+        <a onclick="agregarBloqueo('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-info btn-sm">
+            <i class="fa fa-plus"><span class="hidden-xs"> Nuevo Bloqueo</span></i>
+        </a>
+        <a onclick="reporteBloqueos('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-success btn-sm">
+            <i class="fa fa-print"><span class="hidden-xs"> Reporte</span></i>
+        </a>
+        <a onclick="importaBloqueo('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-warning btn-sm">
+            <i class="fa fa-upload"><span class="hidden-xs"> Importa Excel</span></i>
+        </a>
+        @if (ViewBag.Administrador == true)
+        {
+            <a onclick="procesaBloqueos('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-danger btn-sm" data-conf="Seguro de Procesar los Bloqueos? - Esto reliquidara los de baja y eliminara los descuentos que no esten de baja">
+                <i class="fa fa-trash"><span class="hidden-xs"> Procesa Bloqueos</span></i>
+            </a>
+        }
+    </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="BloqueosDataTable"></table>
+</div>
+<div id="listadoRenglones"></div>
+
+<script type="text/javascript">
+$(function () {
+    var BloqueosTable = $('#BloqueosDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("BloqueosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "DNI", title: "DNI" },
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Concepto", title: "Concepto" },
+                    { data: "Importe", title: "Importe" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Editar' onclick="editBloqueo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                                if (row['Baja'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Liquida' onclick="liquidaIndividual(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Recibo' onclick="verRecibo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                                    }
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        BloqueosTable.draw();
+    });
+    }
+)
+    function liquidaIndividual(id) {
+        $.ajax({
+            url: "/BloqueosHaberes/_LiquidaIndividual",
+            data: {
+                BloqueoId: id,
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+        }
+</script>
+<modal title="Agrega Bloqueo" function="agregarBloqueo" load-url="/BloqueosHaberes/_Create/" size="Large"></modal>
+<modal title="Edita Bloqueo" function="editBloqueo" load-url="/BloqueosHaberes/_Edit/" size="Large"></modal>
+<modal title="Reporte de Bloqueos" function="reporteBloqueos" load-url="/BloqueosHaberes/_Reporte/" size="Large"></modal>
+<modal title="Importa Bloqueos Desde Excel" function="importaBloqueo" load-url="/BloqueosHaberes/_ImportaDesdeExcel/" size="Large"></modal>
+<modal title="Recibo de Haberes" function="verRecibo" load-url="/BloqueosHaberes/_Recibo/" size="Large" callback-modal="true"></modal>
+<modal title="Procesa Bloqueos" function="procesaBloqueos" load-url="/BloqueosHaberes/_ProcesaBloqueos/" size="Large"load-text="Procesando Bloqueos..."></modal>

@@ -1,0 +1,123 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Edita Situacion Personal";
+}
+
+
+<form asp-action="_Edit" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='handleError' data-ajax-loading='#spinner'>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div id="imprimir">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Disponibilidad Desde</label>
+                    <input asp-for="DisponibilidadDesde" class="form-control" type="date">
+                    <span asp-validation-for="DisponibilidadDesde" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Disponibilidad Hasta</label>
+                    <input asp-for="DisponibidadHasta" class="form-control" type="date">
+                    <span asp-validation-for="DisponibidadHasta" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Pasiva Desde</label>
+                    <input asp-for="PasivadDesde" class="form-control" type="date">
+                    <span asp-validation-for="PasivadDesde" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Pasiva Hasta</label>
+                    <input asp-for="PasivaHasta" class="form-control" type="date">
+                    <span asp-validation-for="PasivaHasta" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Com.Antartida/Exterior Del</label>
+                    <input asp-for="ComisionDesde" class="form-control" type="date">
+                    <span asp-validation-for="ComisionDesde" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Com.Antartida/Exterior Al</label>
+                    <input asp-for="ComisionHasta" class="form-control" type="date">
+                    <span asp-validation-for="ComisionHasta" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Licencia Desde</label>
+                    <input asp-for="LicenciaDesde" class="form-control" type="date">
+                    <span asp-validation-for="LicenciaDesde" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Licencia Hasta</label>
+                    <input asp-for="LicenciaHasta" class="form-control" type="date">
+                    <span asp-validation-for="LicenciaHasta" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default controlOcultable">Cancelar</a>
+            @if (ViewBag.PermiteEditar > 0)
+            {
+                    <a onclick="printDiv('imprimir')" class="btn btn-success">
+                        <span class="hidden-xs">Imprime Situacion</span>
+                    </a>
+                    <input id="btnSubmit" type="submit" value="Guardar" class="btn btn-primary pull-right controlOcultable" />
+            }
+        </div>
+    </div>
+    <div id="spinner" style="display:none;"><div class='loader' style='margin-left:auto;margin-right:auto;width:30px;height:30px'></div></div>
+    <div id="panel"></div>
+</form>
+<script>
+    jQuery(document).ready(function () {
+        jQuery('[data-confirm]').click(function (e) {
+            if (!confirm(jQuery(this).attr("data-confirm"))) {
+                e.preventDefault();
+            }
+        });
+    });
+    $('#btnSubmit').on('click', function () {
+        OcultaBotones()
+    })
+
+    handleError = function (xhr) {
+        xhrError(xhr)
+        MuestraBotones()
+    }
+
+    function OcultaBotones() {
+        $('.controlOcultable').hide()
+    }
+
+    function MuestraBotones() {
+        $('.controlOcultable').show()
+    }
+    function printDiv(divName) {
+        var printContents = document.getElementById(divName).innerHTML;
+        var originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = printContents;
+
+        window.print();
+
+        document.body.innerHTML = originalContents;
+    }
+</script>

@@ -1,0 +1,28 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ImportaExcelDTO
+@{
+    ViewData["Title"] = "Recalcular Aprobacion";
+}
+    <form asp-action="_Recalcula" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Recalcula Planilla</label>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Recalcula Planilla" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>

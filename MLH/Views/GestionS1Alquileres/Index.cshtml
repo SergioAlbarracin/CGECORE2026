@@ -1,0 +1,163 @@
+﻿@model IList<DAL.Models.ContratosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Solicitudes de Reintegro de Locacion de Vivienda";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Gestion de Solicitudes de Reintegro de Locacion de Vivienda">
+        <div class="input-group input-group-sm pull-right" style="max-width: 450px;">
+            <select id="estadoId" width="250px" name="estado"><option value="0">Todos los Estados</option><option selected value="1">Solo Pendientes de Intervencion</option><option value="2">Solo Intervenidos</option><option value="3">Solo Rechazados</option><option value="4">Solo Autorizados</option><option value="5">Solo Cancelados</option><option value="6">Pendientes Autorizar Valor Mensual</option></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AlquileresDataTable"></table>
+    </div>
+</div>
+<div id="listadorecibos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+        var AlquileresTable = $('#AlquileresDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: 5, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                        url: '@Url.Action("AlquileresDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Locatario", title: "Locador" },
+                    { data: "Direccion", title: "Direccion" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                                if (row['EstadoId'] == 7) {
+                                    return `<span class='label label-primary'>${row['Estado']}</span>`;
+                                }
+                                    if (row['EstadoId'] == 2 || row['EstadoId'] == 8) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                                if (row['EstadoId'] == 3) {
+                                    return `<span class='label label-danger'>${row['Estado']}</span>`;
+                                }
+                                    if (row['EstadoId'] == 4) {
+                                        return `<span class='label label-info'>${row['Estado']}</span>`;
+                                    }
+                                        if (row['EstadoId'] == 5) {
+                                            return `<span class='label label-danger'>${row['Estado']}</span>`;
+                                        }
+                                        if (row['EstadoId'] == 6) {
+                                            return `<span class='label label-primary'>${row['Estado']}</span>`;
+                                        }
+                                    }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Ver Solicitud de Reintegro de Alquiler' onclick="verSolicitud(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Contrato' onclick="verContrato(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-search"></i></a>`;
+                                if (row['EstadoId']!=7 && row['EstadoId']!=8) 
+                                {
+                                        action = action + `<a datatoggle='tooltip' title='Ver Negativa BBMM' onclick="verNegativa(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-lock"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Ver Comprobante Pago' onclick="verComprobante(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-search"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Ver Nota Acta Sin Vivienda' onclick="verActa(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                                }
+                                if (row['EstadoId'] == 7)
+                                {
+                                         action = action + `<a datatoggle='tooltip' title='Sube DDJJ Causante' onclick="subeDDJJ(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-upload"></i></a>`;
+                                         if (row['ConDDJJ'] == true)
+                                         {
+                                             action = action + `<a datatoggle='tooltip' title='Ver DDJJ Causante' onclick="verDDJJ(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                                             action = action + `<a datatoggle='tooltip' title='Ver Autorizacion DPM-Div Pol Sal' onclick="verAutorizacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                                         action = action + `<a datatoggle='tooltip' title='Aprueba Contrato Autorizado DPM-Div Pol Sal' href="/GestionS1Alquileres/_ApruebaAutorizado/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Aprobar Autorizado DPM-Div Pol Sal?'><i class="fa fa-thumbs-up"></i></a>`;
+                                         }
+                                }
+                                    if (row['EstadoId'] == 1)
+                                    {
+                                             action = action + `<a datatoggle='tooltip' title='Sube DDJJ Causante' onclick="subeDDJJ(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-upload"></i></a>`;
+                                             if (row['ConDDJJ'] == true)
+                                             {
+                                                 action = action + `<a datatoggle='tooltip' title='Ver DDJJ Causante' onclick="verDDJJ(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                                             }
+                                    }
+                                    if (row['EstadoId'] == 8)
+                                {
+                                        action = action + `<a datatoggle='tooltip' title='Ver DDJJ Causante' onclick="verDDJJ(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Ver Autorizacion DPM-Div Pol Sal' onclick="verAutorizacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                                }
+                                if (row['EstadoId'] != 4 && row['EstadoId'] == 8)
+                                {
+                                action = action + `<a datatoggle='tooltip' title='Rechazar' onclick="rechazaContrato(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Ver Comprobantes' onclick="verRecibos(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                                    if ( row['EstadoId']!=7 && row['EstadoId']!=4 && row['EstadoId']!=8)
+                                    {
+                                    action = action + `<a datatoggle='tooltip' title='Iniciar Cadena de Firmas de Intervencion' onclick="solicitaFirma(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-pencil"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Confirmar Intervencion y Enviar a Politica Salarial' href="/GestionS1Alquileres/_ConfirmaAutorizacion/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Confirmar Autorizacion?'><i class="fa fa-send"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Cancelar' onclick="cancelaContrato(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-close"></i></a>`;
+                                if (row['EstadoId'] == 6) 
+                                {
+                                    action = action + `<a datatoggle='tooltip' title='Autoriza Nuevo Valor Mensual' onclick="autorizaValorMensual(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                }
+                                return action;
+                        }
+                 }]
+         });
+    $("#estadoId").change(function () {
+            AlquileresTable.draw();
+    });
+    }
+)
+    function verRecibos(id) {
+        $.ajax({
+            url: "/GestionS1Alquileres/_Recibos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadorecibos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Iniciar Intervencion Solicitud Reintegro Alquiler" function="autorizaContrato" load-url="/GestionS1Alquileres/_AutorizarContrato/" size="Large" callback-modal="true"></modal>
+<modal title="Rechaza Solicitud de Reintegro Alquiler" function="rechazaContrato" load-url="/GestionS1Alquileres/_RechazaContrato/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Solicitud" function="verSolicitud" load-url="/GestionS1Alquileres/_VerSolicitud/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Contrato" function="verContrato" load-url="/GestionS1Alquileres/_VerContrato/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Negativa BBMM" function="verNegativa" load-url="/GestionS1Alquileres/_VerNegativa/" size="Large" callback-modal="true"></modal>
+<modal title="Sube DDJJ Causante" function="subeDDJJ" load-url="/GestionS1Alquileres/_SubeDDJJ/" size="Large" callback-modal="true"></modal>
+<modal title="Ver DDJJ Causante" function="verDDJJ" load-url="/GestionS1Alquileres/_VerDDJJ/" size="Large" callback-modal="true"></modal>
+<modal title="Inicia Cadena de Firmas de Intervencion" function="solicitaFirma" load-url="/GestionS1Alquileres/_SolicitaFirma/" size="Medium"></modal>
+<modal title="Ver Comprobante de Pago" function="verComprobante" load-url="/GestionS1Alquileres/_VerComprobante/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Nota-Acta Sin Vivienda" function="verActa" load-url="/GestionS1Alquileres/_VerActa/" size="Large" callback-modal="true"></modal>
+<modal title="Cancela Contrato" function="cancelaContrato" load-url="/GestionS1Alquileres/_CancelaContrato/" size="Large" callback-modal="true"></modal>
+<modal title="Autoriza Nuevo Valor Mensual" function="autorizaValorMensual" load-url="/GestionS1Alquileres/_AutorizarValorMensual/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Autorizacion DPM-Div Pol Sal" function="verAutorizacion" load-url="/GestionS1Alquileres/_VerAutorizacion/" size="Large" callback-modal="true"></modal>

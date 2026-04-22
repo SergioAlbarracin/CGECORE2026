@@ -1,0 +1,198 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasExterior
+@{
+    ViewData["Title"] = "Edita Datos Exterior";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Resolucion Desde</label>
+                <input asp-for="Desde" class="form-control" type="date">
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Hasta</label>
+                <input asp-for="Hasta" class="form-control" type="date">
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Desde Mon.Ext.Pais</label>
+                <input asp-for="IniciaHaberesMonedaExtranjera" class="form-control" type="date">
+                <span asp-validation-for="IniciaHaberesMonedaExtranjera" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Hasta</label>
+                <input asp-for="FinalizaHaberesMonedaExtranjera" class="form-control" type="date">
+                <span asp-validation-for="FinalizaHaberesMonedaExtranjera" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Pais</label>
+                <select asp-items="@ViewBag.Paises" asp-for="Pais.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Destinos Sal.Fam.</label>
+                <select asp-items="@ViewBag.Destinos" asp-for="Destino.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Nro Resolucion</label>
+                <input asp-for="NumeroResolucion" class="form-control">
+                <span asp-validation-for="NumeroResolucion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">% Mon Ext.Hab.Pais</label>
+                <input asp-for="PorcentajeMonedaExtranjera" class="form-control" type="text">
+                <span asp-validation-for="PorcentajeMonedaExtranjera" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Grado Exterior</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="CategoriaExterior.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Pais</label>
+                <select asp-items="@ViewBag.TipoPais" asp-for="TipoPais.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Gs.Repr</label>
+                <select asp-items="@ViewBag.GastosRepresentacion" asp-for="GastosRepresentacion.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Conyuge</label>
+                <input asp-for="Conyuge" class="form-control">
+                <span asp-validation-for="Conyuge" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Hijo</label>
+                <input asp-for="Hijo" class="form-control">
+                <span asp-validation-for="Hijo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">H.Disc</label>
+                <input asp-for="HijoDiscapacitado" class="form-control">
+                <span asp-validation-for="HijoDiscapacitado" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Adopcion</label>
+                <input asp-for="Adopcion" class="form-control">
+                <span asp-validation-for="Adopcion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Esc.Preliminar</label>
+                <input asp-for="EscolaridadPreliminar" class="form-control">
+                <span asp-validation-for="EscolaridadPreliminar" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Esc.Primaria</label>
+                <input asp-for="EscolaridadPrimaria" class="form-control">
+                <span asp-validation-for="EscolaridadPrimaria" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Esc.Med/Sup</label>
+                <input asp-for="EscolaridadMediaSuperior" class="form-control">
+                <span asp-validation-for="EscolaridadMediaSuperior" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Prenatal</label>
+                <input asp-for="Prenatal" class="form-control">
+                <span asp-validation-for="Prenatal" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Hasta Ganancias</label>
+                <input asp-for="HastaGanancias" class="form-control" type="date">
+                <span asp-validation-for="HastaGanancias" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Ayuda Escolar</label>
+                <input asp-for="AyudaEscolar" class="form-control">
+                <span asp-validation-for="AyudaEscolar" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Matrimonio</label>
+                <input asp-for="Matrimonio" class="form-control">
+                <span asp-validation-for="Matrimonio" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Nacimiento</label>
+                <input asp-for="Nacimiento" class="form-control">
+                <span asp-validation-for="Nacimiento" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="NoLiquidaCALDE" />
+                <label class="control-label">No Liquida CALDE</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="NoLiquidaExterior" />
+                <label class="control-label">No Liquida Exterior</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

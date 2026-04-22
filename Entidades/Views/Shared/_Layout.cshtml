@@ -1,0 +1,75 @@
+﻿@{
+    var applicationName = "Entidades";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@applicationName - @ViewBag.Title</title>
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    @await Component.InvokeAsync("RegisterCommonsOffline")
+    <link href="~/css/site.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="~/js/loader.js"></script>
+    <script src="~/js/site.js"></script>
+    <script src="~/js/datetime.js"></script>
+    @*<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></sc<ript>*@
+
+</head>
+
+
+
+@*BODY TAG OPTIONS:
+    =================
+    Apply one or more of the following classes to get the
+    desired effect
+    |---------------------------------------------------------|
+    | SKINS         | skin-blue                               |
+    |               | skin-black                              |
+    |               | skin-purple                             |
+    |               | skin-yellow                             |
+    |               | skin-red                                |
+    |               | skin-green                              |
+    |---------------------------------------------------------|
+    |LAYOUT OPTIONS | fixed                                   |
+    |               | layout-boxed                            |
+    |               | layout-top-nav                          |
+    |               | sidebar-collapse                        |
+    |               | sidebar-mini                            |
+    |---------------------------------------------------------|*@
+
+<body class="hold-transition skin-red sidebar-mini">
+    <div class="wrapper">
+        <!-- Main Header -->
+        @await Component.InvokeAsync("Header")
+        <!-- Left side column. contains the logo and sidebar -->
+        @await Component.InvokeAsync("Sidebar")
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <section class="content-header">
+                @await Component.InvokeAsync("PageHeader")
+                @await Component.InvokeAsync("Breadcrumb")
+            </section>
+            <!-- Main content -->
+            <section class="content container-fluid">
+                @await Component.InvokeAsync("PageAlert")
+                <section class="content no-padding">
+                    @RenderBody()
+                </section>
+                @await Component.InvokeAsync(name: "ConfirmModal")
+            </section>
+        </div>
+        @await Component.InvokeAsync("Footer")
+        @await Component.InvokeAsync("ControlSidebar")
+
+    </div>
+
+    @RenderSection("Scripts", required: false)
+
+    <modal title="Ingresa Como Nueva Persona" function="ingresaComo" load-url="/Home/_IngresaComo/" size="Medium"></modal>
+
+</body>
+</html>

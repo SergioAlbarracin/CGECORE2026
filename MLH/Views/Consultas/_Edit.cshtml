@@ -1,0 +1,37 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Consultas
+@{
+    ViewData["Title"] = "Editar Consulta: ";
+}
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="_Edit">
+            @using (Html.BoxDefault(BoxColor.Info))
+            {
+                using (Html.BoxHeader("Información")) { }
+                using (Html.BoxBody())
+                {
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group">
+                        <label for="inputEmail3" class="col-sm-2 control-label">Motivo de Consulta</label>
+                        <div class="col-sm-10">
+                            <select asp-items="@ViewBag.Motivos" name="MotivoId" class="form-control"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Texto" class="control-label"></label>
+                        <textarea asp-for="Texto" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa su Consulta"></textarea>
+                        <span asp-validation-for="Texto" class="text-danger"></span>
+                    </div>
+                }
+                using (Html.BoxFooter())
+                {
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <a asp-action="_Delete" asp-route-id="@Model.Id" onclick="return confirm('Esta seguro de borrar este registro?');" class="btn btn-danger">Borrar</a>
+                    <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                }
+            }
+        </form>
+    </div>
+</div>

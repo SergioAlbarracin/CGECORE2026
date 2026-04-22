@@ -1,0 +1,199 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EnviosBNA
+@{
+    ViewData["Title"] = "Resultado de Generacion de GT/TR";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="box box-primary box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Denominacion</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <label asp-for="Denominacion" class="control-label"></label>
+                        <input asp-for="Denominacion" class="form-control" type="text" readonly="readonly">
+                        <span asp-validation-for="Denominacion" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Tiempo Calculo</label>
+                        <input value="@ViewBag.TiempoCalculo" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT1</label>
+                        <input asp-for="CantidadGT" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT1</label>
+                        <input asp-for="ImporteGT" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 2</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT2</label>
+                        <input asp-for="CantidadGT2" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT2</label>
+                        <input asp-for="ImporteGT2" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 3</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT3</label>
+                        <input asp-for="CantidadGT3" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT3</label>
+                        <input asp-for="ImporteGT3" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 4</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT4</label>
+                        <input asp-for="CantidadGT4" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT4</label>
+                        <input asp-for="ImporteGT4" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 5</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT5</label>
+                        <input asp-for="CantidadGT5" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT5</label>
+                        <input asp-for="ImporteGT5" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 6</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT6</label>
+                        <input asp-for="CantidadGT6" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT6</label>
+                        <input asp-for="ImporteGT6" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo GT 7</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad GT7</label>
+                        <input asp-for="CantidadGT7" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe GT7</label>
+                        <input asp-for="ImporteGT7" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-success box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Archivo TR</h3>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Cantidad TR</label>
+                        <input asp-for="CantidadTR" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Importe TR</label>
+                        <input asp-for="ImporteTR" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

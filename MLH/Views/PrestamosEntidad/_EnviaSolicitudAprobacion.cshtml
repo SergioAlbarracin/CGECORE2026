@@ -1,0 +1,43 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Prestamos
+@{
+    ViewData["Title"] = "Envia Solicitud de Aprobacion al Socio";
+}
+<form asp-action="_EnviaSolicitudAprobacion">
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Datos del Causante"))
+        {
+        }
+        using (Html.BoxBody())
+        {
+            <img class="profile-user-img img-responsive img-circle" src="@Model.Persona.ObtenerImageSrc()" alt="Foto">
+
+            <h3 class="profile-username text-center">@Model.Persona.Apellido, @Model.Persona.Nombres</h3>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <ul class="list-group list-group-unbordered">
+                <li class="list-group-item">
+                    <input type="hidden" asp-for="Id" />
+                </li>
+            </ul>
+            <div class="form-group">
+                <label asp-for="Persona.Celular" class="control-label"></label>
+                <input asp-for="Persona.Celular" class="form-control" readonly="readonly" />
+                <span asp-validation-for="Persona.Celular" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Persona.Email" class="control-label"></label>
+                <input asp-for="Persona.Email" class="form-control" readonly="readonly" />
+                <span asp-validation-for="Persona.Email" class="text-danger"></span>
+            </div>
+        }
+        using (Html.BoxFooter())
+        {
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Enviar Solicitud" class="btn btn-primary pull-right" />
+            </div>
+        }
+     }
+</form>

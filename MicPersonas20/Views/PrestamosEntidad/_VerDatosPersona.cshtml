@@ -1,0 +1,50 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Datos Persona";
+}
+    <form asp-action="Update">
+
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Datos del Causante"))
+            {
+            }
+            using (Html.BoxBody())
+            {
+                <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+
+                <h3 class="profile-username text-center">@Model.Apellido, @Model.Nombres</h3>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <ul class="list-group list-group-unbordered">
+                    <li class="list-group-item">
+                        <input type="hidden" asp-for="Id" />
+                    </li>
+                </ul>
+                <div class="form-group">
+                    <label asp-for="Telefono" class="control-label"></label>
+                    @if (ViewBag.PermiteVer == true)
+                    {
+                        <input asp-for="Telefono" class="form-control" readonly="readonly" />
+                    }
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Celular" class="control-label"></label>
+                    @if (ViewBag.PermiteVer == true)
+                    {
+                        <input asp-for="Celular" class="form-control" readonly="readonly" />
+                    }
+                    <span asp-validation-for="Celular" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Email" class="control-label"></label>
+                    @if (ViewBag.PermiteVer == true)
+                    {
+                        <input asp-for="Email" class="form-control" readonly="readonly" />
+                    }
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            }
+        }
+    </form>

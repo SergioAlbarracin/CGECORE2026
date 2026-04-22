@@ -1,0 +1,46 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Rechaza Cambio de Sucursal BNA";
+}
+<form asp-action="_Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">CBU</label>
+                <input asp-for="CBU" class="form-control" type="text">
+                <span asp-validation-for="CBU" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Entidad</label>
+                <select asp-items="@ViewBag.Sucursales" asp-for="SucursalBNA.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Numero Cuenta</label>
+                <input asp-for="CuentaBNA" class="form-control" type="text">
+                <span asp-validation-for="CuentaBNA" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Numero Tarjeta Debito</label>
+                <input asp-for="NumeroTarjetaDebito" class="form-control" type="text">
+                <span asp-validation-for="NumeroTarjetaDebito" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancela</a>
+            <input type="submit" value="Actualiza" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

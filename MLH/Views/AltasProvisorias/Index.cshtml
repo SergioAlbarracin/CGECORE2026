@@ -1,0 +1,120 @@
+﻿@model IList<DAL.Models.LegajosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Legajos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Altas Provisorias">
+        <div class="input-group input-group-sm pull-right" style="max-width: 450px;">
+            <select id="estadoId" width="250px" name="estado"><option selected value="0">Todos los Estados</option><option value="1">Solo Documentacion Pendiente</option><option value="2">Solo Documentacion Completa</option></select>
+            @if (ViewBag.PermiteAlta == true)
+            {
+                <a onclick="crearLegajo()" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs">Nueva Alta Provisoria</span></i>
+                </a>
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LegajosDataTable"></table>
+    </div>
+</div>
+<div id="listadobinarios">
+</div>
+
+<script type="text/javascript">
+    var LegajosTable;
+$(function () {
+    LegajosTable = $('#LegajosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: 6, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("LegajosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "FechaAltaProvisoria", title: "Fecha Alta" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoAltaId'] == 1) {
+                                return `<span class='label label-warning'>${row['EstadoAlta']}</span>`;
+                            }
+                            if (row['EstadoAltaId'] == 2) {
+                                return `<span class='label label-success'>${row['EstadoAlta']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Procesado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoProvisoriaId'] == 1) {
+                                return `<span class='label label-warning'>${row['EstadoProvisoria']}</span>`;
+                            }
+                            if (row['EstadoProvisoriaId'] == 2) {
+                                return `<span class='label label-success'>${row['EstadoProvisoria']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (row['EstadoProvisoriaId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Editar Alta Provisoria' onclick="editLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                                action = action + `<a datatoggle='tooltip' title='Editar Datos Persona' onclick="editUsuario(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Blanquea Clave' href="/AltasProvisorias/_BlanqueaClave/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-envelope"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Anexos' onclick="verBinarios(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-camera"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#estadoId").change(function () {
+        LegajosTable.draw();
+    });
+    }
+)
+    function verBinarios(id) {
+        $.ajax({
+            url: "/AltasProvisorias/_Binarios",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadobinarios').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function updateTablesRenglones() {
+        LegajosTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+<modal title="Crea Alta Provisoria" function="crearLegajo" load-url="/AltasProvisorias/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Alta Provisoria" function="editLegajo" load-url="/AltasProvisorias/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Datos Contacto" function="editUsuario" load-url="/AltasProvisorias/_EditUsuario/" size="Large" callback-modal="true"></modal>

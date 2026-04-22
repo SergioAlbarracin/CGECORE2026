@@ -1,0 +1,32 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.UbicacionesGeograficas
+@{
+    ViewData["Title"] = "Editar Ubicación Geográfica";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Codigo" class="control-label"></label>
+                <input asp-for="Codigo" class="form-control" type="text">
+                <span asp-validation-for="Codigo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" type="text">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Borrar la Ubicación Geográfica?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

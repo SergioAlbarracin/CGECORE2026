@@ -1,0 +1,93 @@
+﻿@model IList<DAL.Models.ComprobantesServiciosBasicosDTO>
+
+@{
+    ViewData["Title"] = "Comprobantes de Servicios Basicos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Comprobantes de Servicios Basicos de la Unidad">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearComprobante()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Comprobante</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ComprobantesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ComprobantesTable = $('#ComprobantesDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ComprobantesDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Id", title: "Id"},
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Medidor", title: "Medidor"},
+                    { data: "Periodo", title: "Periodo" },
+                    { data: "NumeroFactura", title: "NumeroFactura" },
+                    { data: "Importe", title: "Importe" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 0) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label bg-navy'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label bg-teal-active'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 6) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "FechaVencimiento", title: "Vencimiento" },
+                    { data: "FechaSAF", title: "AprobadoSAF" },
+                    { data: "FechaCompromiso", title: "Compromiso" },
+                    { data: "FechaDevengado", title: "Devengado" },
+                    { data: "FechaPago", title: "Pagado" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (row['EstadoId'] == 0) {
+                                action = action + `<a datatoggle='tooltip' title='Editar' onclick="editComprobante(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Solicitar Firma Digital' onclick="firmaComprobante(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-pencil"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Comprobante' onclick="verComprobante(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agrega Comprobante" function="crearComprobante" load-url="/Comprobantes/_Create/" size="Large"></modal>
+<modal title="Edita Comprobante" function="editComprobante" load-url="/Comprobantes/_Edit/" size="Large"></modal>
+<modal title="Ver Comprobante" function="verComprobante" load-url="/Comprobantes/_Ver/" size="Large"></modal>
+<modal title="Solicitar Firma" function="firmaComprobante" load-url="/Comprobantes/_SolicitaFirma/" size="Large"></modal>

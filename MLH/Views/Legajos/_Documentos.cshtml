@@ -1,0 +1,46 @@
+﻿@using DAL.Models
+@model List<DAL.Models.PersonasDocumentosDTO>
+
+<box color="Info">
+    <box-header title="Documentos Respaldatorios de la Persona">
+    </box-header>
+    <box-body table="true">
+        <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Fecha Hora
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Descripcion
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FechaHora)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Tipo)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Descripcion)
+                        </td>
+                        <td>
+                                <a onclick="verDocumento(@item.Id)" title="Ver Documento" class="btn btn-success btn-xs"><i class="fa fa-search"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>
+
+<modal title="Ver Documento" function="verDocumento" load-url="Legajos/VerDocumentos/" size="Large"></modal>

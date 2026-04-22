@@ -1,0 +1,83 @@
+﻿@model IList<DAL.Models.MisDocumentosDTO>
+
+@{
+    ViewData["Title"] = "Mis Documentos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Documentos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearDocumento()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Documento</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="MisDocumentosDataTable"></table>
+    </div>
+</div>
+<div id="DocumentosDependientes">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var MisDocumentosTable = $('#MisDocumentosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,4], render: function (data) { return moment(data).format('DD/MM/YYYY HH:mm'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("MisDocumentosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHoraOrigen", title: "Fecha"},
+                    { data: "Solicitante", title: "Solicitante" },
+                    { data: "TipoDocumento", title: "Tipo" },
+                    { data: "Descripcion", title: "Descripcion" },
+                    { data: "FechaHoraFirmado", title: "Firmado" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['FechaHoraFirmado'] == null) {
+                                action = action + `<a datatoggle='tooltip' title='Editar Documento' onclick="editarDocumento('?Token=${row['TokenDocumento']}')" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            else
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Ver Cadena de Firmas' onclick="verCadenaFirmas('?Token=${row['TokenDocumento']}')" class="btn btn-warning btn-xs"><i class="fa fa-pencil-square"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Documento' onclick="verDocumento('?Token=${row['TokenDocumento']}')" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Dependientes' onclick="verDependientes('${row['TokenDocumento']}')" class="btn btn-info btn-xs"><i class="fa fa-briefcase"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+    function verDependientes(Token) {
+        $.ajax({
+            url: "/MisDocumentos/IndexDocumentosDependientes",
+            data: {
+                Token: Token
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DocumentosDependientes').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Ver Documento" function="verDocumento" load-url="/MisDocumentos/_VerDocumento/" size="Large"></modal>
+<modal title="Ver Cadena de Firmas" function="verCadenaFirmas" load-url="/MisDocumentos/_CadenaFirmas/" size="Large"></modal>
+<modal title="Crear Documento" function="crearDocumento" load-url="/MisDocumentos/_Create/" size="Large"></modal>
+<modal title="Editar Documento" function="editarDocumento" load-url="/MisDocumentos/_Edit/" size="Large"></modal>

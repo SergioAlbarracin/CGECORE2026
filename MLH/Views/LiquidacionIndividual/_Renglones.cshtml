@@ -1,0 +1,84 @@
+﻿@model IList<DAL.Models.LiquidacionesRenglonesDTO>
+    <style>
+        .input-group a {
+            margin-bottom: 5px;
+        }
+    </style>
+<div class="box box-success">
+    <h4>Detalle Liquidacion - @ViewBag.DatosPersona</h4>
+    @if(ViewBag.Administrador==true)
+    {
+    <div class="input-group input-group-sm pull-right">
+            <a data-conf='Seguro de Eliminar los Descuentos de Esta Liquidacion?' href="/LiquidacionIndividual/_AnulaDescuentos/?PersonaId=@ViewBag.PersonaId" class="btn btn-danger btn-sm">
+                <i class="fa fa-trash"><span class="hidden-xs"> Borra Descuentos</span></i>
+            </a>
+     </div>
+        }
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RenglonesIndividualDataTable"></table>
+    </div>
+
+
+    <script type="text/javascript">
+$(function () {
+    var RenglonesIndividualTable = $('#RenglonesIndividualDataTable').DataTable({
+        order: [[0, 'asc'],[1,'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("RenglonesIndividualDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = @ViewBag.PersonalId,
+                        d.LiquidacionId= @ViewBag.LiquidacionId;
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden" ,className: "hidden"},
+                    { data: "Concepto", title: "Codigo"},
+                    { data: "SubConcepto", title: "Subcodigo"},
+                    {
+                        "title": "Descripcion",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Orden'] < 2) {
+                                return `${row['Descripcion']}`;
+                            }
+                            if (row['Orden'] == 2) {
+                                return `<div class='label label-info'>${row['Descripcion']}</div>`;
+                            }
+                            if (row['Orden'] == 3) {
+                                return `<span class='bg-light-blue label text-right'>${row['Descripcion']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "Ingresos", title: "Ingresos", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "Egresos", title: "Descuentos", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "Bloqueado", title: "Bloqueado", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "Observaciones", title: "Observaciones" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            var action = '';
+                            if (row['Administrador'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Elimina Renglon de Liquidacion' data-conf='Seguro de Eliminar Renglon de Esta Liquidacion?' href="/LiquidacionIndividual/_AnulaRenglon?id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Edita Importe' onclick="editaImporte(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Oculta Renglon del Recibo' data-conf='Seguro de Ocultar Renglon del Recibo?' href="/LiquidacionIndividual/_OcultaRenglon?id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-lock"></i></a>`;
+                            if (row['Bloqueado'] == 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Bloquea Renglon de Liquidacion' data-conf='Seguro de Bloquear Renglon de Esta Liquidacion?' href="/LiquidacionIndividual/_BloqueaRenglon?id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-times"></i></a>`;
+                                }
+                                else
+                                {
+                                    action = action + `<a datatoggle='tooltip' title='Desbloquea Renglon de Liquidacion' data-conf='Seguro de Desbloquear Renglon de Esta Liquidacion?' href="/LiquidacionIndividual/_BloqueaRenglon?id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-times"></i></a>`;
+                                }
+                            }
+                            return action;
+                        }
+                }]
+         });
+    }
+)
+    </script>
+<modal title="Edita Importe" function="editaImporte" load-url="/LiquidacionIndividual/_EditaImporte/" size="Small" callback-modal="true"></modal>

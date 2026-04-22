@@ -1,0 +1,51 @@
+﻿@model IList<DAL.Models.LiquidacionesDTO>
+
+@{
+    ViewData["Title"] = "Exporta Archivos de Entidades";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Liquidaciones Mensuales">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ExportaArchivosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ExportaArchivosTable = $('#ExportaArchivosDataTable').DataTable({
+        order: [[1, 'desc']],
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ExportaArchivosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Nombre", title: "Nombre"},
+                    { data: "FechaInicio", title: "Fecha" },
+                    { data: "FechaAperturaSubida", title: "Apertura"},
+                    { data: "FechaCierreSubida", title: "Cierre" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Exporta Archivo Seguros de Vida' href="/ExportaArchivos/_SegurosVida/?LiquidacionId=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-download"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Exporta Archivo Dir Grl Icia EMG' href="/ExportaArchivos/_DirGrlIcia/?LiquidacionId=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-download"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Exporta Archivo Caja Policial' href="/ExportaArchivos/_CajaPolicial/?LiquidacionId=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Exporta Archivo MUPIM' href="/ExportaArchivos/_MUPIM/?LiquidacionId=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-download"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Exporta Pedido de Fondos' href="/ExportaArchivos/_PedidoFondos/?LiquidacionId=${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>

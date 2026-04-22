@@ -1,0 +1,52 @@
+﻿@page
+@using Commons.HtmlHelpers
+@model DAL.Models.Anexo1
+@{
+    ViewData["Title"] = "Anexo 1 - Digital";
+}
+
+    <form asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" role="form">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="box box-info">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo Anexo 1</label>
+                    <select asp-items="@ViewBag.Tipos" asp-for="Tipo" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="control-label">DNI</label>
+                    <input asp-for="DNI" class="form-control" type="text">
+                    <span asp-validation-for="DNI" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" type="text">
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">Nombres</label>
+                    <input asp-for="Nombres" class="form-control" type="text">
+                    <span asp-validation-for="Nombres" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Generar Anexo 1 Digital" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </div>
+
+    </form>
+
+<partial name="_ValidationScriptsPartial" />

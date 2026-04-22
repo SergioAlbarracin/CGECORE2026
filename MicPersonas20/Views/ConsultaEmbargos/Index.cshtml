@@ -1,0 +1,44 @@
+﻿@model IList<DAL.Models.Juicios>
+
+@{
+    ViewData["Title"] = "Embargos Vigentes";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Embargos Vigentes">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EmbargosDataTable"></table>
+    </div>
+</div>
+<script type="text/javascript">
+$(function () {
+    var JuiciosTable = $('#EmbargosDataTable').DataTable({
+        order: [[5, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("EmbargosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Tipo", title: "Tipo" },
+                    { data: "Autos", title: "Autos" },
+                    { data: "Juzgado", title: "Juzgado" },
+                    { data: "Localidad", title: "Localidad"},
+                    { data: "Expediente", title: "Expediente" },
+                    { data: "Desde", title: "Desde" },
+                    { data: "CuotaFija", title: "CuotaFija" },
+                    { data: "MontoTotal", title: "Monto Total" },
+                    { data: "Porcentaje", title: "% Bruto" }
+        ]
+         });
+    }
+
+
+)
+</script>

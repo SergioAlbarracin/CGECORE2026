@@ -1,0 +1,71 @@
+﻿@model IList<DAL.Models.EmbargosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Embargos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Embargos">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoEmbargo()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Embargo</span>
+            </a>
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+            <a onclick="reporteEmbargos('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-success btn-sm">
+                <i class="fa fa-print"><span class="hidden-xs"> Reporte</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EmbargosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EmbargosTable = $('#EmbargosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EmbargosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.FiltroId = $("#FiltroId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Autos", title: "Autos" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Embargo' onclick="editEmbargo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#FiltroId").change(function () {
+        EmbargosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Nuevo Embargo" function="nuevoEmbargo" load-url="/Embargos/_Create/" size="Large"></modal>
+<modal title="Edita Embargos" function="editEmbargo" load-url="/Embargos/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Reporte de Embargos" function="reporteEmbargos" load-url="/Embargos/_Reporte/" size="Large"></modal>

@@ -1,0 +1,10 @@
+﻿@model IEnumerable<DAL.Models.Creditos>
+@{
+    ViewData["Title"] = "Prestamos";
+}
+
+<box color="Info">
+    <load id="tablaPrestamos" load-url="/Prestamos/ObtenerCreditos">
+        <box-header title="Prestamos"></box-header>
+    </load>
+</box>

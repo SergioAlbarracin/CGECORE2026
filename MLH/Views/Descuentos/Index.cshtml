@@ -1,0 +1,73 @@
+﻿@model DAL.Models.Personas
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+<form>
+    @if (Model.Foto != null)
+        {
+    <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+        }
+    <h3 class="profile-username text-center">@Model.Apellido, @Model.Nombres</h3>
+
+    <div class="box box-info">
+        <box-header title="Listado de Descuentos">
+        </box-header>
+        <div class="box-body">
+            <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="DescuentosDataTable"></table>
+        </div>
+    </div>
+</form>
+<script type="text/javascript">
+var SegurosTable;
+$(function () {
+    DescuentosTable = $('#DescuentosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("DescuentosDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Concepto", title: "Concepto" },
+            { data: "Importe", title: "Importe" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-danger'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            { data: "FechaCancelacion", title: "Fecha Cancelacion" },
+            { data: "Observaciones", title: "Observaciones" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['EstadoId'] == 2) {
+                        action = action + `<a datatoggle='tooltip' title='Solicitar Cancelacion' onclick="solicitaCancelacion(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        action = action + `<a datatoggle='tooltip' title='Anula Cancelacion' href="/Descuentos/_Anula/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                    }
+                    return action;
+                }
+            }]
+    });
+});
+
+</script>
+<modal title="Solicita Cancelacion de Descuentos" function="solicitaCancelacion" load-url="/Descuentos/_Cancela/" size="Medium"></modal>

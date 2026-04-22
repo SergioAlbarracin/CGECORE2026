@@ -1,0 +1,102 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ViaticosCabecera
+@{
+    ViewData["Title"] = "Crear Planilla de Viaticos";
+}
+    <form asp-action="_Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Destino" class="control-label"></label>
+                    <input asp-for="Destino" class="form-control" type="text">
+                    <span asp-validation-for="Destino" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Motivo" class="control-label"></label>
+                    <input asp-for="Motivo" class="form-control" type="text">
+                    <span asp-validation-for="Motivo" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="OrdenadaPor" class="control-label"></label>
+                    <input asp-for="OrdenadaPor" class="form-control" type="text">
+                    <span asp-validation-for="OrdenadaPor" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="OrdenadaEn" class="control-label"></label>
+                    <input asp-for="OrdenadaEn" class="form-control" type="text">
+                    <span asp-validation-for="OrdenadaEn" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label asp-for="OrdenadaNumero" class="control-label"></label>
+                    <input asp-for="OrdenadaNumero" class="form-control" type="text">
+                    <span asp-validation-for="OrdenadaNumero" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo</label>
+                    <select asp-items="@ViewBag.Tipos" asp-for="TipoViatico.Id" class="form-control" id="filtro"></select>
+                </div>
+            </div>
+            <script>
+                $('#filtro').on('change', function () {
+                    $.ajax({
+                        url: "/ViaticosLocal/_ActualizaDestinos",
+                        data: {
+                            id: $('#filtro').val()
+                        },
+                        type: "GET",
+                        dataType: "html",
+                        success: function (data) {
+                            $('#segundoCombo').replaceWith($('#segundoCombo').html(data));
+                        }
+                    });
+                });
+            </script>
+            <div class="col-md-6" id="segundoCombo">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo</label>
+                    <select asp-items="@ViewBag.Destinos" asp-for="Region.Id" class="form-control"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo Pago</label>
+                    <select asp-items="@ViewBag.TiposPagos" asp-for="TipoPago.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Circuito Gestion</label>
+                    <select asp-items="@ViewBag.Circuitos" asp-for="Circuito.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Imputacion</label>
+                    <select asp-items="@ViewBag.FuentesFinanciamiento" asp-for="FuenteFinanciamiento.Id" class="form-control"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

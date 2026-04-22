@@ -1,0 +1,63 @@
+﻿@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Auditoria Liquidacion Haberes";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Documentos de Auditoria de Liquidacion de Haberes">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+    </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AuditoriaDataTable"></table>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var AuditoriaTable = $('#AuditoriaDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AuditoriaDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden", title: "Nro Orden" },
+                    { data: "Nombre", title: "Nombre"},
+                    { data: "FechaHora", title: "Generado" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Ver Anexo' onclick="veranexo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga PDF' href="/AuditoriaULH/_DescargaPDF/?anexoid=${row['Id']}&liquidacionid=${$('#liquidacionId').val()}" class="btn btn-danger btn-xs"><i class="fa fa-download"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Excel' href="/AuditoriaULH/_DescargaExcel/?anexoid=${row['Id']}&liquidacionid=${$('#liquidacionId').val()}" class="btn btn-warning btn-xs"><i class="fa fa-download"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Iniciar Cadena de Firmas' href="/AuditoriaULH/_SolicitaFirma/?anexoid=${row['Id']}&liquidacionid=${$('#liquidacionId').val()}" class="btn btn-primary btn-xs" data-conf='Esta seguro de Iniciar Cadena de Firmas?'><i class="fa fa-pencil"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/AuditoriaULH/_EnviaCGE/?anexoid=${row['Id']}&liquidacionid=${$('#liquidacionId').val()}" class="btn btn-success btn-xs" data-conf='Esta seguro de Enviar a CGE?'><i class="fa fa-send"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        AnexosTable.draw();
+    });
+    }
+)
+    function veranexo(anexoid) {
+        VerAnexo('?liquidacionId=' + $('#liquidacionId').val()+"&anexoid="+anexoid);
+    }
+</script>
+<modal title="VerAnexo" function="VerAnexo" load-url="/AuditoriaULH/_VerAnexo/" size="Large"></modal>

@@ -1,0 +1,89 @@
+﻿@model IList<DAL.Models.Entidades>
+
+@{
+    ViewData["Title"] = "ABM de Entidades";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Entidades">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearEntidad()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Nueva Entidad</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EntidadesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var LiquidacionesTable = $('#EntidadesDataTable').DataTable({
+        order: [[5, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("EntidadesDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "CodigoCGE", title: "Codigo" },
+                    { data: "Nombre", title: "Nombre"},
+                    { data: "CodigoSLU", title: "Codigo SLU."},
+                    { data: "Telefono", title: "Telefono"},
+                    {
+                        "title": "Tipo",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Online'] == true) {
+                                    return `<span class='label label-success'>Online</span>`;
+                            }
+                            if (row['Online'] == false) {
+                                    return `<span class='label label-info'>Offline</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Activa'] == true) {
+                                    return `<span class='label label-success'>Activa</span>`;
+                            }
+                            if (row['Activa'] == false) {
+                                    return `<span class='label label-danger'>Inactiva</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editEntidad(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            if (row['Localizacion'] != null) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Mapa' onclick="verMapa(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-globe"></i></a>`;
+                            }
+                            if (row['Activa'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Activar Entidad' href="/Entidades/_ActivaEntidad/${row['Id']}" class="btn btn-success btn-xs"><i class="fa  fa-thumbs-up"></i></a>`;
+                            }
+                            else {
+                                action = action + `<a datatoggle='tooltip' title='Deactivar Entidad' href="/Entidades/_DesactivaEntidad/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa  fa-thumbs-down"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+</script>
+
+<modal title="Agrega Nueva Entidad" function="crearEntidad" load-url="/Entidades/_Create/" size="Large"></modal>
+<modal title="Edita Entidad" function="editEntidad" load-url="/Entidades/_Edit/" size="Large"></modal>
+<modal title="Ver Mapa" function="verMapa" load-url="/Entidades/_VerMapa/" size="Large"></modal>

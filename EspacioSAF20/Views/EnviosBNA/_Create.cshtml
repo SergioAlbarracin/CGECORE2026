@@ -1,0 +1,84 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EnvioBNAViaticosDTO
+@{
+    ViewData["Title"] = "Crear Envio a BNA de Viaticos";
+}
+    <form asp-action="_Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="table">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label">Descripcion del Envio BNA</label>
+                                <input asp-for="Descripcion" class="form-control" type="text" >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box box-primary box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Elevaciones de Viaticos Pendientes de Pago</h3>
+                    </div>
+                    <div class="box-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Sel
+                                    </th>
+                                    <th>
+                                        Descripcion
+                                    </th>
+                                    <th>
+                                        Numero Planilla
+                                    </th>
+                                    <th>
+                                        Numero O/P
+                                    </th>
+                                    <th>
+                                        Ano O/P
+                                    </th>
+                                    <th>
+                                        Fecha
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                                {
+                                    var item = Model.Renglones[n];
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="Renglones[@n].Id" value="@item.Id" />
+                                        <input type="checkbox" name="Renglones[@n].Seleccionar" checked="@item.Seleccionar" value="true" id="Renglones[@n].Seleccionar" />
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Descripcion)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Id)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.NumeroOP)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.AnoOP)
+                                    </td>
+                                    <td>
+                                        @Convert.ToDateTime(item.FechaOP).ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Importe)
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                        <input type="submit" value="Crear Envio" class="btn btn-primary pull-right" />
+                    </div>
+                </div>
+    </form>

@@ -1,0 +1,49 @@
+﻿@model IList<DAL.Models.LiquidacionesRenglonesDTO>
+
+    <div class="box box-success">
+        <h4>Detalle Liquidacion</h4>
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RenglonesDataTable"></table>
+    </div>
+
+
+<script type="text/javascript">
+$(function () {
+    var RenglonesTable = $('#RenglonesDataTable').DataTable({
+        order: [[0, 'asc'],[1,'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("RenglonesDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonalId = @ViewBag.PersonalId;
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden" ,className: "hidden"},
+                    { data: "Concepto", title: "Codigo"},
+                    { data: "SubConcepto", title: "Subcodigo"},
+                    {
+                        "title": "Descripcion",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Orden'] < 2) {
+                                return `${row['Descripcion']}`;
+                            }
+                            if (row['Orden'] == 2) {
+                                return `<div class='label label-info'>${row['Descripcion']}</div>`;
+                            }
+                            if (row['Orden'] == 3) {
+                                return `<span class='bg-light-blue label text-right'>${row['Descripcion']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "Ingresos", title: "Ingresos", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "Egresos", title: "Descuentos", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "Observaciones", title: "Observaciones" }]
+         });
+    }
+)
+</script>

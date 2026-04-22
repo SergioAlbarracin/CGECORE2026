@@ -1,0 +1,86 @@
+﻿@using DAL.Models
+@model Commons.Models.Page<DAL.Models.FamiliaresDTO>
+
+<box-header title="Listado">
+    <box-search update-div="tablaFamiliares">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-search>
+</box-header>
+<box-body table="true">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>
+                    Parentesco
+                </th>
+                <th>
+                    Numero
+                </th>
+                <th>
+                    Apellido
+                </th>
+                <th>
+                    Nombres
+                </th>
+                <th>
+                    Nacimiento
+                </th>
+                <th>
+                    Cuil
+                </th>
+                <th>
+                    Casamiento
+                </th>
+                <th>
+                    Disc
+                </th>
+                <th>
+                    Convive
+                </th>
+                <th>
+                    Nivel Estudios
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+             <tr>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Parentesco)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.NumeroDocumento)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Apellido)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Nombres)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.FechaNacimiento)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Cuil)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.FechaCasamiento)
+                 </td>
+                 <td>
+                     @Html.DisplayFor(modelItem => item.Discapacidad)
+                 </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Convive)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NivelEstudios)
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+</box-body>
+<box-footer page-update-div="tablaFamiliares"></box-footer>

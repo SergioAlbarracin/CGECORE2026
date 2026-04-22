@@ -1,0 +1,68 @@
+﻿@model IList<DAL.Models.ViaticosDocumentosDTO>
+
+@{
+    ViewData["Title"] = "Documentos de Liquidaciones Varias";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Documentos de la Planilla de Viaticos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            @if (ViewBag.PermiteEditar == true)
+            {
+                <a onclick="crearDocumento(@ViewBag.CabeceraId)" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Documento</span>
+                </a>
+            }
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ViaticosDocumentosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ViaticosDocumentosTable;
+$(function () {
+    ViaticosDocumentosTable = $('#ViaticosDocumentosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ViaticosDocumentosDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Descripcion", title: "Descripcion" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editDocumento(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                            action = action + `<a datatoggle='tooltip' title='Descarga' href="/LiquidacionesVarias/_DescargaDocumento/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-download"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesDocumentos() {
+        ViaticosDocumentosTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Crea Documento" function="crearDocumento" load-url="/LiquidacionesVarias/_CreateDocumento/" size="Large"></modal>
+    <modal title="Edita Documento" function="editDocumento" load-url="/LiquidacionesVarias/_EditDocumento/" size="Large"></modal>
+}

@@ -1,0 +1,49 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Medidores
+@{
+    ViewData["Title"] = "Editar Meditor";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Servicio Basico</label>
+                <select asp-items="@ViewBag.Servicios" class="form-control" asp-for="TipoServicioBasico.Id"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" type="text">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="UnidadMedidaConsumo" class="control-label"></label>
+                <input asp-for="UnidadMedidaConsumo" class="form-control" type="text">
+                <span asp-validation-for="UnidadMedidaConsumo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="DiasFrecuenciaFacturacion" class="control-label"></label>
+                <input asp-for="DiasFrecuenciaFacturacion" class="form-control" type="text">
+                <span asp-validation-for="DiasFrecuenciaFacturacion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Borrar el Medidor?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

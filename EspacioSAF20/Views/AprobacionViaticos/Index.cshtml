@@ -1,0 +1,155 @@
+﻿@model IList<DAL.Models.AprobacionViaticosDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Control de Viaticos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Aprobaciones de Viaticos">
+        <div style="display: inline-flex">
+            <label style=" margin-top: 6px; margin-right: 7px;">Filtro:</label>
+            <select searchable="false" id="estadoid" name="estado" class="form-control btn-sm">
+                <option value="0">Todos los Estados</option>
+                <option selected value="3">Aprobacion Solicitada</option>
+                <option value="4">En Evaluacion</option>
+                <option value="5">En Aprobacion</option>
+                <option value="6">Aprobados</option>
+                <option value="7">Elevado a SAF</option>
+            </select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AprobacionViaticosDataTable"></table>
+    </div>
+    <div id="opcionSeleccionada">
+    </div>
+    <div id="DocumentosViaticos">
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var AprobacionViaticosTable = $('#AprobacionViaticosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 1, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AprobacionViaticosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoid").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Id", title: "Nro Rend" },
+                    { data: "Fecha", title: "Fecha"},
+                    { data: "Descripcion", title: "Descripcion"},
+                    { data: "CantidadRecibos", title: "Cantidad" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4 || row['EstadoId']== 20) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 6) {
+                                return `<span class='label bg-purple'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 7) {
+                                return `<span class='label bg-orange'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 8) {
+                                return `<span class='label bg-navy'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 9) {
+                                return `<span class='label bg-teal'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 10) {
+                                return `<span class='label bg-maroon'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Ver Planillas' onclick="imprimePlanillas(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Documentos' onclick="verDocumentos(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            if (row['EstadoId'] == 3) {
+                                action = action + `<a datatoggle='tooltip' title='Comenzar Evaluacion' href="/AprobacionViaticos/_Evaluar/${row['Id']}" data-conf='Seguro de Iniciar Evaluacion de Esta Rendicion?' class="btn btn-warning btn-xs"><i class="fa fa-search"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                action = action + `<a datatoggle='tooltip' title='Edita Viaticos' onclick="verRenglones(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-bars"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Rendicion' onclick="rechazaRendicion(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera Documento' onclick="generarDocumento(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                action = action + `<a datatoggle='tooltip' title='Aprobar Rendicion' href="/AprobacionViaticos/_Aprobar/${row['Id']}" data-conf='Seguro de Aprobar Rendicion?' class="btn btn-success btn-xs"><i class="fa fa-check"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 6) {
+                                action = action + `<a datatoggle='tooltip' title='Enviar a SAF' href="/AprobacionViaticos/_ElevarSAF/${row['Id']}" data-conf='Seguro de Elevar a SAF?' class="btn btn-warning btn-xs"><i class="fa fa-send"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    $("#estadoid").change(function () {
+        AprobacionViaticosTable.draw();
+    });
+    }
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/AprobacionViaticos/IndexRenglones",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#opcionSeleccionada').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verDocumentos(id) {
+        $.ajax({
+            url: "/AprobacionViaticos/IndexDocumentos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DocumentosViaticos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Ver Planillas" function="imprimePlanillas" load-url="/AprobacionViaticos/_VerPlanilla/" size="Large"></modal>
+<modal title="Generar Documento" function="generarDocumento" load-url="/AprobacionViaticos/_GenerarDocumento/" size="Medium"></modal>
+<modal title="Ver Cadena de Firmas" function="verCadenaFirmas" load-url="/AprobacionViaticos/_CadenaFirmas/" size="Large"></modal>
+<modal title="Rechaza Rendicion" function="rechazaRendicion" load-url="/AprobacionViaticos/_RechazaRendicion/" size="Large"></modal>

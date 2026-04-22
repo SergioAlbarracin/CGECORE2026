@@ -1,0 +1,37 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Puestos
+@{
+    ViewData["Title"] = "Crear Puesto";
+}
+    <form asp-action="_Create">
+
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Nuevo"))
+            {
+            }
+            using (Html.BoxBody())
+            {
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="Tipo" class="control-label"></label>
+                    <select asp-items="@ViewBag.TiposPuesto" asp-for="Tipo.Id"class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Nombre" class="control-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Coordenadas" class="control-label"></label>
+                    <input asp-for="Coordenadas" class="form-control" />
+                    <span asp-validation-for="Coordenadas" class="text-danger"></span>
+                </div>
+            }
+            using (Html.BoxFooter())
+            {
+                <a class="btn btn-default" asp-action="Index">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

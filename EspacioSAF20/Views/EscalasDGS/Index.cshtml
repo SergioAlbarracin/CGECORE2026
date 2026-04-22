@@ -1,0 +1,89 @@
+﻿@model IList<DAL.Models.EscalasCabeceraDTO>
+
+@{
+    ViewData["Title"] = "Listado de Escalas DGS";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<div class="box box-info">
+    <box-header title="Listado de Escalas de Haberes">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearEscala()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Nueva Escala</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EscalasDataTable"></table>
+    </div>
+</div>
+<div id="listadorenglones">
+</div>
+<div id="listadoconceptos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EscalasTable = $('#EscalasDataTable').DataTable({
+        columnDefs: [{ targets: [0,1], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EscalasDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Desde", title: "Desde"},
+                    { data: "Hasta", title: "Hasta"},
+                    { data: "Observaciones", title: "Observaciones" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Escala' onclick="editEscala(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                        return action;
+                        }
+                 }]
+         });
+    }
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/EscalasDGS/_Renglones",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadorenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verConceptos(id) {
+        $.ajax({
+            url: "/EscalasDGS/_Conceptos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoconceptos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Crea Escala" function="crearEscala" load-url="/EscalasDGS/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Escala" function="editEscala" load-url="/EscalasDGS/_Edit/" size="Large" callback-modal="true"></modal>

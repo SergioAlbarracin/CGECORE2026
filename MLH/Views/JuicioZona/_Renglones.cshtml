@@ -1,0 +1,56 @@
+﻿@model IList<DAL.Models.LiquidacionJuicioRenglonesDTO>
+<style>
+    .input-group a {
+        margin-bottom: 5px;
+    }
+</style>
+<div class="box box-success">
+    <h4>Renglones Liquidacion Juicio - @ViewBag.DatosJuicio</h4>
+    <div class="input-group input-group-sm pull-right">
+        <div class="col-md-2">
+            <a onclick="agregaRenglon()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs"> Agrega Persona</span></i>
+            </a>
+        </div>
+    </div>
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RenglonesDataTable"></table>
+</div>
+
+
+<script type="text/javascript">
+$(function () {
+    var RenglonesTable = $('#RenglonesDataTable').DataTable({
+        order: [[0, 'asc'],[1,'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("RenglonesDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.JuicioId = @ViewBag.JuicioId;
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Grado", title: "Grado"},
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Total", title: "Total" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            var action = '';
+                            if (row['Administrador'] == true) {
+                            action = action + `<a datatoggle='tooltip' title='Edita Renglon' onclick="editaRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            return action;
+                        }
+                }]
+         });
+    }
+)
+</script>
+<modal title="Edita Renglon" function="editaRenglon" load-url="/JuicioZona/_EditRenglon/" size="Large" callback-modal="true"></modal>
+<modal title="Agrega Renglon" function="agregaRenglon" load-url="/JuicioZona/_CreateRenglon/" size="Large" callback-modal="true"></modal>

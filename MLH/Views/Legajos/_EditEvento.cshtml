@@ -1,0 +1,29 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasEventos
+@{
+    ViewData["Title"] = "Edita Evento";
+}
+<form asp-action="_EditEvento"method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label asp-for="Descripcion" class="control-label"></label>
+        <textarea asp-for="Descripcion" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Escriba El Texto del Evento"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Respaldatorio</label>
+                <input type="file" name="Documento" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DeleteEvento" asp-route-id="@Model.Id" data-conf='Seguro de Anular este Evento?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,72 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasCuentasBancariasDTO
+@{
+    ViewData["Title"] = "Confirma Solicitudes Cambio de Sucursal BNA Pendientes";
+}
+    <form asp-action="_ConfirmaPendientes">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="box box-info">
+            <div class="table">
+                    <div class="box box-primary box-solid">
+                        <div class="box-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Sel
+                                        </th>
+                                        <th>
+                                            Apellido
+                                        </th>
+                                        <th>
+                                            Nombres
+                                        </th>
+                                        <th>
+                                            DNI
+                                        </th>
+                                        <th>
+                                            Grado
+                                        </th>
+                                        <th>
+                                            Sucursal
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                        @for (int n = 0; n <= Model.Lista.Count - 1; n++)
+                                        {
+                                            var item = Model.Lista[n];
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" name="Lista[@n].Seleccionada" checked="@item.Seleccionada" value="true" id="Lista[@n].Seleccionada" />
+                                            <input type="hidden" name="Lista[@n].Id" value="@item.Id" />
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Apellido)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Nombres)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.DNI)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Grado)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.Sucursal)
+                                        </td>
+                                    </tr>
+                                        }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                        <input type="submit" value="Confirmar" class="btn btn-primary pull-right" />
+                    </div>
+                </div>
+            </div>
+         </div>
+    </form>

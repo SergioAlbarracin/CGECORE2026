@@ -1,0 +1,24 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Prestamos
+@{
+    ViewData["Title"] = "Anula Prestamo Con Reserva";
+}
+<form asp-action="_Anula" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="MotivoRechazo" class="control-label">Motivo de Anulacion</label>
+                <textarea asp-for="MotivoRechazo" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa el motivo de la Anulacion"></textarea>
+                <span asp-validation-for="MotivoRechazo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">No Anular</a>
+            <input type="submit" value="Anula" class="btn btn-danger pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,41 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ElevacionViaticosDocumentos
+@{
+    ViewData["Title"] = "Editar Documento";
+}
+<form asp-action="_EditDocumento" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <input asp-for="Descripcion" class="form-control">
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo De Documento</label>
+                <select asp-items="@ViewBag.Tipos" asp-for="Tipo.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Documento a Actualizar</label>
+                <input type="file" name="Binario" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DeleteDocumento" asp-route-id="@Model.Id" data-conf='Seguro de Borrar el Documento?' class="btn btn-danger" data-ajax='true' data-ajax-complete='updateTablesDocumentos();'>Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,125 @@
+﻿@using DAL.Models
+@model List<DAL.Models.Familiares>
+
+<box color="Info">
+    <box-header title="Familiares de la Persona Correspondiente a: @ViewBag.PersonaModifica">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-header>
+    <box-body table="true">
+        <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Apellido
+                    </th>
+                    <th>
+                        Nombres
+                    </th>
+                    <th>
+                        DNI
+                    </th>
+                    <th>
+                        Parentesco
+                    </th>
+                    <th>
+                        Fecha Nacimiento
+                    </th>
+                    <th>
+                        Fecha Casamiento
+                    </th>
+                    <th>
+                        Cuil
+                    </th>
+                    <th>
+                        Escolaridad
+                    </th>
+                    <th>
+                        Discapacidad
+                    </th>
+                    <th>
+                        Con Embargo
+                    </th>
+                    <th>
+                        Convive
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Apellido)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Nombres)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.NumeroDocumento)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Parentesco.Nombre)
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.FechaNacimiento).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(item.FechaCasamiento).ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Cuil)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.NielEscolaridad.Nombre)
+                        </td>
+                        @if (item.Discapacidad == true)
+                        {
+                            <td>
+                                SI
+                            </td>
+                        }
+                        else
+                        {
+                            <td>
+                                NO
+                            </td>
+                        }
+                        @if (item.ConEmbargo == true)
+                        {
+                            <td>
+                                SI
+                            </td>
+                        }
+                        else
+                        {
+                            <td>
+                                NO
+                            </td>
+                        }
+                        @if (item.Convive == true)
+                        {
+                            <td>
+                                SI
+                            </td>
+                        }
+                        else
+                        {
+                            <td>
+                                NO
+                            </td>
+                        }
+                        @if (ViewBag.CGE == true || ViewBag.Militar == false)
+                        {
+                            <td>
+                                <a onclick="editFamiliar(@item.Id)" title="Edita" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>
+<modal title="Editar Familiar" function="editFamiliar" load-url="/Legajos/_EditFamiliar/" size="Large"></modal>

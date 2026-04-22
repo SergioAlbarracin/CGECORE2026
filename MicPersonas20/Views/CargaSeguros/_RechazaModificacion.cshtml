@@ -1,0 +1,29 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasSeguros
+@{
+    ViewData["Title"] = "Rechaza Solicitud de Modificacion";
+}
+<form asp-action="_RechazaAlta">
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Datos del Rechazo"))
+        {
+        }
+        using (Html.BoxBody())
+        {
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="ObservacionesRechazoModificacion" class="control-label"></label>
+                <textarea asp-for="ObservacionesRechazoModificacion" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Escriba El Texto del Rechazo"></textarea>
+                <span asp-validation-for="ObservacionesRechazoModificacion" class="text-danger"></span>
+            </div>
+        }
+        using (Html.BoxFooter())
+        {
+            <a class="btn btn-default" asp-action="Index">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        }
+    }
+</form>

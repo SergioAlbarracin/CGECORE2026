@@ -1,0 +1,122 @@
+﻿@model IList<DAL.Models.PrestamosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Descuentos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Descuentos">
+        <div class="input-group input-group-sm pull-right">
+
+            <select id="estadoId" asp-items="@ViewBag.Estados" width="150px" name="estado"> <option selected value="0">Todos los Estados</option></select>
+            <a onclick="verInstructivo()" class="btn btn-warning btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Instructivo Prestamos</span>
+            </a>
+            <a onclick="verInstructivoPrecancelacion()" class="btn btn-primary btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Instructivo Precancelacion</span>
+            </a>
+            @if (ViewBag.Habilitado == true)
+            {
+                <a onclick="crearSolicitud()" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Nueva Solicitud Descuento</span>
+                </a>
+
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PrestamosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PrestamosTable = $('#PrestamosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PrestamosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "CodigoEntidad", title: "Codigo"},
+                    { data: "NombreEntidad", title: "Entidad"},
+                    { data: "TipoPrestamo", title: "Tipo" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1 || row['EstadoId'] == 2 || row['EstadoId'] == 5) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3 || row['EstadoId'] == 4 || row['EstadoId'] == 7 || row['EstadoId'] == 11 || row['EstadoId'] == 6) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 9 || row['EstadoId'] == 12 || row['EstadoId'] == 10 || row['EstadoId'] == 13) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 8 || row['EstadoId'] == 16 || row['EstadoId'] == 14) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "MontoTotal", title: "$ Total", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right"},
+                    { data: "MontoCuota", title: "$ Cuota", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "CuotasTotales", title: "Cuotas" },
+                    { data: "CuotasDescontadas", title: "Descontadas" },
+                    { data: "Saldo", title: "Saldo", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right"},
+                    { data: "CuotasRestantes", title: "Faltan" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            let anular= [1,2,3,4,5]
+                            action = action + `<a datatoggle='tooltip' title='Ver Legajo' onclick="verLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Editar Solicitud' onclick="editSolicitud(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                action = action + `<a datatoggle='tooltip' title='Editar Solicitud' onclick="editSolicitud(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Enviar Solicitud para su Autorizacion' onclick="enviaSolicitud(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-send-o"></i></a>`;
+                                }
+                            if (row['EstadoId'] == 5 && row['App']==false) {
+                                action = action + `<a datatoggle='tooltip' title='Selecciona Opcion Crediticia' onclick="seleccionaOpcionCrediticia(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                            }
+                            if ((row['EstadoId'] == 1 || row['EstadoId'] == 2 || row['EstadoId'] == 3 || row['EstadoId'] == 4 || row['EstadoId'] == 5) && row['App'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Anular Prestamo' onclick="anulaPrestamo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            }
+                            return action;
+                        }
+                 }]
+         });
+
+    $("#estadoId").change(function () {
+         PrestamosTable.draw();
+    });
+ }
+    )
+</script>
+<modal title="Crea Solicitud Prestamo" function="crearSolicitud" load-url="/Prestamos/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Solicitud Prestamo" function="editSolicitud" load-url="/Prestamos/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Selecciona Opcion Crediticia" function="seleccionaOpcionCrediticia" load-url="/Prestamos/_SeleccionaOpcionCrediticia/" size="Large"></modal>
+<modal title="Ver Legajo Online" function="verLegajo" load-url="/Prestamos/_LegajoOnline/" size="Large"></modal>
+<modal title="Anula Prestamo" function="anulaPrestamo" load-url="/Prestamos/_Anula/" size="Medium"></modal>
+<modal title="Ver Instructivo Prestamos" function="verInstructivo" load-url="/Prestamos/_Instructivo/" size="Large"></modal>
+<modal title="Ver Instructivo Precancelacion" function="verInstructivoPrecancelacion" load-url="/Prestamos/_InstructivoPrecancelacion/" size="Large"></modal>
+<modal title="Envia Solicitud Prestamo a ULH Para Autorizacion" function="enviaSolicitud" load-url="/Prestamos/_Envia/" size="Large" callback-modal="true"></modal>

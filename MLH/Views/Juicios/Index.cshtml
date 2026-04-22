@@ -1,0 +1,69 @@
+﻿@model IList<DAL.Models.Juicios>
+
+@{
+    ViewData["Title"] = "Juicios del Personal";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Juicios">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="JuiciosDataTable"></table>
+    </div>
+</div>
+<div id="opcionSeleccionada">
+</div>
+<script type="text/javascript">
+$(function () {
+    var JuiciosTable = $('#JuiciosDataTable').DataTable({
+        order: [[5, 'desc']],
+        columnDefs: [{ targets: 5, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("JuiciosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Juzgado", title: "Juzgado" },
+                    { data: "Jurisdiccion", title: "Jurisdiccion"},
+                    { data: "Expediente", title: "Expediente" },
+                    { data: "Autos", title: "Autos" },
+                    { data: "Jurisdiccion", title: "Jurisdiccion" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "EstadoActual", title: "Estado Actual" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a onclick="seleccionar('${row['Id']}')" href="#" title="Eventos del Juicio" class="btn btn-primary btn-xs"><i class="fa fa-calendar"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function seleccionar(id) {
+        $.ajax({
+            url: "/Juicios/_ListadoEventos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#opcionSeleccionada').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Impresion de Recibo" function="printRecibo" load-url="/Liquidaciones/Recibo/" size="Large"></modal>

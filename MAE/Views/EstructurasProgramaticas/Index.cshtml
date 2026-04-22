@@ -1,0 +1,68 @@
+﻿@model IList<DAL.Models.EstructurasProgramaticasDTO>
+
+@{
+    ViewData["Title"] = "Estructuras Programaticas";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<div class="box box-info">
+    <box-header title="Listado de Estructura Programatica">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <select id="ejercicioId" asp-items="@ViewBag.Ejercicios" width="150px" name="ejercicio"></select>
+            <a onclick="crearEstructuraProgramatica()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">Nueva Estructura Programatica</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EstructuraProgramaticaDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+        $(function () {
+            var estructuraprogramaticaTable = $('#EstructuraProgramaticaDataTable').DataTable({
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+                bLengthChange: false,
+                ajax: {
+                    url: '@Url.Action("EstructurasProgramaticasDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.ejercicioId = $("#ejercicioId").val();
+                    }
+                },
+                rowId: 'Id',
+                columns: [
+                    { data: "FF", title: "FF" },
+                    { data: "Programa", title: "Prg" },
+                    { data: "SubPrograma", title: "Sub" },
+                    { data: "Actividad", title: "Act" },
+                    { data: "Proyecto", title: "Pry" },
+                    { data: "Obra", title: "Obr" },
+                    { data: "ActividadInterna", title: "Act.Int" },
+                    { data: "UbicacionGeografica", title: "UbG" },
+                    { data: "Moneda", title: "Mon" },
+
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+
+                            action = action + `<a datatoggle='tooltip' title='Editar' onclick="editEP(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+
+                            return action;
+                    }
+                 }]
+            });
+            $("#ejercicioId").change(function () {
+                estructuraprogramaticaTable.draw();
+            });
+    }
+)
+</script>
+<modal title="Editar Estructura Programática" function="editEP" load-url="/EstructurasProgramaticas/_Edit/" size="Large"></modal>
+<modal title="Crear Estructura Programática" function="crearEstructuraProgramatica" load-url="/EstructurasProgramaticas/_Create/" size="Large"></modal>
+

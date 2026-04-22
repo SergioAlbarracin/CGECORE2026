@@ -1,0 +1,56 @@
+﻿@model IList<DAL.Models.EnviosBNARenglonesDTO>
+
+@{
+    ViewData["Title"] = "Renglones de la Certificacion";
+}
+
+
+<div class="box box-info">
+    <box-header title="Renglones de Certificacion">
+    </box-header>
+    <input type="hidden" value="@ViewBag.LiquidacionId" id="LiquidacionId" />
+    <input type="hidden" value="@ViewBag.EstadoId" id="EstadoId" />
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var RenglonesTable = $('#RenglonesDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("RenglonesDataTable")',
+                    data: {
+                        LiquidacionId: $('#LiquidacionId').val(),
+                            EstadoId: $('#EstadoId').val()
+                        },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Estado'] == 'Certificado') {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            else {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                        }
+                    }
+                 ]
+         });
+    }
+)
+</script>

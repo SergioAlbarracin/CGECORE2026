@@ -1,0 +1,100 @@
+﻿@model IList<DAL.Models.SolicitudesPresupuestariasDTO>
+
+@{
+    ViewData["Title"] = "Solicitud Presupuestaria";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<div class="box box-info">
+    <box-header title="Listado de Solicitud Presupuestaria">
+        <div class="input-group input-group-sm pull-right" style="max-width: 600px;">
+            <select id="ejercicioId" asp-items="@ViewBag.Ejercicios" width="150px" name="ejercicio"></select>
+            <a onclick="crearSolicitudPresupuestaria()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">Nueva Solicitud Presupuestaria</span>
+            </a>
+            @if(ViewBag.PermiteImportar==true)
+            {
+                <a onclick="importarGlobal()" class="btn btn-warning btn-sm">
+                    <i class="fa fa-upload"></i><span class="hidden-xs">Importa Desde Excel Global</span>
+                </a>
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="SolicitudesPresupuestariasDataTable"></table>
+    </div>
+</div>
+<div id="SolicitudPresupuestariaRenglones">
+</div>
+
+
+    <script type="text/javascript">
+        $(function () {
+            var SolicitudPresupuestaria = $('#SolicitudesPresupuestariasDataTable').DataTable({
+                columnDefs: [{ targets: 1, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+                bLengthChange: false,
+                ajax: {
+                    url: '@Url.Action("SolicitudesPresupestariasDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.ejercicioId = $("#ejercicioId").val();
+                    }
+                },
+                rowId: 'Id',
+                columns: [
+                    { data: "Id", title: "Id" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Tipo", title: "Tipo" },
+                    { data: "Estado", title: "Estado" },
+                    { data: "Descripcion", title: "Descripcion" },
+
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+
+                            action = action + `<a datatoggle='tooltip' title='Editar' onclick="editSP(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Solicitud Presupuestaria' onclick="printSP(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            if (row["ConDocumentacion"]==true)
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Ver Documentacion Respaldatoria' onclick="verDocumentacion(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Inicia Cadena de Firmas' onclick="solicitaFirma(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-pencil"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/SolicitudesPresupuestarias/_EnviaCGE/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Enviar a CGE?'><i class="fa fa-send"></i></a>`;
+                            return action;
+                    }
+                 }]
+            });
+            $("#ejercicioId").change(function () {
+                SolicitudPresupuestaria.draw();
+            });
+    }
+        )
+        function verRenglones(id) {
+            $.ajax({
+                url: "/SolicitudesPresupuestarias/IndexRenglones",
+                data: {
+                    id: id
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#SolicitudPresupuestariaRenglones').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+    </script>
+    <modal title="Editar Solicitud Presupuestaria" function="editSP" load-url="../SolicitudesPresupuestarias/_Edit/" size="Large"></modal>
+    <modal title="Crear Solicitud Presupuestaria" function="crearSolicitudPresupuestaria" load-url="../SolicitudesPresupuestarias/_Create/" size="Large"></modal>
+    <modal title="Iniciar Cadena de Firmas" function="solicitaFirma" load-url="/SolicitudesPresupuestarias/_SolicitaFirma/" size="Medium"></modal>
+    <modal title="Ver Solicitud Presupuestaria" function="printSP" load-url="../SolicitudesPresupuestarias/_Print/" size="Large"></modal>
+    <modal title="Ver Documentacion Respaldatoria" function="verDocumentacion" load-url="../SolicitudesPresupuestarias/_DocumentacionRespaldatoria/" size="Large"></modal>
+    <modal title="Importar Solicitudes Presupuestarias Global" function="importarGlobal" load-url="../SolicitudesPresupuestarias/_ImportaDesdeExcelGlobal/" size="Large"></modal>

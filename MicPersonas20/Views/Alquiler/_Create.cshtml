@@ -1,0 +1,7 @@
+﻿@using Commons.HtmlHelpers
+<form asp-action="_Create" method="post" enctype="multipart/form-data">
+    @{
+        var url = "https://ficha-seguro-cge-mobile.lovable.app?token=" + ViewBag.Token;
+    }
+    <iframe src="@url" width="100%" height="600" frameborder="0"></iframe>
+</form>

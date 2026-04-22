@@ -1,0 +1,46 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ImportaExcelDTO
+@{
+    ViewData["Title"] = "Importa Convenios de Oficio";
+}
+<form asp-action="_Convenios" method="post" enctype="multipart/form-data" data-ajax-failure='xhrError'>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Excel</label>
+                <input type="file" name="excel" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Zip</label>
+                <input type="file" name="zip" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Entidad</label>
+                <select asp-items="@ViewBag.Entidades" asp-for="Entidad.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DescargaPlantillaConvenios" onclick="cierraModals();" class="btn btn-success">Descarga Plantilla</a>
+            <input type="submit" value="Genera Convenios" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>

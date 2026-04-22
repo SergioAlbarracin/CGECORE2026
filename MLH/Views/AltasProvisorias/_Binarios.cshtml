@@ -1,0 +1,50 @@
+﻿@using DAL.Models
+@model List<DAL.Models.PersonasBinariosDTO>
+
+<box color="Success">
+    <box-header title="Anexos de la Persona">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearBinario('@ViewBag.PersonaId')" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Agregar Anexo</span></i>
+            </a>
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="BinariosDataTable"></table>
+    </div>
+</box>
+<script type="text/javascript">
+$(function () {
+    var LegajosTable = $('#BinariosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("BinariosDataTable")',
+                    type: "POST",
+                    data: {
+                        id: @ViewBag.PersonaId
+                    },
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Descripcion", title: "Descripcion"},
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Anexo' onclick="editBinario(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Anexo' href="/AltasProvisorias/_DescargaBinario/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agregar Anexo" function="crearBinario" load-url="/AltasProvisorias/_CreateBinario/" size="Large"></modal>
+<modal title="Editar Anexo" function="editBinario" load-url="/AltasProvisorias/_EditBinario/" size="Large"></modal>

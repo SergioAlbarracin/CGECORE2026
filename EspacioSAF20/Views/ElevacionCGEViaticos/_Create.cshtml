@@ -1,0 +1,70 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ElevacionCGEViaticosDTO
+@{
+    ViewData["Title"] = "Crear Elevacion a CGE de Viaticos";
+}
+    <form asp-action="_Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="table">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label">Descripcion de la Elevacion a CGE</label>
+                                <input asp-for="Descripcion" class="form-control" type="text" >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box box-primary box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Rendiciones de Viaticos Pendientes de Elevacion a CGE</h3>
+                    </div>
+                    <div class="box-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Sel
+                                    </th>
+                                    <th>
+                                        Rendicion
+                                    </th>
+                                    <th>
+                                        Fecha
+                                    </th>
+                                    <th>
+                                        Descripcion
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                                {
+                                    var item = Model.Renglones[n];
+                                <tr>
+                                    <td>
+                                        <input type="hidden" name="Renglones[@n].Id" value="@item.Id" />
+                                        <input type="hidden" name="Renglones[@n].Token" value="@item.Token" />
+                                        <input type="checkbox" name="Renglones[@n].Seleccionar" checked="@item.Seleccionar" value="true" id="Renglones[@n].Seleccionar" />
+                                    <td>
+                                        @item.Id
+                                    </td>
+                                    <td>
+                                        @item.Fecha.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Descripcion)
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                        <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                    </div>
+                </div>
+    </form>

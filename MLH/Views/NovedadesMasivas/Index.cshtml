@@ -1,0 +1,73 @@
+﻿@model IList<DAL.Models.NovedadesMasivas>
+
+@{
+    ViewData["Title"] = "Carga de Novedades Masivas";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Novedades Masivas">
+        <div class="input-group input-group-sm pull-right">
+            <a href="/NovedadesMasivas/_DescargaPlantilla" class="btn btn-primary btn-sm">
+                <i class="fa fa-download"></i><span class="hidden-xs"> Descarga Plantilla</span>
+            </a>
+            @if (ViewBag.PermiteAgregar == true)
+            {
+                <a onclick="nuevaNovedad()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Novedades</span>
+                </a>
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="NovedadesMasivasDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var NovedadesMasivasTable;
+$(function () {
+    NovedadesMasivasTable = $('#NovedadesMasivasDataTable').DataTable({
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("NovedadesMasivasDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "FechaHora", title: "Fecha" },
+            { data: "Liquidacion", title: "Liquidacion" },
+            { data: "Observaciones", title: "Observaciones" },
+            { data: "ImporteTotal", title: "Total" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['PermiteEditar'] == true) {
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaNovedad(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                    }
+                    return action;
+                }
+            }]
+    });
+});
+    function imprimeCertificacion() {
+        printCertificacion($('#LiquidacionId').val());
+    }
+    function GeneraDocumento() {
+        generaDocumento($('#LiquidacionId').val());
+    }
+</script>
+<modal title="Agrega Novedades Masivas" function="nuevaNovedad" load-url="/NovedadesMasivas/_Create/" size="Large"></modal>
+<modal title="Edita Novedades Masivas" function="editaNovedad" load-url="/NovedadesMasivas/_Edit/" size="Medium"></modal>

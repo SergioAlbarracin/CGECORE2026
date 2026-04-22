@@ -1,0 +1,62 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Accesos
+@{
+    ViewData["Title"] = "Crear Acceso";
+}
+    <form asp-action="_Create">
+
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Nuevo"))
+            {
+            }
+            using (Html.BoxBody())
+            {
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="Puesto" class="control-label"></label>
+                    <select asp-items="@ViewBag.Puestos" asp-for="Puesto.Id" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="FechaHora" class="control-label"></label>
+                    <input asp-for="FechaHora" class="form-control" />
+                    <span asp-validation-for="FechaHora" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Persona.DNI" class="control-label"></label>
+                            <input id="DniPersona" class="form-control" asp-for="Persona.DNI" type="number">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="control-label">.</label>
+                            <input type="button" id="BuscarDni" name="dni" class="btn btn-primary form-control control-label" value="Buscar">
+                        </div>
+                    </div>
+                    <div id="DivPersona"></div>
+                </div>
+            }
+            using (Html.BoxFooter())
+            {
+                <a class="btn btn-default" asp-action="Index">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>
+<script>
+    $('#BuscarDni').on('click', function () {
+        $.ajax({
+            url: "/Accesos/_BuscarPersona",
+            data: {
+                id: $('#DniPersona').val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DivPersona').replaceWith($('#DivPersona').html(data));
+            }
+        });
+    });
+</script>

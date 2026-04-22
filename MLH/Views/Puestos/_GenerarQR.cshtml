@@ -1,0 +1,18 @@
+﻿@model DAL.Models.PuestosCodigos
+
+    <div>
+
+        <h3 class="profile-username text-center">@Model.Puesto.Unidad.Nombre</h3>
+        <h4 class="profile-username text-center">@Model.Puesto.Nombre</h4>
+        <img class="profile-user-img img-responsive" src="@Model.ObtenerImageSrc()" alt="QR Vigente">
+        <h4 class="profile-username text-center">@Model.Puesto.Tipo.Nombre</h4>
+
+        <form asp-action="_GrabarQR" method="post" enctype="multipart/form-data">
+            <ul class="list-group list-group-unbordered">
+                <li class="list-group-item">
+                    <input type="hidden" asp-for="Puesto.Id" name="Id" />
+                </li>
+            </ul>
+            <button type="submit" class="btn btn-primary btn-block"><b>Generar Nuevo QR</b></button>
+        </form>
+    </div>

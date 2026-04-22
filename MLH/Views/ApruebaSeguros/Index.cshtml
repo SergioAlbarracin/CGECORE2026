@@ -1,0 +1,104 @@
+﻿@model IList<DAL.Models.ApruebaSegurosDTO>
+
+@{
+    ViewData["Title"] = "Aprobacion de Seguros";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Solicitudes de Alta y Baja de Seguros">
+        <div class="col-md-2 text-left">
+            <h4>Filtros</h4>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Estado:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <select id="estadoId" asp-items="@ViewBag.Estados" name="estado" class="pull-right"></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ApruebaSegurosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ApruebaSegurosTable = $('#ApruebaSegurosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ApruebaSegurosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.EstadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+            { data: "Solicitada", title: "Solicitada" },
+            { data: "DNI", title: "DNI" },
+            { data: "Grado", title: "Grado" },
+            { data: "Apellido", title: "Apellido" },
+            { data: "Nombres", title: "Nombres" },
+            { data: "Tipo", title: "Tipo" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 2 || row['EstadoId'] == 4 || row['EstadoId'] == 6) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3 || row['EstadoId'] == 5 || row['EstadoId'] == 7) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 8 || row['EstadoId'] == 9 || row['EstadoId'] == 10) {
+                        return `<span class='label label-danger'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2 || row['EstadoId'] == 1) {
+                        return `<span class='label label-warning'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] == 2) {
+                                action = action + `<a datatoggle='tooltip' title='Confirmmar Alta' data-conf='Seguro de Confirmar Esta Alta?' href="/ApruebaSeguros/_ApruebaAlta/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Alta' onclick="rechazaAlta(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                }
+                            if (row['EstadoId'] == 6) {
+                                action = action + `<a datatoggle='tooltip' title='ConfirmmarBaja' data-conf='Seguro de Confirmar Esta Baja?' href="/ApruebaSeguros/_ApruebaBaja/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Baja' onclick="rechazaBaja(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                action = action + `<a datatoggle='tooltip' title='Confirmmar Modificacion' data-conf='Seguro de Confirmar Esta Modificacion?' href="/ApruebaSeguros/_ApruebaModificacion/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Modificacion' onclick="rechazaModificacion(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Descarga Adhesion'  href="/ApruebaSeguros/_DescargaAdhesion/${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Alta Beneficiario'  href="/ApruebaSeguros/_DescargaAltaBeneficiario/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Modifica Beneficiario'  href="/ApruebaSeguros/_DescargaModifica/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-download"></i></a>`;
+                            if (row['EstadoId'] == 6 || row['EstadoId'] == 9 || row['EstadoId'] == 10 ) {
+                            action = action + `<a datatoggle='tooltip' title='Descarga Baja Beneficiario'  href="/ApruebaSeguros/_DescargaBaja/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Datos Causante' onclick="verDatosPersona(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#estadoId").change(function () {
+        ApruebaSegurosTable.draw();
+    });
+}
+)
+</script>
+<modal title="Ver Datos Del Causante" function="verDatosPersona" load-url="/ApruebaSeguros/_VerDatosPersona/" size="Large"></modal>
+<modal title="Rechaza Alta" function="rechazaAlta" load-url="/ApruebaSeguros/_RechazaAlta/" size="Large"></modal>
+<modal title="Rechaza Modificacion" function="rechazaModificacion" load-url="/ApruebaSeguros/_RechazaModificacion/" size="Large"></modal>
+<modal title="Rechaza Baja" function="rechazaBaja" load-url="/ApruebaSeguros/_RechazaBaja/" size="Large"></modal>

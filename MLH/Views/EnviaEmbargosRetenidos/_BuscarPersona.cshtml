@@ -1,0 +1,68 @@
+﻿@model DAL.Models.CrearReenviosBNADTO
+
+<div class="box box-primary box-solid">
+    <div class="box-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Sel
+                    </th>
+                    <th>
+                        Grado
+                    </th>
+                    <th>
+                        Apellido
+                    </th>
+                    <th>
+                        Nombres
+                    </th>
+                    <th>
+                        Cuenta
+                    </th>
+                    <th>
+                        CBU
+                    </th>
+                    <th>
+                        Importe
+                    </th>
+                    <th>
+                        Periodo
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                {
+                    var item = Model.Renglones[n];
+                    <tr>
+                        <td>
+                            <input type="hidden" name="Renglones[@n].RenglonId" value="@item.RenglonId" />
+                            <input type="checkbox" name="Renglones[@n].Selecciona" checked="@item.Selecciona" value="true" id="Renglones[@n].Selecciona" />
+                        <td>
+                                @Html.DisplayFor(modelItem => item.Grado)
+                        </td>
+                        <td>
+                                @Html.DisplayFor(modelItem => item.Apellidos)
+                        </td>
+                        <td>
+                                @Html.DisplayFor(modelItem => item.Nombres)
+                        </td>
+                        <td>
+                                @Html.DisplayFor(modelItem => item.Cuenta)-
+                                @Html.DisplayFor(modelItem => item.Subcuenta)
+                        </td>
+                        <td>
+                                @Html.DisplayFor(modelItem => item.CBU)
+                        </td>
+                        <td>
+                            <input type="text" name="Renglones[@n].Importe" class="form-control" value="@item.Importe" id="Renglones[@n].Importe" />
+                        </td>
+                        <td>
+                                @Html.DisplayFor(modelItem => item.Periodo)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>

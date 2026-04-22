@@ -1,0 +1,78 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Bloqueos
+@{
+    ViewData["Title"] = "Edita Bloqueo";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona si desea Reemplazar a @Model.Persona.Apellido, @Model.Persona.Nombres</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"BloqueosHaberes")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Motivo" class="control-label"></label>
+                <input asp-for="Motivo" class="form-control">
+                <span asp-validation-for="Motivo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Anexo</label>
+                <select asp-items="@ViewBag.Conceptos" asp-for="Concepto.Id" name="ConceptoId" class="form-control"><option selected>Sin Concepto - Global Al Recibo</option></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="Importe " class="control-label"></label>
+                <input asp-for="Importe" class="form-control">
+                <span asp-validation-for="Importe" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">Baja</label>
+                <input asp-for="BajaPersona" class="form-control" type="date">
+                <span asp-validation-for="BajaPersona" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">Baja Real</label>
+                <input asp-for="BajaPersonaReal" class="form-control" type="date">
+                <span asp-validation-for="BajaPersonaReal" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo de Baja</label>
+                <select asp-items="@ViewBag.TiposBajas" asp-for="TipoBaja.Id" class="form-control"><option selected value="0">Seleccionar Tipo de Baja</option></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Anular esta Persona?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

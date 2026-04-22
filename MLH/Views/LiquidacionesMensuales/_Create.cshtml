@@ -1,0 +1,252 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Crear Liquidacion Mensual";
+}
+<form asp-action="_Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-9">
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" type="text">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Periodo" class="control-label"></label>
+                <input asp-for="Periodo" class="form-control" type="text">
+                <span asp-validation-for="Periodo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaCierreDocumentacionCasinos" class="control-label"></label>
+                <input asp-for="FechaCierreDocumentacionCasinos" class="form-control" type="date">
+                <span asp-validation-for="FechaCierreDocumentacionCasinos" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaCierreFondosTerceros" class="control-label"></label>
+                <input asp-for="FechaCierreFondosTerceros" class="form-control" type="date">
+                <span asp-validation-for="FechaCierreFondosTerceros" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaCierreBloqueos" class="control-label"></label>
+                <input asp-for="FechaCierreBloqueos" class="form-control" type="date">
+                <span asp-validation-for="FechaCierreBloqueos" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Tipo De Liquidacion</label>
+                <select asp-items="@ViewBag.TiposLiquidaciones" asp-for="Tipo.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Escala En Uso</label>
+                <select asp-items="@ViewBag.EscalasSalariales" asp-for="Escala.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaVencimientoRendicionCET" class="control-label"></label>
+                <input asp-for="FechaVencimientoRendicionCET" class="form-control" type="date">
+                <span asp-validation-for="FechaVencimientoRendicionCET" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="EjecucionCambioDestinos" class="control-label"></label>
+                <input asp-for="EjecucionCambioDestinos" class="form-control" type="date">
+                <span asp-validation-for="EjecucionCambioDestinos" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaAperturaSubida" class="control-label"></label>
+                <input asp-for="FechaAperturaSubida" class="form-control" type="date">
+                <span asp-validation-for="FechaAperturaSubida" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaCierreSubida" class="control-label"></label>
+                <input asp-for="FechaCierreSubida" class="form-control" type="datetime-local">
+                <span asp-validation-for="FechaCierreSubida" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaAperturaBajada" class="control-label"></label>
+                <input asp-for="FechaAperturaBajada" class="form-control" type="date">
+                <span asp-validation-for="FechaAperturaBajada" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaEmisionRecibo" class="control-label"></label>
+                <input asp-for="FechaEmisionRecibo" class="form-control" type="date">
+                <span asp-validation-for="FechaEmisionRecibo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaCierreCargaNovedades" class="control-label"></label>
+                <input asp-for="FechaCierreCargaNovedades" class="form-control" type="datetime-local">
+                <span asp-validation-for="FechaCierreCargaNovedades" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaPublicacionDGAF" class="control-label"></label>
+                <input asp-for="FechaPublicacionDGAF" class="form-control">
+                <span asp-validation-for="FechaPublicacionDGAF" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="NumeroCCD" class="control-label"></label>
+                <input asp-for="NumeroCCD" class="form-control">
+                <span asp-validation-for="NumeroCCD" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaPublicacionULH" class="control-label"></label>
+                <input asp-for="FechaPublicacionULH" class="form-control">
+                <span asp-validation-for="FechaPublicacionULH" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaPago" class="control-label"></label>
+                <input asp-for="FechaPago" class="form-control" type="date">
+                <span asp-validation-for="FechaPago" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaGeneraPlanillas" class="control-label"></label>
+                <input asp-for="FechaGeneraPlanillas" class="form-control">
+                <span asp-validation-for="FechaGeneraPlanillas" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="CambioDolar" class="control-label"></label>
+                <input asp-for="CambioDolar" class="form-control">
+                <span asp-validation-for="CambioDolar" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="UnidadRetributivaCivil" class="control-label"></label>
+                <input asp-for="UnidadRetributivaCivil" class="form-control">
+                <span asp-validation-for="UnidadRetributivaCivil" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="UnidadRetributivaDocente" class="control-label"></label>
+                <input asp-for="UnidadRetributivaDocente" class="form-control">
+                <span asp-validation-for="UnidadRetributivaDocente" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="NumeroLoteSIRHU" class="control-label"></label>
+                <input asp-for="NumeroLoteSIRHU" class="form-control">
+                <span asp-validation-for="NumeroLoteSIRHU" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaCotizacionDolarBNA" class="control-label"></label>
+                <input asp-for="FechaCotizacionDolarBNA" class="form-control" type="date">
+                <span asp-validation-for="FechaCotizacionDolarBNA" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">SIDIF Aportes IOSFA</label>
+                <input asp-for="NumeroSidifAportesPersonalesIOSFA" class="form-control">
+                <span asp-validation-for="NumeroSidifAportesPersonalesIOSFA" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Contribuciones Patronales</label>
+                <input asp-for="NumeroSidifContribucionesPatronalesIOSFA" class="form-control">
+                <span asp-validation-for="NumeroSidifContribucionesPatronalesIOSFA" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Cargos Varios</label>
+                <input asp-for="NumeroSidifCargosVariosIOSFA" class="form-control">
+                <span asp-validation-for="NumeroSidifCargosVariosIOSFA" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Vencimiento OP</label>
+                <input asp-for="VencimientoOPIOSFA" class="form-control" type="date">
+                <span asp-validation-for="VencimientoOPIOSFA" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Leyenda al Pie del Recibo</label>
+                <textarea asp-for="Observaciones" rows="5" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa Leyenda al Pie del Recibo"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="LiquidaMilitares" />
+                <label class="control-label">Liquida Militares</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="LiquidaDocentes" />
+                <label class="control-label">Liquida Docentes</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="LiquidaCiviles" />
+                <label class="control-label">Liquida Civiles</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

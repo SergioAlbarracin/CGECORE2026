@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "Pagina Principal";
+}
+
+@if (ViewBag.ConDatos == true)
+{
+    <div class="row">
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-aqua">
+                    <i class="fa fa-envelope"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Haberes</span>
+                    <span class="info-box-text">@ViewBag.CantidadHaberes Recibos</span>
+                </div>
+                <a href="/Haberes/" class="btn btn-block btn-info btn-xs">Ver Recibos Haberes&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-red">
+                    <i class="fa fa-newspaper-o"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Otras Liquidaciones</span>
+                    <span class="info-box-text">@ViewBag.CantidadLiquidaciones Liquidaciones</span>
+                </div>
+                <a href="/Liquidaciones/" class="btn btn-block btn-danger btn-xs">Ver Otras Liquidaciones&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-yellow">
+                    <i class="fa fa-check-square-o"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Ganancias</span>
+                    <span class="info-box-text">@ViewBag.CantidadGanancias Registros</span>
+                </div>
+                <a href="/AFIP/" class="btn btn-block btn-warning btn-xs">Ver Presentaciones Ganancias&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-green">
+                    <i class="fa fa-money"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Prestamos</span>
+                    <span class="info-box-text">@ViewBag.CantidadPrestamos</span>
+                </div>
+                <a href="/Prestamos/" class="btn btn-block btn-success btn-xs">Ver Prestamos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-teal-active">
+                    <i class="fa fa-balance-scale"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Juicios</span>
+                    <span class="info-box-text">@ViewBag.CantidadJuicios</span>
+                </div>
+                <a href="/Juicios/" class="btn btn-block bg-teal-active btn-xs">Ver Juicios&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-purple-active">
+                    <i class="fa fa-question-circle"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Preguntas Frecuentes</span>
+                    <span class="info-box-text">@ViewBag.CantidadPreguntasFrecuentas</span>
+                </div>
+                <a href="/PreguntasFrecuentes/" class="btn btn-block bg-purple-active btn-xs">Ver PreguntasFrecuentes&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+    </div>
+    <div class="box box-danger">
+        <div class="box-header with-border">
+            <h3 class="box-title">Sucursal Cuenta Sueldo - @ViewBag.LugardeCobro</h3><br />
+            <h4 class="box-title">@ViewBag.DomicilioCuentaSueldo</h4>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                    <i class="fa fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-times"></i></button>
+            </div>
+        </div>
+        <div class="box-body">
+            @Html.Raw(ViewBag.CodigoHtml)
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-yellow">
+                    <i class="fa fa-warning"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Pendientes Aprobacion</span>
+                    <span class="info-box-text">@ViewBag.CantidadPendientesAprobar Pendientes de Aprobacion</span>
+                </div>
+                <a href="/PrestamosEntidad/" class="btn btn-block btn-warning btn-xs">Bandeja de Prestamos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-red">
+                    <i class="fa fa-bank"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Pendientes Transferencia</span>
+                    <span class="info-box-text">@ViewBag.CantidadPendientesTransferir Pendientes de Transferir</span>
+                </div>
+                <a href="/PrestamosEntidad/" class="btn btn-block btn-danger btn-xs">Bandeja de Prestamos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-green">
+                    <i class="fa fa-check-square-o"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Transferidos</span>
+                    <span class="info-box-text">@ViewBag.CantidadTransferidos Transferidos</span>
+                </div>
+                <a href="/PrestamosEntidad/" class="btn btn-block btn-success btn-xs">Bandeja de Prestamos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-xs-6">
+            <!-- small box -->
+            <div class="info-box">
+                <span class="info-box-icon bg-primary">
+                    <i class="fa fa-thumbs-down"></i>
+                </span>
+                <div class="info-box-content" style="padding-bottom: 26px">
+                    <span class="info-box-text">Anulados</span>
+                    <span class="info-box-text">@ViewBag.CantidadAnulados Anulados</span>
+                </div>
+                <a href="/PrestamosEntidad/" class="btn btn-block btn-primary btn-xs">Bandeja de Prestamos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+    </div>
+}
+@if (ViewBag.Titulo != null)
+{
+    <script>
+        $(function () { modal('?Id=@ViewBag.Id'); });
+    </script>
+    <modal function="modal" color="@ViewBag.Color" title="@ViewBag.Titulo" load-url="/Home/_VerAviso"  size="Medium"></modal>
+}

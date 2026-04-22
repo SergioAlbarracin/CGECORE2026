@@ -1,0 +1,32 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesPersonas
+@{
+    ViewData["Title"] = "Edita Unidad Final";
+}
+<form asp-action="_UnidadFinal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Unidad Final</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="UnidadFinal.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <textarea asp-for="Observaciones" id="compose-textarea" class="form-control" style="height: 300px; display: ;" placeholder="Describa su Observacion">
+                </textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,66 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTraslado
+@{
+    ViewData["Title"] = "Genera Cargo";
+}
+<form asp-action="_CargoTotalCET">
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Persona.CantidadPersonasCCD" class="control-label">Cantidad Personas CCD</label>
+                <input value="@ViewBag.CantidadCCD" class="form-control" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Importe Liquidado CCD</label>
+                <input value="@ViewBag.ImporteCCD" class="form-control" readonly="readonly">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label  class="control-label">Cantidad Personas CET</label>
+                <input value="@ViewBag.CantidadCET" class="form-control" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Importe Liquidado CET</label>
+                <input value="@ViewBag.ImporteCET" class="form-control" readonly="readonly">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="PorcentajeDescuento" class="control-label"></label>
+                <input asp-for="PorcentajeDescuento" class="form-control" placeholder="0.00" type="number">
+                <span asp-validation-for="PorcentajeDescuento" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="ImporteCargo" class="control-label"></label>
+                <input asp-for="ImporteCargo" class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="MotivoCargo" class="control-label"></label>
+                <textarea asp-for="MotivoCargo" id="compose-textarea" class="form-control" style="height: 300px; display: ;" placeholder="Describa su Motivo de Cargo">
+                </textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Confirmar Cargo" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

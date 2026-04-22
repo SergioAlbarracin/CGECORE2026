@@ -1,0 +1,54 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.DescuentosMensuales
+@{
+    ViewData["Title"] = "Comprobar Legajos Desde Excel";
+}
+<form asp-action="_ComprobarLegajos" method="post" enctype="multipart/form-data" data-loader-text="Este Proceso Puede Demorar Unos Minutos...">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Excel</label>
+                <input type="file" name="excel" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Comprueba Legajos" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>
+
+
+<script type="text/javascript">
+$(function () {
+    var ComprobarLegajosTable = $('#ComprobarLegajosDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ComprobarLegajosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "DNI", title: "DNI" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "Disponible", title: "Disponible" },
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        ComprobarLegajosTable.draw();
+    });
+   }
+)
+</script>

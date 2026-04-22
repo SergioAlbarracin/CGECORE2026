@@ -1,0 +1,79 @@
+﻿@model IList<DAL.Models.AccesosDTO>
+
+@{
+    ViewData["Title"] = "Accesos Del Personal";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Accesos de Personas">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoAcceso()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Acceso Manual</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AccesosDataTable"></table>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+$(function () {
+    var AccesosTable = $('#AccesosDataTable').DataTable({
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AccesosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaOrden", title: "Fecha y Hora" ,visible: false},
+                    { data: "FechaHora", title: "Fecha y Hora" },
+                    { data: "Puesto", title: "Puesto" },
+                    { data: "Categoria", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Unidad", title: "Unidad" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Editar' onclick="editAccesos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            if (row['EstadoId'] != 1) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Coordenadas GPS' onclick="verGPS(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-map-pin"></i></a>`;
+                            }
+                            return action;
+                        }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Edita Acceso" function="editAccesos" load-url="/Accesos/_Edit/" size="Medium" ></modal>
+<modal title="Nuevo Acceso" function="nuevoAcceso" load-url="/Accesos/_Create/" size="Medium"></modal>
+<modal title="Ver Coordenadas GPS" function="verGPS" load-url="/Accesos/_ConsultaCoordenadas/" size="Large"></modal>

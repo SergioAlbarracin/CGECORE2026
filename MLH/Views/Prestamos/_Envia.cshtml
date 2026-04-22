@@ -1,0 +1,76 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Prestamos
+@{
+    ViewData["Title"] = "Envia Solicitud de Descuento a ULH";
+}
+<form asp-action="_Envia" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Entidad</label>
+                <input asp-for="Entidad.Nombre" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-4" id="tipos">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo de Prestamo</label>
+                <input asp-for="Tipo.Nombre" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Retribucion Bruta</label>
+                <input value="@ViewBag.RetribucionBruta" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Descuentos de Ley</label>
+                <input value="@ViewBag.DescuentosLey" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Retribucion Mensual</label>
+                <input value="@ViewBag.RetribucionMensual" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Descuentos</label>
+                <input value="@ViewBag.Descuentos" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Monto Cuota Mensual Disponible Dec 14/12</label>
+                <input value="@ViewBag.MontoAutorizado30" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Monto Cuota Mensual Disponible IAF</label>
+                <input value="@ViewBag.MontoAutorizado40" class="form-control" type="text" readonly="readonly">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Importe Total Deseado</label>
+                <input asp-for="MontoDeseado" class="form-control" type="text" readonly="readonly">
+                <span asp-validation-for="MontoDeseado" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Enviar a ULH" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

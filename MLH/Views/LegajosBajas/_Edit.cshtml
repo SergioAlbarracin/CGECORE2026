@@ -1,0 +1,80 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Baja de Legajo";
+}
+<form asp-action="_Edit" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='handleError' data-ajax-loading='#spinner'>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Baja Real</label>
+                <input asp-for="BajaReal" class="form-control" type="date" id="fechabajareal">
+                <span asp-validation-for="BajaReal" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group" id="valortipobaja">
+                <label for="inputEmail3" class="control-label">Tipo Baja</label>
+                <select asp-items="@ViewBag.TiposBaja" asp-for="TipoBaja.Id" class="form-control"><option value="0">Seleccione Motivo de Baja</option></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Nro Resol Baja</label>
+                <input asp-for="NumeroResolucionBaja" class="form-control" type="text">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Con Documentacion Respaldatoria</label>
+                <input type="file" name="documentacion" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="DescripcionEvento" class="control-label">Descripcion del Evento</label>
+                <textarea asp-for="DescripcionEvento" rows="2" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa el Evento"></textarea>
+                <span asp-validation-for="DescripcionEvento" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default controlOcultable">Cancelar</a>
+            <input id="btnSubmit" type="submit" value="Guardar" class="btn btn-primary pull-right controlOcultable" />
+        </div>
+    </div>
+    <div id="spinner" style="display:none;"><div class='loader' style='margin-left:auto;margin-right:auto;width:30px;height:30px'></div></div>
+    <div id="panel"></div>
+</form>
+<script>
+    jQuery(document).ready(function () {
+        jQuery('[data-confirm]').click(function (e) {
+            if (!confirm(jQuery(this).attr("data-confirm"))) {
+                e.preventDefault();
+            }
+        });
+    });
+    $('#btnSubmit').on('click', function () {
+        OcultaBotones()
+    })
+
+    handleError = function (xhr) {
+        xhrError(xhr)
+        MuestraBotones()
+    }
+
+    function OcultaBotones() {
+        $('.controlOcultable').hide()
+    }
+
+    function MuestraBotones() {
+        $('.controlOcultable').show()
+    }
+</script>

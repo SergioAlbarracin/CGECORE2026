@@ -1,0 +1,56 @@
+﻿@model IList<DAL.Models.LiquidacionesMensualesDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Banco";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Periodos">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="BancosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var BancosTable = $('#BancosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,3], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("BancosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaAperturaSubida", title: "Fecha" },
+                    { data: "Nombre", title: "Periodo" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivo de Altas' href="/Bancos/_ArchivoAltas/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-users"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Sube Archivo Refresh' onclick="subeRefresh(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-upload"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivo de Acreditacion (GT)' onclick="generaGT(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Pagador' onclick="reportePagador(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Pagador' href="/bancos/_DescargaPagador/?Id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-file-excel-o"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Reenvios al BNA (GT)' onclick="reenvioGT(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-plane"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Pedido de Fondos' onclick="reportePF(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Subida Archivo Refresh" function="subeRefresh" load-url="/Bancos/_SubeRefresh/" size="Medium"></modal>
+<modal title="Genera Archivo GT" function="generaGT" load-url="/Bancos/_ArchivoGT/" size="Medium"></modal>
+<modal title="Reporte Pagador" function="reportePagador" load-url="/Bancos/_Pagador/" size="Large"></modal>
+<modal title="Reenvios al BNA" function="reenvioGT" load-url="/Bancos/_ReenviosGT/" size="Large"></modal>
+<modal title="Reporte Pedido de Fondos" function="reportePF" load-url="/Bancos/_PedidoFondos/" size="Large"></modal>

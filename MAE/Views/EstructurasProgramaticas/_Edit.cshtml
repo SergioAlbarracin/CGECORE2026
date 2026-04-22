@@ -1,0 +1,69 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EstructurasProgramaticas
+@{
+    ViewData["Title"] = "Editar Estructura Programática";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Fuentes de Financiamiento</label>
+                <select asp-items="@ViewBag.FuenteFinanciamiento" asp-for="FuenteFinanciamiento.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Ejercicio</label>
+                <select asp-items="@ViewBag.Ejercicios" asp-for="Ejercicio.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Actividad Interna</label>
+                <select asp-items="@ViewBag.ActividadesInternas" asp-for="ActividaInterna.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Actividad - Programa - Subprograma</label>
+                <select asp-items="@ViewBag.Actividades" asp-for="Actividades.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Obra</label>
+                <select asp-items="@ViewBag.Obras" asp-for="Obra.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Moneda</label>
+                <select asp-items="@ViewBag.Monedas" asp-for="Moneda.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group" id="">
+                <label for="inputEmail3" class="control-label">Ubicación Geográfica</label>
+                <select asp-items="@ViewBag.UbicacionesGeograficas" asp-for="UbicacionGeografica.Id" class="form-control" id=""></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Borrar la Estructura Porgramatica?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+
+

@@ -1,0 +1,101 @@
+﻿@model IList<DAL.Models.LiquidacionesVariasDTO>
+
+@{
+    ViewData["Title"] = "Carga de Liquidaciones Ley Varias";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Liquidaciones Leyes Varias">
+        <div class="input-group input-group-sm pull-right">
+            <div class="col-md-8">
+                <select id="tipoId" asp-items="@ViewBag.Tipos" name="tipo" style="width: 600px;" class="pull-right"></select>
+            </div>
+            <div class="col-md-4">
+                <a onclick="nuevaLiquidacion()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Liquidacion</span>
+                </a>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="Ley22674DataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var Ley22674Table;
+$(function () {
+    Ley22674Table = $('#Ley22674DataTable').DataTable({
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("Ley22674DataTable")',
+            type: "POST",
+            data: function (d) {
+                    d.tipoId = $("#tipoId").val();
+            }
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Numero", title: "Numero" },
+            { data: "TipoLiquidacion", title: "Tipo" },
+            { data: "Fecha", title: "Fecha Exp" },
+            { data: "FechaLiquidacion", title: "Fecha Liq" },
+            { data: "CausanteApellido", title: "Causante Apellido" },
+            { data: "CausanteNombres", title: "Nombres" },
+            { data: "CausanteDNI", title: "DNI" },
+            { data: "BeneficiarioApellido", title: "Beneficiario Apellido" },
+            { data: "BeneficiarioNombres", title: "Nombres" },
+            { data: "Expediente", title: "Expediente" },
+            { data: "ImporteLiquidado", title: "$ Liquidado" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-info'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaLiquidacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Ver Archivo' onclick="verArchivo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-search"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Liquidacion' onclick="verLiquidacion(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Reporte' onclick="verReporte(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-print"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Descarga Excel' href="/Ley22674/_Descarga/?Id=${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Firma Documento' onclick="firmaDocumento(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-pencil"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+    $("#tipoId").change(function () {
+        Ley22674Table.draw();
+    });
+});
+</script>
+<modal title="Agrega Liquidacion" function="nuevaLiquidacion" load-url="/Ley22674/_Create/" size="Large"></modal>
+<modal title="Edita Liquidacion" function="editaLiquidacion" load-url="/Ley22674/_Edit/" size="Large"></modal>
+<modal title="Ver Expediente" function="verArchivo" load-url="/Ley22674/_Reporte/" size="Large"></modal>
+<modal title="Ver Liquidacion" function="verLiquidacion" load-url="/Ley22674/_Liquidacion/" size="Large"></modal>
+<modal title="Ver Reporte" function="verReporte" load-url="/Ley22674/_Rendicion/" size="Large"></modal>
+<modal title="Firma Liquidacion" function="firmaDocumento" load-url="/Ley22674/_Firma/" size="Large"></modal>

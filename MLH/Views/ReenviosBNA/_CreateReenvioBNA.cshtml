@@ -1,0 +1,133 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CrearReenviosBNADTO
+@{
+    ViewData["Title"] = "Crear Reenvio BNA";
+}
+<form asp-action="_CreateReenvioBNA">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="box box-info">
+        <div class="table">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Compensacion GT:</label>
+                        <input asp-for="FechaCompensacionGT" class="form-control" type="date">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Pago GT:</label>
+                        <input asp-for="FechaPagoGT" class="form-control" type="date">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Inicio TR:</label>
+                        <input asp-for="FechaInicioTR" class="form-control" type="date">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Final TR:</label>
+                        <input asp-for="FechaFinalTR" class="form-control" type="date">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Numeros SIDIF</label>
+                        <input asp-for="NumeroSIDIF" class="form-control" type="text">
+                        <span asp-validation-for="NumeroSIDIF" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="control-label">Observaciones</label>
+                        <input asp-for="Observaciones" class="form-control" type="text">
+                        <span asp-validation-for="Observaciones" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Cuenta Debito</label>
+                        <select asp-items="@ViewBag.CuentasDebito" asp-for="Tipo.Id" class="form-control"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="box box-primary box-solid">
+                <div class="box-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Sel
+                                </th>
+                                <th>
+                                    Grado
+                                </th>
+                                <th>
+                                    Apellido
+                                </th>
+                                <th>
+                                    Nombres
+                                </th>
+                                <th>
+                                    Cuenta
+                                </th>
+                                <th>
+                                    CBU
+                                </th>
+                                <th>
+                                    Importe
+                                </th>
+                                <th>
+                                    Periodo
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                            {
+                                var item = Model.Renglones[n];
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Renglones[@n].Id" value="@item.Id" />
+                                    <input type="checkbox" name="Renglones[@n].Selecciona" checked="@item.Selecciona" value="true" id="Renglones[@n].Selecciona" />
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Grado)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Apellidos)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Nombres)
+                                </td>
+                                <td>
+                                    @if (ViewBag.Administrador == true)
+                                    {
+                                        <input asp-for="@item.Importe" class="form-control">
+                                    }
+                                    else
+                                    {
+                                        @Html.DisplayFor(modelItem => item.Importe)
+                                    }
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Periodo)
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

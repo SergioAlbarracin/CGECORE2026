@@ -1,0 +1,62 @@
+﻿@model IList<DAL.Models.ViaticosDocumentosDTO>
+
+@{
+    ViewData["Title"] = "Documentos de Elevacion Viaticos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Documentos de la Planilla de Viaticos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ViaticosDocumentosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ViaticosDocumentosTable;
+$(function () {
+    ViaticosDocumentosTable = $('#ViaticosDocumentosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ViaticosDocumentosDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Planilla", title: "Planilla" },
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Descripcion", title: "Descripcion" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Descarga' href="/ElevacionCGEViaticos/_DescargaDocumento/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-download"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesDocumentos() {
+        ViaticosDocumentosTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Crea Documento" function="crearDocumento" load-url="/ElevacionCGeViaticos/_CreateDocumento/" size="Large"></modal>
+    <modal title="Edita Documento" function="editDocumento" load-url="/ElevacionCGEViaticos/_EditDocumento/" size="Large"></modal>
+}

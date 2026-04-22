@@ -1,0 +1,111 @@
+﻿@model IList<DAL.Models.SolicitudesPresupuestariasDTO>
+
+@{
+    ViewData["Title"] = "Aprobaciones Solicitudes Presupuestarias";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<div class="box box-info">
+    <box-header title="Listado de Solicitud Presupuestaria">
+        <div class="col-md-2 text-right">
+            <h5><b>Ejercicio:</b></h5>
+        </div>
+        <div class="col-md-8">
+                <select id="ejercicioId" asp-items="@ViewBag.Ejercicios" name="ejercicio" class="pull-right"></select>
+            </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Unidades:</b></h5>
+        </div>
+        <div class="col-md-8">
+                <select id="unidadId" asp-items="@ViewBag.Unidades" name="unidad" class="pull-right"><option value="0">Todas</option></select>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Estado:</b></h5>
+        </div>
+        <div class="col-md-8">
+                <select id="estadoId" name="estado" class="pull-right"><option value="0">Solo Pendientes</option><option value="1">Todas</option></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AprobacionSolicitudesPresupuestariasDataTable"></table>
+    </div>
+</div>
+<div id="AprobacionSolicitudPresupuestariaRenglones">
+</div>
+
+
+    <script type="text/javascript">
+        $(function () {
+            var SolicitudPresupuestaria = $('#AprobacionSolicitudesPresupuestariasDataTable').DataTable({
+                columnDefs: [{ targets: 1, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+                bLengthChange: false,
+                ajax: {
+                    url: '@Url.Action("AprobacionSolicitudesPresupestariasDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.ejercicioId = $("#ejercicioId").val(),
+                        d.unidadId = $("#unidadId").val(),
+                        d.estadoId = $("#estadoId").val();
+                    }
+                },
+                rowId: 'Id',
+                columns: [
+                    { data: "Id", title: "Id" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Unidad", title: "SAF" },
+                    { data: "Tipo", title: "Tipo" },
+                    { data: "Estado", title: "Estado" },
+                    { data: "Descripcion", title: "Descripcion" },
+
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+
+                            action = action + `<a datatoggle='tooltip' title='Editar' onclick="editSP(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Solicitud Presupuestaria' onclick="printSP(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            if (row["ConDocumentacion"]==true)
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Ver Documentacion Respaldatoria' onclick="verDocumentacion(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Aprobar' href="/AprobacionSolicitudesPresupuestarias/_Aprobar/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Aprobar Solicitud Presupuestaria?'><i class="fa fa-thumbs-up"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Rechazar' onclick="rechazar(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Asignar' href="/AprobacionSolicitudesPresupuestarias/_Asignar/${row['Id']}" class="btn btn-primary btn-xs" data-conf='Esta seguro de Asignar Solicitud Presupuestaria?'><i class="fa fa-calculator"></i></a>`;
+                            return action;
+                    }
+                 }]
+            });
+            $("#ejercicioId").change(function () {
+                SolicitudPresupuestaria.draw();
+            });
+            $("#unidadId").change(function () {
+                SolicitudPresupuestaria.draw();
+            });
+    }
+        )
+        function verRenglones(id) {
+            $.ajax({
+                url: "/AprobacionSolicitudesPresupuestarias/IndexRenglones",
+                data: {
+                    id: id
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#AprobacionSolicitudPresupuestariaRenglones').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+    </script>
+    <modal title="Editar Solicitud Presupuestaria" function="editSP" load-url="../AprobacionSolicitudesPresupuestarias/_Edit/" size="Large"></modal>
+    <modal title="Ver Solicitud Presupuestaria" function="printSP" load-url="../AprobacionSolicitudesPresupuestarias/_Print/" size="Large"></modal>
+    <modal title="Ver Documentacion Respaldatoria" function="verDocumentacion" load-url="../AprobacionSolicitudesPresupuestarias/_DocumentacionRespaldatoria/" size="Large"></modal>
+    <modal title="Rechazar Solicitud Presupuestaria" function="rechazar" load-url="../AprobacionSolicitudesPresupuestarias/_Rechazar/" size="Large"></modal>

@@ -1,0 +1,42 @@
+﻿@using DAL.Models
+@model List<DAL.Models.Eventos>
+
+<box color="Info">
+    <box-header title="Eventos del Juicio">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-header>
+    <box-body table="true">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Fecha
+                    </th>
+                    <th>
+                        Tipo de Evento
+                    </th>
+                    <th>
+                        Observaciones
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Fecha)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.TipoEvento)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Observaciones)
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>

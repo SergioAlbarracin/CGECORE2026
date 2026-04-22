@@ -1,0 +1,161 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CrearReenviosBNADTO
+@{
+    ViewData["Title"] = "Crear Reenvio BNA";
+}
+<form asp-action="_CreateEnvio">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="box box-info">
+        <div class="table">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="control-label">Nombre</label>
+                        <input asp-for="Denominacion" class="form-control" type="text">
+                        <span asp-validation-for="Denominacion" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Compensacion GT:</label>
+                        <input asp-for="FechaCompensacionGT" class="form-control" type="date">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Fecha Pago GT:</label>
+                        <input asp-for="FechaPagoGT" class="form-control" type="date">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">Cuenta Debito</label>
+                        <select asp-items="@ViewBag.CuentasDebito" asp-for="Tipo.Id" class="form-control"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="control-label">Numeros SIDIF</label>
+                        <input asp-for="NumeroSIDIF" class="form-control" type="text">
+                        <span asp-validation-for="NumeroSIDIF" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="form-group">
+                        <label class="control-label">Observaciones</label>
+                        <input asp-for="Observaciones" class="form-control" type="text">
+                        <span asp-validation-for="Observaciones" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label asp-for="Persona.DNI" class="control-label"></label>
+                        <input id="DniPersona" class="form-control" asp-for="Persona.DNI">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="control-label">.</label>
+                        <input type="button" id="BuscarDni" name="dni" class="btn btn-primary form-control control-label" value="Buscar">
+                    </div>
+                </div>
+            </div>
+            <div id="DivPersona">
+                <div class="box box-primary box-solid">
+                <div class="box-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Sel
+                                </th>
+                                <th>
+                                    Grado
+                                </th>
+                                <th>
+                                    Apellido
+                                </th>
+                                <th>
+                                    Nombres
+                                </th>
+                                <th>
+                                    Cuenta
+                                </th>
+                                <th>
+                                    CBU
+                                </th>
+                                <th>
+                                    Importe
+                                </th>
+                                <th>
+                                    Periodo
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                            {
+                                var item = Model.Renglones[n];
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Renglones[@n].RenglonId" value="@item.RenglonId" />
+                                    <input type="checkbox" name="Renglones[@n].Selecciona" checked="@item.Selecciona" value="true" id="Renglones[@n].Selecciona" />
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Grado)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Apellidos)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Nombres)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Cuenta)-
+                                    @Html.DisplayFor(modelItem => item.Subcuenta)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.CBU)
+                                </td>
+                                <td>
+                                    <input type="text" name="Renglones[@n].Importe" class="form-control" value="@item.Importe" id="Renglones[@n].Importe" />
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Periodo)
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+    $('#BuscarDni').on('click', function () {
+        $.ajax({
+            url: "/EnviaEmbargosRetenidos/_BuscarPersona",
+            data: {
+                id: $('#DniPersona').val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DivPersona').replaceWith($('#DivPersona').html(data));
+            }
+        });
+    });
+</script>

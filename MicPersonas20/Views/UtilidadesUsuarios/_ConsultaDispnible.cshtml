@@ -1,0 +1,108 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PrestamosCargaDTO
+@{
+    ViewData["Title"] = "Consulta Disponibles y Otros Prestamos";
+}
+<form asp-action="_ConsultaDisponible
+" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="PersonaId" />
+    <div class="box box-info">
+        <div class="table">
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label">Retribucion Bruta</label>
+                            <input value="@ViewBag.RetribucionBruta" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label">Descuentos de Ley</label>
+                            <input value="@ViewBag.DescuentosLey" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label">Retribucion Mensual</label>
+                            <input value="@ViewBag.RetribucionMensual" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="control-label">Descuentos</label>
+                            <input value="@ViewBag.Descuentos" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Monto Cuota Mensual Disponible Dec 14/12</label>
+                            <input value="@ViewBag.MontoAutorizado30" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Monto Cuota Mensual Disponible IAF</label>
+                            <input value="@ViewBag.MontoAutorizado40" class="form-control" type="text" readonly="readonly">
+                        </div>
+                    </div>
+                </div>
+                    <div class="box box-primary box-solid">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">En el Caso de Necesitar Ampliar el Monto Disponible puede hacerlo mediante la Precancelacion de Alguno de los siguientes Convenios seleccionable en la siguiente lista:</h3>
+                        </div>
+                        <div class="box-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Sel
+                                        </th>
+                                        <th>
+                                            Entidad
+                                        </th>
+                                        <th>
+                                            Nro Convenio
+                                        </th>
+                                        <th>
+                                            Importe Cuota
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int n = 0; n <= Model.Precancelaciones.Count - 1; n++)
+                                    {
+                                        var item = Model.Precancelaciones[n];
+                                        <tr>
+                                            <td>
+                                                <input type="hidden" name="Precancelaciones[@n].ValorCuota" value="@item.ValorCuota" />
+                                                <input type="hidden" name="Precancelaciones[@n].NumeroConvenio" value="@item.NumeroConvenio" />
+                                                <input type="hidden" name="Precancelaciones[@n].PrestamoId" value="@item.PrestamoId" />
+                                                <input type="checkbox" name="Precancelaciones[@n].Precancelar" checked="@item.Precancelar" value="true" id="Precancelaciones[@n].Precancelar" />
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.Entidad)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.NumeroConvenio)
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => item.ValorCuota)
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                        <input type="submit" value="Cerrar" class="btn btn-primary pull-right" />
+                    </div>
+                </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,105 @@
+﻿@model IList<DAL.Models.DescuentosMensuales>
+
+@{
+    ViewData["Title"] = "Gestion de Descuentos Mensuales";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Descuentos Mensuales">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="DescuentosMensualesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var DescuentosMensualesTable = $('#DescuentosMensualesDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,3], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("DescuentosMensualesDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHabilitacion", title: "Habilitado" },
+                    { data: "LiquidacionNombre", title: "Periodo" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "FechaCierre", title: "Cierre" },
+                    { data: "FechaHoraSubida", title: "Subida" },
+                    { data: "UsuarioSubida", title: "Usuario" },
+                    { data: "Codigo", title: "Cod" },
+                    { data: "CantidadRegistros", title: "Registros" },
+                    { data: "ImporteSubida", title: "Importe", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    { data: "FechaAprobacion", title: "Aprobacion" },
+                    { data: "UsuarioAprobacion", title: "Usuario" },
+                    { data: "CantidadLiquidado", title: "Liquidado" },
+                    { data: "ImporteLiquidado", title: "Importe", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right"},
+                    { data: "CantidadRechazado", title: "Rechazos" },
+                    { data: "ImporteRechazado", title: "Importe", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] < 3 && row["PermiteSubir"]==true) {
+                                    action = action + `<a datatoggle='tooltip' title='Subir Descuentos' onclick="subirArchivo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-upload"></i></a>`;
+                            }
+                            if (row['EstadoId'] > 1) {
+                                action = action + `<a datatoggle='tooltip' title='Reporte Subida' onclick="reporteSubida(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Resumen Subida' onclick="resumenSubida(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 2 && row['Token']==null) {
+                                action = action + `<a datatoggle='tooltip' title='Solicitar Firma' onclick="solicitaFirma(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-pencil"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/DescuentosMensuales/_EnviaDescuentosCGE/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Enviar a CGE?'><i class="fa fa-send"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                    action = action + `<a datatoggle='tooltip' title='Reporte Descontado' onclick="reporteDescontado(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Bajar Descontado' href="/DescuentosMensuales/_BajarArchivo/${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                                if (row['BBMM'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Bajar Padron' href="/DescuentosMensuales/_BajarPadron/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-users"></i></a>`;
+                                }
+                            }
+                            if (row['Token'] != null && row['EstadoId'] != 4) {
+                                action = action + `<a datatoggle='tooltip' title='Anula Firmas y Envio' href="/DescuentosMensuales/_AnulaFirmas/${row['Id']}" class="btn btn-primary btn-xs" data-conf='Esta seguro de Anular Firma y Envio a CGE?'><i class="fa fa-trash"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Subida de Descuentos" function="subirArchivo" load-url="/DescuentosMensuales/_SubeMensual/" size="Medium"></modal>
+<modal title="Solicita Firma Subida" function="solicitaFirma" load-url="/DescuentosMensuales/_SolicitaFirma/" size="Medium"></modal>
+<modal title="Reporte de Subida" function="reporteSubida" load-url="/DescuentosMensuales/_Reporte/" size="Large" load-text="La Carga Puede Demorar Unos Minutos..."></modal>
+<modal title="Reporte Descontado" function="reporteDescontado" load-url="/DescuentosMensuales/_ReporteDescontado/" size="Large" load-text="La Carga Puede Demorar Unos Minutos..."></modal>
+<modal title="Resumen de Subida" function="resumenSubida" load-url="/DescuentosMensuales/_Resumen/" size="Large" load-text="La Carga Puede Demorar Unos Minutos..."></modal>

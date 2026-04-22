@@ -1,0 +1,32 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasSeguros
+@{
+    ViewData["Title"] = "Solicita Baja de Seguros";
+}
+<form asp-action="_Baja" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger" ></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Observaciones de Baja</label>
+                <textarea asp-for="ObservacionesBaja" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Complete La Observacion"></textarea>
+                <span asp-validation-for="ObservacionesBaja" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona Formulario Baja Beneficiario</label>
+                <input type="file" name="BajaBeneficiario" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" onclick="return confirm('Esta seguro de Solicitar la Baja de Seguro?');" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,60 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTraslado
+@{
+    ViewData["Title"] = "Edita Datos Exterior";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Datos Del Vehiculo</label>
+                <input asp-for="VehiculoInscripto" class="form-control" type="text">
+                <span asp-validation-for="VehiculoInscripto" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo Documentacion Respaldatoria (PDF)</label>
+                    <input type="file" name="DocumentacionRespaldatoria" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-primary box-solid" id="familiares">
+        <div class="box-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            Sel
+                        </th>
+                        <th>
+                            Parentesco
+                        </th>
+                        <th>
+                            Apellido
+                        </th>
+                        <th>
+                            Nombres
+                        </th>
+                        <th>
+                            DNI
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

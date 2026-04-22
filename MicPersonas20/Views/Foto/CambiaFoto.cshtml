@@ -1,0 +1,59 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Cambia Foto";
+}
+    <form asp-action="Update" method="post" enctype="multipart/form-data">
+
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Edicion"))
+            {
+            }
+            using (Html.BoxBody())
+            {
+                @if (@Model.Foto != null)
+                {
+                    <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+                }
+
+                <h3 class="profile-username text-center">@Model.Apellido, @Model.Nombres</h3>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <ul class="list-group list-group-unbordered">
+                    <li class="list-group-item">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="file" name="file" alt="Seleccione Archivo Para Reemplazar Foto" />
+                    </li>
+                </ul>
+                <div class="box box-success box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Militares</h3>
+                    </div>
+                    <div class="box-body">
+                        <h4>De Diario o De Combate, sin cubrecabezas, fondo blanco, tamaño 4 x 4</h4>
+                    </div>
+                </div>
+                <div class="box box-primary box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Civiles</h3>
+                    </div>
+                    <div class="box-body">
+                        <h4>Fondo blanco, de frente, tamaño 4 x 4</h4>
+                    </div>
+                </div>
+                <div class="box box-danger box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Formato</h3>
+                    </div>
+                    <div class="box-body">
+                        <h4>La Foto debe ser Formato .JPG o .PNG</h4>
+                    </div>
+                </div>
+            }
+            using (Html.BoxFooter())
+            {
+                <a class="btn btn-default" asp-action="Index">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

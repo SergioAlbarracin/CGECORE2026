@@ -1,0 +1,104 @@
+﻿@model IList<DAL.Models.UsuariosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Usuarios";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Usuarios">
+        @if (ViewBag.NoAgrega == false)
+        {
+            <div class="col-md-2 text-right" style="vertical-align: central">
+                <h5><b>Situacion</b></h5>
+            </div>
+            <div class="col-md-6">
+                <select id="EstadoId" name="EstadoId" class="pull-right">
+                    <option value="1" selected>Solo Activos</option>
+                    <option value="2">Solo de Baja</option>
+                    <option value="3">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-4 text-right">
+                <h5><b>Persona:</b></h5>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    <select-ajax title="DNI o Apellido, Nombres"
+                                 class="form-control"
+                                 name="PersonaId"
+                                 id="Personaid"
+                                 url="@Url.Action("BuscarPersonas", $"AdministraUsuarios")"
+                                 route-name="Persona"
+                                 color="Default"
+                                 width="100%"
+                                 class-btn="btn-flat"
+                                 text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+                </div>
+            </div>
+            <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+                <a onclick="crearUsuario()" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs">Nuevo Usuario</span></i>
+                </a>
+            </div>
+        }
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AdministraUsuariosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var AdministraUsuariosTable = $('#AdministraUsuariosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AdministraUsuariosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = $("#Personaid").val();
+                        d.EstadoId = $("#EstadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "GradoAbreviatura", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "CodigoUnidad", title: "Unidad" },
+                    { data: "eMail", title: "eMail" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Editar Usuario' onclick="editUsuario(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Blanquea Clave' href="/AdministraUsuarios/_BlanqueaClave/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-envelope"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Genera Usuario Elecciones' onclick="copiaUsuario(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-cogs"></i></a>`;
+                                if (row['EsAdministrador']==true)
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Ingresa Como Esta Persona' href="/AdministraUsuarios/_IngresaComo/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                            }
+                            return action;
+                        }
+                 }]
+         });
+    $("#EstadoId").change(function () {
+        AdministraUsuariosTable.draw();
+    });
+    $("#Personaid").change(function () {
+        AdministraUsuariosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Crea Usuario" function="crearUsuario" load-url="/AdministraUsuarios/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Usuario" function="editUsuario" load-url="/AdministraUsuarios/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Copia Usuario Elecciones" function="copiaUsuario" load-url="/AdministraUsuarios/_Copy/" size="Large" callback-modal="true"></modal>

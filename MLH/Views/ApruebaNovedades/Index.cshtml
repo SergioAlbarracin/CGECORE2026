@@ -1,0 +1,303 @@
+﻿@model IList<DAL.Models.PersonasConceptosDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Aprobacion CGE de Novedades del Personal";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Aprobacion de Novedades delPersonal">
+        <div class="col-md-2 text-right">
+            <h5><b>Liquidacion:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" name="liquidacion" class="pull-right"></select>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Unidades:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <select id="unidadId" asp-items="@ViewBag.Unidades" name="unidad" class="pull-right"><option selected value="@ViewBag.UnidadId">@ViewBag.UnidadNombre</option><<option value=0>Todas</option></select>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Estado:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <select id="estadoId" name="estado" class="pull-right"> <option value="1">Ver Solo Pendientes</option><option value="2">Ver Solo Aprobadas</option><option value="3">Ver Solo Rechazadas</option><option value="4">Ver Todas</option><option value="5">Ver Aprobados+Pendientes</option><option selected value="@ViewBag.EstadoId">@ViewBag.EstadoNombre</option></select>
+        </div>
+        <div class="col-md-2">
+            <a onclick="importaNovedades()" class="btn btn-warning btn-sm">
+                <i class="fa fa-upload"><span class="hidden-xs"> Importa Excel</span></i>
+            </a>
+        </div>
+        @if (ViewBag.Administrador == true)
+        {
+            <div class="col-md-2">
+                <a onclick="apruebaPendientes()" class="btn btn-success btn-sm">
+                    <i class="fa fa-check"><span class="hidden-xs"> Aprueba Pendientes</span></i>
+                </a>
+            </div>
+            <div class="col-md-2">
+                <a onclick="rechazaPendientes()" class="btn btn-danger btn-sm">
+                    <i class="fa fa-check"><span class="hidden-xs"> Rechaza Pendientes</span></i>
+                </a>
+            </div>
+        }
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ApruebaNovedadesDataTable"></table>
+    </div>
+</div>
+<div id="listadofamiliares">
+</div>
+<div id="listadoeventos">
+</div>
+<div id="listadoconceptos">
+</div>
+<div id="listadodocumentos">
+</div>
+<script type="text/javascript">
+$(function () {
+    var ApruebaNovedadesTable = $('#ApruebaNovedadesDataTable').DataTable({
+        order: [[0, 'asc']],
+        lengthMenu: [
+            [1,10, 25, 50, 100,200,500],
+            [1,10, 25, 50, 100,200,500]
+        ],
+        columnDefs: [{ targets: [1], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ApruebaNovedadesDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.LiquidacionId = $("#liquidacionId").val();
+                        d.EstadoId = $("#estadoId").val();
+                        d.UnidadId = $("#unidadId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Id", title: "Nro" },
+                    { data: "FechaCarga", title: "Fecha" },
+                    { data: "UsuarioCarga", title: "Usuario" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Categoria", title: "Categoria" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "Concepto", title: "Descripcion del Evento" },
+                    { data: "Codigo", title: "Codigo" },
+                    { data: "SubCodigo", title: "Sub" },
+                    { data: "Valor", title: "Valor", className: "text-right" },
+                    { data: "SubTotal", title: "Subtotal", className: "text-right" },
+                    { data: "Desde", title: "Del" },
+                    { data: "Hasta", title: "Al" },
+                    { data: "DesdeOrigen", title: "Origen Del" },
+                    { data: "HastaOrigen", title: "Al" },
+                    {
+                        "title": "Estado",
+                        "sortable": true,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Aprobar Novedad' onclick="apruebaNovedad(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                if (row['Masiva'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Aprobar Masiva' href="/ApruebaNovedades/_AprobarNovedadMasiva/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Novedad' onclick="rechazaNovedad(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                if (row['Masiva'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Rechaza Novedad Masiva' onclick="rechazaNovedadMasiva(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                }
+                            }
+                            if (row['EstadoId'] > 1) {
+                                action = action + `<a datatoggle='tooltip' title='Anular Aprobacion / Rechazo' data-conf="Seguro de Anular Aprobacion / Rechazo?" href="/ApruebaNovedades/_AnulaApruebaNovedad/?Id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-recycle"></i></a>`;
+                                if (row['Masiva'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Anular Aprobacion / Rechazo Masivo' data-conf="Seguro de Anular Aprobacion / Rechazo?" href="/ApruebaNovedades/_AnulaApruebaNovedadMasiva/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-recycle"></i></a>`;
+                                }
+                            }
+                            if (row['ConBinario'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Documentacion Respaldatoria' onclick="documentosRespaldatorios(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Legajo' onclick="verLegajo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Familiares' onclick="verFamiliares(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-users"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Eventos Personas' onclick="verEventos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calendar-check-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Conceptos x Codigo' onclick="verConceptos(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-check-circle"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Conceptos x Fecha' onclick="verConceptosFecha(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-check-circle"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Recibos' onclick="verRecibos(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-file-archive-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Estado Persona' onclick="verEstado(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Liquida Individual' onclick="liquidaIndividual(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Documentos Respaldatorios' onclick="verDocumentos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        ApruebaNovedadesTable.draw();
+    });
+    $("#estadoId").change(function () {
+        ApruebaNovedadesTable.draw();
+    });
+    $("#unidadId").change(function () {
+        ApruebaNovedadesTable.draw();
+    });
+    }
+    )
+    function apruebaNovedad(id) {
+        var table = $('#ApruebaNovedadesDataTable').DataTable();
+        $.ajax({
+            url: "/ApruebaNovedades/_AprobarNovedad1",
+            data: {
+                Id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                table.draw();
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verDocumentos(id) {
+        $.ajax({
+            url: "/ApruebaNovedades/_Documentos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadodocumentos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verFamiliares(id) {
+        $.ajax({
+            url: "/ApruebaNovedades/_Familiares",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadofamiliares').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verConceptos(id) {
+        $.ajax({
+            url: "/ApruebaNovedades/_Conceptos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoconceptos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+        function verConceptosFecha(id) {
+            $.ajax({
+                url: "/ApruebaNovedades/_ConceptosFecha",
+                data: {
+                    id: id
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#listadoconceptos').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+        function verEventos(id) {
+        $.ajax({
+            url: "/ApruebaNovedades/_Eventos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoeventos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function apruebaPendientes() {
+        $.ajax({
+            url: "/ApruebaNovedades/_ApruebaPendientes",
+            data: {
+                UnidadId: $("#unidadId").val(),
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                table.draw();
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function rechazaPendientes() {
+        $.ajax({
+            url: "/ApruebaNovedades/_RechazaPendientes",
+            data: {
+                UnidadId: $("#unidadId").val(),
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                table.draw();
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Ver Documentos Respaldatorios" function="documentosRespaldatorios" load-url="/ApruebaNovedades/_DocumentosRespaldatorios/" size="Large"></modal>
+<modal title="Rechazo de Novedad" function="rechazaNovedad" load-url="/ApruebaNovedades/_RechazaNovedad/" size="Large"></modal>
+<modal title="Edita Legajo" function="verLegajo" load-url="/ApruebaNovedades/_Edit/" size="Large"></modal>
+<modal title="Ver Recibos" function="verRecibos" load-url="/ApruebaNovedades/_Recibos/" size="Large"></modal>
+<modal title="Importa Novedades Masivas Desde Excel" function="importaNovedades" load-url="/ApruebaNovedades/_ImportaDesdeExcel/" size="Large"></modal>
+<modal title="Rechazo de Novedad Masiva" function="rechazaNovedadMasiva" load-url="/ApruebaNovedades/_RechazaNovedadMasiva/" size="Large"></modal>
+<modal title="Ver Estado Persona" function="verEstado" load-url="/ApruebaNovedades/_EstadoPersona/" size="Large"></modal>
+<modal title="Liquida Individual" function="liquidaIndividual" load-url="/ApruebaNovedades/_LiquidacionIndividual/" size="Large"></modal>

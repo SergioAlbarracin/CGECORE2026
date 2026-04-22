@@ -1,0 +1,93 @@
+﻿@model DAL.Models.BloqueosDTO
+@{
+    ViewData["Title"] = "Aprueba Bajas de Haberes";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Aprueba / Rechaza Solicitudes de Bajas de Haberes">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"><option value="@ViewBag.LiquidacionId" selected>@ViewBag.LiquidacionNombre</option></select>
+    </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="BloqueosDataTable"></table>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var BloqueosTable = $('#BloqueosDataTable').DataTable({
+        order: [[0, 'asc'], [1, 'desc']],
+        columnDefs: [{ targets: 1, render: function (data) { return moment(data).format('DD/MM/YYYY'); } } ],
+        columnDefs: [{ targets: 9, render: function (data) { return moment(data).format('DD/MM/YYYY'); } } ],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("BloqueosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "EstadoId", title: "EstadoId" },
+                    { data: "Solicitado", title: "Solicitado" },
+                    { data: "DNI", title: "DNI" },
+                        { data: "NOU", title: "NOU" },
+                        { data: "Unidad", title: "Unidad" },
+                            { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Concepto", title: "Concepto" },
+                    { data: "Motivo", title: "Motivo" },
+                    { data: "Importe", title: "Importe" },
+                    { data: "BajaReal", title: "Baja Real" },
+                        { data: "TipoBaja", title: "Tipo Baja" },
+                        {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 0) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Aprueba Bloqueo' href="/ApruebaSolicitudesBloqueos/Aprueba/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Rechaza Bloqueo' onclick="rechazaBloqueo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                            if (row['ConDocumentacion'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Documentacion Respaldatoria' onclick="verNovedad(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-search"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Documentacion Respaldatoria' href="/ApruebaSolicitudesBloqueos/Descarga/?Id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        BloqueosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Rechaza Solicitud de Baja" function="rechazaBloqueo" load-url="/ApruebaSolicitudesBloqueos/_RechazaBloqueo/" size="Large"></modal>
+<modal title="Ver Documentacion Respaldatoria" function="verNovedad" load-url="/ApruebaSolicitudesBloqueos/BajaDocumento/" size="Large"></modal>

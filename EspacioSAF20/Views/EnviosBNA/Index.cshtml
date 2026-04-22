@@ -1,0 +1,99 @@
+﻿@model IList<DAL.Models.EnviosBNADTO>
+
+@{
+    ViewData["Title"] = "Gestion de Banco";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Envios BNA">
+        @if (ViewBag.PermiteAgregar == true)
+        {
+            <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+                <a onclick="crearEnvioBNA()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Envio BNA de Viaticos</span>
+                </a>
+            </div>
+        }
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EnviosBNADataTable"></table>
+    </div>
+</div>
+<div id="EnviosBNARenglones">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EnviosBNATable = $('#EnviosBNADataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EnviosBNADataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                        { data: "Fecha", title: "Fecha" },
+                        { data: "Id", title: "Id" },
+                    { data: "Denominacion", title: "Descripcion" },
+                    { data: "CantidadGT", title: "Cantidad GT", className: "text-right" },
+                    { data: "ImporteGT", title: "Importe", className: "text-right" },
+                    { data: "CantidadTR", title: "Cantidad TR", className: "text-right" },
+                    { data: "ImporteTR", title: "ImporteTR", className: "text-right" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Edita Datos Envio' onclick="completaDatos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivos de Acreditacion (GT/TR)' onclick="generaBinarios(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                if (row['CantidadGT'] > 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT)' href="/EnviosBNA/_DescargaGT/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT' onclick="notaGT(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT' onclick="reporteGT(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                                if (row['CantidadTR'] > 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (TR)' href="/EnviosBNA/_DescargaTR/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota TR' onclick="notaTR(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte TR' onclick="reporteTR(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Anula Envio BNA' href="/EnviosBNA/_Anular/?Id=${row['Id']}" data-conf='Seguro de Anular Este Envio a BNA?' class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    if (@ViewBag.Id> 0) {
+        verRenglones(@ViewBag.Id)
+    }
+    }
+)
+    function verRenglones(Id) {
+        $.ajax({
+            url: "/EnviosBNA/IndexRenglones",
+            data: {
+                Id: Id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#EnviosBNARenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Crea Envio a BNA" function="crearEnvioBNA" load-url="/EnviosBNA/_Create/" size="Large"></modal><modal title="Genera Envio a BNA Viaticos" function="reportePagador" size="Large"></modal>
+<modal title="Completa Datos Envio" function="completaDatos" load-url="/EnviosBNA/_DatosEnvio/" size="Large"></modal><modal title="Reporte Pagador" function="reportePagador" load-url="/EnviosBNA/_Pagador/" size="Large"></modal>
+<modal title="Nota Archivo GT" function="notaGT" load-url="/EnviosBNA/_NotaGT/" size="Large"></modal>
+<modal title="Nota Archivo TR" function="notaTR" load-url="/EnviosBNA/_NotaTR/" size="Large"></modal>
+<modal title="Reporte Archivo GT" function="reporteGT" load-url="/EnviosBNA/_ReporteGT/" size="Large"></modal>
+<modal title="Reporte Archivo TR" function="reporteTR" load-url="/EnviosBNA/_ReporteTR/" size="Large"></modal>
+<modal title="Genera Binarios" function="generaBinarios" load-url="/EnviosBNA/_GeneraBinarios/" size="Medium" load-text="Generando Archivos GT/TR..."></modal>

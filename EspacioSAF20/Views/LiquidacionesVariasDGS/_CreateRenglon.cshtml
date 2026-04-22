@@ -1,0 +1,45 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ViaticosRenglones
+@{
+    ViewData["Title"] = "Crear Renglon";
+}
+<form asp-action="_CreateRenglon" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='xhrError' >
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="ViaticoCabecera.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"LiquidacionesVariasDGS")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <input asp-for="Observaciones" class="form-control" >
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Asistencia"  />
+                <label class="control-label">Requiere Asistencia</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

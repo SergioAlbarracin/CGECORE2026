@@ -1,0 +1,10 @@
+﻿@model DAL.Models.Juicios
+@{
+    ViewData["Title"] = "Eventos";
+}
+
+<box color="Info">
+    <load id="tablaEventos" load-url="/Juicios/_ListadoEventos?JuicioId=@ViewBag.JuicioId">
+        <box-header title="Listado de Eventos"></box-header>
+    </load>
+</box>

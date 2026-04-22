@@ -1,0 +1,96 @@
+﻿@model IList<DAL.Models.DescuentosMensuales>
+
+@{
+    ViewData["Title"] = "Documentacion Mensual Casinos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Documentacion Mensual Casinos">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="DocumentacionMensualDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+        var DocumentacionMensualDataTable = $('#DocumentacionMensualDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,3], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("DocumentacionMensualDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHabilitacion", title: "Habilitado" },
+                    { data: "LiquidacionNombre", title: "Periodo" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 6) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 7) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            }
+                    },
+                    { data: "FechaCierre", title: "Cierre" },
+                    { data: "FechaHoraSubida", title: "Subida" },
+                    { data: "UsuarioSubida", title: "Usuario" },
+                    { data: "FechaAprobacion", title: "Aprobacion" },
+                    { data: "FechaRechazo", title: "Rechazo" },
+                    { data: "MotivoRechazo", title: "Motivo Rechazo" },
+                    { data: "UsuarioAprobacion", title: "Usuario" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] < 3 && row["PermiteSubir"]==true) {
+                                    action = action + `<a datatoggle='tooltip' title='Subir Documentacion' onclick="subirArchivo(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-upload"></i></a>`;
+                            }
+                            if (row['EstadoId'] > 1) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Documentacion' onclick="verDocumento(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 2 && row['Token']==null) {
+                                action = action + `<a datatoggle='tooltip' title='Solicitar Firma' onclick="solicitaFirma(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-pencil"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                    action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/DocumentacionMensualCasinos/_EnviaDocumentoCGE/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Enviar a CGE?'><i class="fa fa-send"></i></a>`;
+                            }
+                            if (row['Token'] != null && row['EstadoId'] <= 5) {
+                                action = action + `<a datatoggle='tooltip' title='Anula Firmas y Envio' href="/DocumentacionMensualCasinos/_AnulaFirmas/${row['Id']}" class="btn btn-primary btn-xs" data-conf='Esta seguro de Anular Firma y Envio a CGE?'><i class="fa fa-trash"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Subida de Documentacion" function="subirArchivo" load-url="/DocumentacionMensualCasinos/_SubeMensual/" size="Large"></modal>
+<modal title="Solicita Firma Subida" function="solicitaFirma" load-url="/DocumentacionMensualCasinos/_SolicitaFirma/" size="Large"></modal>
+<modal title="Ver Documentacion" function="verDocumento" load-url="/DocumentacionMensualCasinos/_VerDocumento/" size="Large"></modal>

@@ -1,0 +1,40 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.DocumentosSubidaDTO
+@{
+    ViewData["Title"] = "Editar Documento";
+}
+    <form asp-action="_Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Documento</label>
+                <select asp-items="@ViewBag.TiposDocumentos" class="form-control" asp-for="TipoDocumentoId"></select>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <input id="DniPersona" class="form-control" asp-for="Descripcion">
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Solicita Firma de</label>
+                <select asp-items="@ViewBag.FirmantesFrecuentes" class="form-control" asp-for="DNIFirmante"><option value=0>No Genera Solicitud de Firma</option></select>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo PDF</label>
+                <input type="file" name="pdf" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Borrar el Firmante?' class="btn btn-danger">Borrar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

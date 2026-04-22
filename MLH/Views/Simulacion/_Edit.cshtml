@@ -1,0 +1,67 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SolicitaPrestamo
+@{
+    ViewData["Title"] = "Editar Solicitud de Prestamo: ";
+}
+    <form asp-action="_Edit">
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Información")) { }
+            using (Html.BoxBody())
+            {
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Linea de Prestamo Disponible</label>
+                    <select asp-items="@ViewBag.Tipos" name="TipoId" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="HaberTabla" class="control-label"></label>
+                    <input asp-for="HaberTabla" class="form-control" />
+                    <span asp-validation-for="HaberTabla" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ImporteSolicitado" class="control-label"></label>
+                    <input asp-for="ImporteSolicitado" class="form-control" />
+                    <span asp-validation-for="ImporteSolicitado" class="text-danger"></span>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>
+                                Cantidad Cuotas
+                            </th>
+                            <th>
+                                Importe Cuota
+                            </th>
+                            <th>
+                                PIC
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Renglones)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.CantidadCuotas)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.ValorCuota)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.PIC)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            using (Html.BoxFooter())
+            {
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <a asp-action="_Delete" asp-route-id="@Model.Id" onclick="return confirm('Esta seguro de borrar este registro?');" class="btn btn-danger">Borrar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

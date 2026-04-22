@@ -1,0 +1,29 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ContratosAlquiler
+@{
+    ViewData["Title"] = "Sube DDJJ";
+}
+    <form asp-action="_SubeDDJJ" method="post" enctype="multipart/form-data" data-ajax-failure='xhrError'>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo DDJJ PDF</label>
+                    <input type="file" name="pdf" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Sube DDJJ" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>

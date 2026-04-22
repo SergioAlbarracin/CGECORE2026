@@ -1,0 +1,41 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasBinarios
+@{
+    ViewData["Title"] = "Edita Concepto";
+}
+<form asp-action="_EditBinario" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Descripcion</label>
+                <input asp-for="Descripcion" class="form-control" type="text">
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Tipo de Anexo</label>
+                <select asp-items="@ViewBag.TiposBinarios" asp-for="Tipo.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona Archivo Anexo</label>
+                <input type="file" name="Binario" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DeleteBinario" asp-route-id="@Model.Id" data-conf='Seguro de Anular este Anexo?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

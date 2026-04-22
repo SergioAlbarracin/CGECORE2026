@@ -1,0 +1,32 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadosLibreDeuda  
+@{
+    ViewData["Title"] = "Agrega Certificado de Libre Deuda";
+}
+    <form asp-action="_Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"CertificadoLibreDeuda")"
+                             route-name="Persona"
+                             color="Default"
+                             id="PersonaId"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+        </div>
+    </form>

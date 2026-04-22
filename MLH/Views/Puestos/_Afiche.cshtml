@@ -1,0 +1,21 @@
+﻿@using System.Globalization
+@model DAL.Models.PuestosCodigos
+
+<div class="row no-print">
+    <div class="col-xs-12">
+        <a onclick="print()" class="btn btn-default pull-right"><i class="fa fa-print"></i>Imprimir</a>
+    </div>
+</div>
+<br />
+<div class="box box-primary">
+    <h2 align="center">@Model.Puesto.Tipo.Nombre</h2>
+    <h3 align="center">@Model.Puesto.Unidad.Nombre</h3>
+    <h4 align="center">@Model.Puesto.Nombre</h4>
+    <div class="attachment">
+        <p align="center"><img src="@Model.ObtenerImageSrc()"></p>
+    </div>
+    <h4 align="center">Valido Desde: @Model.ValidoDesde.ToString("dd/MM/yyyy") - Hasta: @Model.ValidoHasta.ToString("dd/MM/yyyy")</h4>
+</div>
+<div class="box box-primary">
+    <strong>Contaduria General del Ejercito</strong>
+ </div>

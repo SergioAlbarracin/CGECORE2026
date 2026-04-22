@@ -1,0 +1,125 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Crear Usuario";
+}
+    <form asp-action="_Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <script>
+            $('#filtro').on('change', function () {
+                $.ajax({
+                    url: "/AdministraUsuarios/_ActualizaUnidades",
+                    data: {
+                        id: $('#filtro').val(),
+                        Unidadid: $('#unidadid').val()
+                    },
+                    type: "GET",
+                    dataType: "html",
+                    success: function (data) {
+                        $('#unidades').replaceWith($('#unidades').html(data));
+                    }
+                });
+                $.ajax({
+                    url: "/AdministraUsuarios/_ActualizaEntidades",
+                    data: {
+                        id: $('#filtro').val()
+                    },
+                    type: "GET",
+                    dataType: "html",
+                    success: function (data) {
+                        $('#entidades').replaceWith($('#entidades').html(data));
+                    }
+                });
+                $.ajax({
+                    url: "/AdministraUsuarios/_ActualizaTipoLogin",
+                    data: {
+                        id: $('#filtro').val(),
+                        Unidadid: $('#tipologinid').val()
+                    },
+                    type: "GET",
+                    dataType: "html",
+                    success: function (data) {
+                        $('#tipologin').replaceWith($('#tipologin').html(data));
+                    }
+                });
+            });
+        </script>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Perfil Haberes</label>
+                    <select asp-items="@ViewBag.PerfilesHaberes" asp-for="Perfil.Id" class="form-control" id="filtro"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Perfil SAF</label>
+                    <select asp-items="@ViewBag.PerfilesSAF" asp-for="PerfilSAF.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group" id="tipologin">
+                    <label for="inputEmail3" class="control-label">Tipo de Autenticacion</label>
+                    <select asp-items="@ViewBag.TipoLogin" asp-for="TipoLogin.Id" class="form-control" id="tipologinid"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Grado o Categoria</label>
+                    <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group" id="unidades">
+                    <label for="inputEmail3" class="control-label">Unidad</label>
+                    <select asp-items="@ViewBag.Unidades" asp-for="Unidad.Id" class="form-control" id="unidadid"></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group" id="entidades">
+                    <label for="inputEmail3" class="control-label">Entidad</label>
+                    <select asp-items="@ViewBag.Entidades" asp-for="Entidad.Id" class="form-control"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" type="text">
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">Nombres</label>
+                    <input asp-for="Nombres" class="form-control" type="text">
+                    <span asp-validation-for="Nombres" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">DNI</label>
+                    <input asp-for="DNI" class="form-control" type="text">
+                    <span asp-validation-for="DNI" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="control-label">eMail</label>
+                    <input asp-for="Email" class="form-control" type="text">
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

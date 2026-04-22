@@ -1,0 +1,100 @@
+﻿@model IList<DAL.Models.MisDocumentosDTO>
+
+@{
+    ViewData["Title"] = "Mis Firmas";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Firmas">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="MisFirmasDataTable"></table>
+    </div>
+</div>
+<div id="DocumentosDependientes">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var MisFirmasTable = $('#MisFirmasDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0,4], render: function (data) { return moment(data).format('DD/MM/YYYY HH:mm'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("MisFirmasDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHoraOrigen", title: "Fecha"},
+                    { data: "Solicitante", title: "Solicitante" },
+                    { data: "TipoDocumento", title: "Tipo" },
+                    { data: "Descripcion", title: "Descripcion" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['ConBinario'] == true) {
+                            action = action + `<a datatoggle='tooltip' title='Ver Documento' onclick="verDocumento('?Token=${row['TokenDocumento']}')" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['ConBinario'] == true) {
+                            action = action + `<a datatoggle='tooltip' title='Descarga Documento' href="/Misfirmas/_DescargaDocumento?Token=${row['TokenDocumento']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Dependientes' onclick="verDependientes('${row['TokenDocumento']}')" class="btn btn-info btn-xs"><i class="fa fa-briefcase"></i></a>`;
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Anula Cadena de Firmas y Mandar a Revisar Documento' data-conf='Seguro de Anular la Cadena de Firmas y Mandar a Revisar Este Documento?' href="/Misfirmas/_RechazarDocumento?Token=${row['TokenDocumento']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Firmar Documento' data-conf='Seguro de Firmar Este Documento?' href="/Misfirmas/_FirmarDocumento?Token=${row['TokenDocumento']}" class="btn btn-success btn-xs"><i class="fa fa-pencil"></i></a>`;
+                            }
+                            else
+                            {
+                                if (row['EstadoId'] == 2) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Cadena de Firmas' onclick="verCadenaFirmas('?Token=${row['TokenDocumento']}')" class="btn btn-warning btn-xs"><i class="fa fa-pencil-square"></i></a>`;
+                                }
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+    function verDependientes(Token) {
+        $.ajax({
+            url: "/MisFirmas/IndexDocumentosDependientes",
+            data: {
+                Token: Token
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DocumentosDependientes').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Ver Documento" function="verDocumento" load-url="/MisFirmas/_VerDocumento/" size="Large"></modal>
+<modal title="Ver Cadena de Firmas" function="verCadenaFirmas" load-url="/MisFirmas/_CadenaFirmas/" size="Large"></modal>

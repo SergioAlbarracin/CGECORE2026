@@ -1,0 +1,39 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.NovedadesMasivas
+@{
+    ViewData["Title"] = "Edita Novedades Masivas";
+}
+    <form asp-action="_Edit" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="control-label">Observaciones</label>
+                    <input asp-for="Observaciones" class="form-control" type="text">
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Liquidacion a Aplicar</label>
+                <select asp-items="@ViewBag.Liquidaciones" asp-for="Liquidacion.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo de Novedades a Subir</label>
+                    <input type="file" name="excel" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <a asp-action="_Delete" asp-route-id="@Model.Id" onclick="return confirm('Esta seguro de borrar este registro?');" class="btn btn-danger">Borrar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

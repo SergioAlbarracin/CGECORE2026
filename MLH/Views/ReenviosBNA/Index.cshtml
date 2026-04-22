@@ -1,0 +1,115 @@
+﻿@model IList<DAL.Models.ReenviosBNADTO>
+
+@{
+    ViewData["Title"] = "Reenvios al BNA";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Reenvios">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoReenvio()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Reenvio</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ReenviosBNADataTable"></table>
+    </div>
+</div>
+<div id="ReenviosBNARenglones">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ReenviosBNATable = $('#ReenviosBNADataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("ReenviosBNADataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Id", title: "Nro" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "FechaCompensacion", title: "Compensacion" },
+                    { data: "Denominacion", title: "Denominacion" },
+                    { data: "CantidadGT", title: "Cantidad GT" },
+                    { data: "ImporteGT", title: "Importe GT" },
+                    { data: "CantidadTR", title: "Cantidad TR" },
+                    { data: "ImporteTR", title: "Importe TR" },
+                {
+                    "title": "Estado",
+                    "sortable": false,
+                    "render": function (data, type, row) {
+                        if (row['EstadoId'] == 1) {
+                            return `<span class='label label-info'>${row['Estado']}</span>`;
+                        }
+                        if (row['EstadoId'] == 2) {
+                            return `<span class='label label-warning'>${row['Estado']}</span>`;
+                        }
+                        if (row['EstadoId'] == 3) {
+                            return `<span class='label label-success'>${row['Estado']}</span>`;
+                        }
+                    }
+                },
+                {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Edita Datos Envio' onclick="completaDatos(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            if (row['CantidadGT'] > 0) {
+                                action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT)' href="/ReenviosBNA/_descargaGT/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Nota GT' onclick="notaGT(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Reporte GT' onclick="reporteGT(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['CantidadTR'] > 0) {
+                                action = action + `<a datatoggle='tooltip' title='Nota TR' onclick="notaTR(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Reporte TR' onclick="reporteTR(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (TR)' href="/ReenviosBNA/_descargaTR/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                            }
+                        if (row['EstadoId'] == 1) {
+                            action = action + `<a datatoggle='tooltip' title='Enviar Lote BNA' href="/ReenviosBNA/_EnviaLote/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-plane"></i></a>`;
+                        }
+                        if (row['EstadoId'] == 2) {
+                            action = action + `<a datatoggle='tooltip' title='Rendicion Lote BNA' href="/ReenviosBNA/_RendirLote/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                        }
+                        action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Anula Reenvio' data-conf='Seguro de Eliminar Este Reenvio?' href="/ReenviosBNA/_Delete/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Sube Archivo Rendicion' onclick="subeRendicion(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-upload"></i></a>`;
+                        return action;
+                    }
+                 }]
+         });
+    }
+)
+    function verRenglones(Id) {
+        $.ajax({
+            url: "/ReenviosBNA/IndexRenglones",
+            data: {
+                Id: Id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#ReenviosBNARenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Nuevo Reenvio" function="nuevoReenvio" load-url="/ReenviosBNA/_CreateReenvioBNA/" size="Large"></modal>
+<modal title="Nota Archivo GT" function="notaGT" load-url="/ReenviosBNA/_NotaGT/" size="Large"></modal>
+<modal title="Nota Archivo TR" function="notaTR" load-url="/ReenviosBNA/_NotaTR/" size="Large"></modal>
+<modal title="Reporte Archivo GT" function="reporteGT" load-url="/ReenviosBNA/_ReporteGT/" size="Large"></modal>
+<modal title="Reporte Archivo TR" function="reporteTR" load-url="/ReenviosBNA/_ReporteTR/" size="Large"></modal>
+<modal title="Edita Datos Envio" function="completaDatos" load-url="/ReenviosBNA/_DatosEnvio/" size="Large"></modal>
+<modal title="Subida Archivo Rendicion" function="subeRendicion" load-url="/ReenviosBNA/_SubeRendicion/" size="Medium"></modal>

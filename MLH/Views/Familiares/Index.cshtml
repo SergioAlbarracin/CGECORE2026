@@ -1,0 +1,10 @@
+﻿@model IEnumerable<DAL.Models.FamiliaresDTO>
+@{
+    ViewData["Title"] = "Familiares";
+}
+
+<box color="Info">
+    <load id="tablaFamiliares" load-url="/Familiares/ObtenerFamiliares">
+        <box-header title="Familiares"></box-header>
+    </load>
+</box>

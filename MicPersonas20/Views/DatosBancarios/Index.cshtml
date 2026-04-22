@@ -1,0 +1,117 @@
+﻿@model DAL.Models.Personas
+<form>
+    @if (Model.Foto!=null)
+    {
+        <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+    }
+    <h3 class="profile-username text-center">@Model.Apellido, @Model.Nombres</h3>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="box box-success box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Sucursal</h3>
+                </div>
+                <div class="box-body">
+                    <h4>@Model.SucursalBNA.Nombre</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="box box-primary box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Datos de La Sucursal</h3>
+                </div>
+                <div class="box-body">
+                    <h4>Domicilio: @Model.SucursalBNA.Domicilio - @Model.SucursalBNA.Jurisdiccion - C.P.: @Model.SucursalBNA.CodigoPostal - Tel: @Model.SucursalBNA.Telefono </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="box box-info box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Numero de Cuenta BNA</h3>
+                </div>
+                <div class="box-body">
+                    <h4>@Model.CuentaBNA</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="box box-danger box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">CBU</h3>
+                </div>
+                <div class="box-body">
+                    <h4>@Model.CBU</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-info">
+        <box-header title="Listado de Cambios de Sucursales">
+            <a onclick="nuevaSolicitud()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nueva Solicitud Cambio Sucursal BNA</span>
+            </a>
+        </box-header>
+        <div class="box-body">
+            <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="SucursalesBNADataTable"></table>
+        </div>
+    </div>
+</form>
+<script type="text/javascript">
+var SucursalesBNATable;
+$(function () {
+    SucursalesBNATable = $('#SucursalesBNADataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("SucursalesBNADataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Solicitada", title: "Fecha" },
+            { data: "Sucursal", title: "Sucursal" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-info'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-danger'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 4) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['EstadoId'] == 1) {
+                        action = action + `<a datatoggle='tooltip' title='Editar Solicitud' onclick="editaSolicitud(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                    }
+                    action = action + `<a datatoggle='tooltip' title='Ver en el Mapa' onclick="verMapa(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-map-marker"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+});
+
+</script>
+<modal title="Nueva Solicitud de Cambio de Sucursal BNA" function="nuevaSolicitud" load-url="/DatosBancarios/_CreateSolicitud/" size="Large"></modal>
+<modal title="Edita Solicitud de Cambio de Sucursal BNA" function="editaSolicitud" load-url="/DatosBancarios/_UpdateSolicitud/" size="Large"></modal>
+<modal title="Ver Sucursal En El Mapa" function="verMapa" load-url="/DatosBancarios/_VerMapa/" size="Large"></modal>

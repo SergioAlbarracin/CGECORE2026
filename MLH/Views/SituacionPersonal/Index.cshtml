@@ -1,0 +1,115 @@
+﻿@model MiViewModel
+
+@{
+    ViewData["Title"] = "Listado de Legajos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Legajos">
+        <div class="input-group input-group-sm">
+    </box-header>
+    <box-header title="Filtros">
+        <div class="col-md-2 text-right" style="vertical-align: central">
+            <h5><b>Situacion:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <select id="EstadoId" name="EstadoId" asp-for="IdSeleccionado"
+                    asp-items="Model.Opciones"
+                    class="form-control">
+            </select>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Persona:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="Personaid"
+                             url="@Url.Action("BuscarPersonas", $"Legajos")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LegajosDataTable"></table>
+    </div>
+</div>
+<script type="text/javascript">
+    var LegajosTable;
+$(function () {
+    LegajosTable = $('#LegajosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: [6], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("LegajosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                            d.PersonaId = $("#Personaid").val();
+                            d.EstadoId = $("#EstadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "FechaIngreso", title: "Ingreso" },
+                    { data: "Baja", title: "Baja" },
+                    { data: "Provisoria", title: "F.Provisoria" },
+                    { data: "CantidadCCD", title: "CCD" },
+                        {
+                            "title": "Act.DDJJ.",
+                            "sortable": true,
+                            "render": function (data, type, row) {
+                                if (row['UltimaActualizacionDDJJ'] == 'Sin Actualizacion') {
+                                    return `<span class='label label-primary'>${row['UltimaActualizacionDDJJ']}</span>`;
+                                }
+                                    if (row['UltimaActualizacionDDJJ'] != 'Sin Actualizacion') {
+                                        return `<span class='label label-success'>${row['UltimaActualizacionDDJJ']}</span>`;
+                                }
+                            }
+                        },
+                        {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Situacion Personal' onclick="editLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                        }
+                 }]
+    });
+    $("#EstadoId").change(function () {
+        LegajosTable.draw();
+         });
+    $("#Personaid").change(function () {
+        LegajosTable.draw();
+    });
+    }
+)
+    function updateTablesRenglones() {
+        LegajosTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+<modal title="Edita Situacion Personal" function="editLegajo" load-url="/SituacionPersonal/_Edit/" size="Large" callback-modal="true"></modal>

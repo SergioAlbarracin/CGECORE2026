@@ -1,0 +1,93 @@
+﻿@model IList<DAL.Models.UsuariosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Usuarios";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Usuarios">
+        <div class="col-md-2 text-right" style="vertical-align: central">
+            <h5><b>DNI:</b></h5>
+        </div>
+        <div class="col-md-6">
+            <input name="DNI" class="form-control" id="DNI" />
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="UtilidadesUsuariosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var UtilidadesUsuariosTable = $('#UtilidadesUsuariosDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        searching: false,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("UtilidadesUsuariosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.DNI = $("#DNI").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "GradoAbreviatura", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "CodigoUnidad", title: "Unidad" },
+                    { data: "eMail", title: "eMail" },
+                    { data: "TokenPersona", title: "Token Registro" },
+                    { data: "TokenUltimoPrestamo", title: "Token Prestamo" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            if (@ViewBag.Reducido == 0)
+                            {
+                                action = action + `<a datatoggle = 'tooltip' title = 'Ver Ultimo Recibo' onclick = "verRecibo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Descarga Ultimo Recibo En Celular' href="/UtilidadesUsuarios/_DescargaReciboCelular/?Id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-phone"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title = 'Ver Ultimo Legajo' onclick = "verLegajo(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Actualiza Datos Persona' onclick="actualizaDatos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Blanquea Clave' href="/UtilidadesUsuarios/_BlanqueaClave/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-envelope"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Consultar Disponible y Otros Prestamos' onclick="consultaDisponible(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-search"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Autoriza Opcion Crediticia' href="/UtilidadesUsuarios/_AutorizaOpcionCrediticia/${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Ver Scoring' onclick="verScoring(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Cambia Modo Autenticacion' href="/UtilidadesUsuarios/_CambiaSeguridad/${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-key"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Anula Cuotas Sociales' href="/UtilidadesUsuarios/_AnulaCuotasSociales/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-trash"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Anula Ultimo Prestamo' href="/UtilidadesUsuarios/_AnulaUltimoPrestamo/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-trash"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title = 'Ver Legajo Con Grado Actualizado' onclick = "verLegajoActualizado(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle = 'tooltip' title='Reclama Autorizacion a ULH' href="/UtilidadesUsuarios/_ReclamaAutorizacion/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-bell"></i></a>`;
+                                if (@ViewBag.Crear == 1) 
+                                {
+                                    action = action + `<a datatoggle = 'tooltip' title='Crea Prestamo' onclick="creaPrestamo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-plus"></i></a>`;
+                                }
+                            }
+                            else
+                            {
+                                action = action + `<a datatoggle = 'tooltip' title='Ver Scoring' onclick="verScoring(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                            }
+                            return action;
+                        }
+                 }]
+         });
+    $("#DNI").change(function () {
+        UtilidadesUsuariosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Ver Ultimo Recibo" function="verRecibo" load-url="/UtilidadesUsuarios/_TraeUltimoRecibo/" size="Large"></modal>
+<modal title="Ver Ultimo Legajo" function="verLegajo" load-url="/UtilidadesUsuarios/_TraeUltimoLegajo/" size="Large"></modal>
+<modal title="Ver Scoring" function="verScoring" load-url="/UtilidadesUsuarios/_ConsultaScoring/" size="Large"></modal>
+<modal title="Actualiza Datos Persona" function="actualizaDatos" load-url="/UtilidadesUsuarios/_Edit/" size="Large"></modal>
+<modal title="Crea Prestamo" function="creaPrestamo" load-url="/UtilidadesUsuarios/_Create/" size="Large"></modal>
+<modal title="Consulta Disponible y Otros Prestamos" function="consultaDisponible" load-url="/UtilidadesUsuarios/_ConsultaDisponible/" size="Large"></modal>
+<modal title="Ver Legajo Con Grado Actualizado" function="verLegajoActualizado" load-url="/UtilidadesUsuarios/_TraeLegajoActualizado/" size="Large"></modal>

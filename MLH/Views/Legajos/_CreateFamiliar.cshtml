@@ -1,0 +1,111 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Familiares
+@{
+    ViewData["Title"] = "Agregar Familiar";
+}
+<form asp-action="_CreateFamiliar" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Persona.Id" />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Apellido</label>
+                <input asp-for="Apellido" class="form-control" type="text">
+                <span asp-validation-for="Apellido" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Nombres</label>
+                <input asp-for="Nombres" class="form-control" type="text">
+                <span asp-validation-for="Nombres" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Parentesco</label>
+                <select asp-items="@ViewBag.Parentescos" asp-for="Parentesco.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Nacimiento</label>
+                <input asp-for="FechaNacimiento" class="form-control" type="date">
+                <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Casamiento</label>
+                <input asp-for="FechaCasamiento" class="form-control" type="date">
+                <span asp-validation-for="FechaCasamiento" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">DNI</label>
+                <input asp-for="NumeroDocumento" class="form-control" type="number">
+                <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Cuil</label>
+                <input asp-for="Cuil" class="form-control" type="number">
+                <span asp-validation-for="Cuil" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Haber Bruto</label>
+                <input asp-for="HaberBruto" class="form-control">
+                <span asp-validation-for="HaberBruto" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Ocupacion</label>
+                <input asp-for="Ocupacion" class="form-control">
+                <span asp-validation-for="Ocupacion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Escolaridad</label>
+                <select asp-items="@ViewBag.NivelesEscolaridad" asp-for="NielEscolaridad.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Respaldatorio</label>
+                <input type="file" name="documentacion" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <input type="checkbox" asp-for="Discapacidad" value="true" />
+            <label class="control-label">Discapacitado</label>
+        </div>
+        <div class="col-md-4">
+            <input type="checkbox" asp-for="Convive" value="true" />
+            <label class="control-label">Convive</label>
+        </div>
+        <div class="col-md-4">
+            <input type="checkbox" asp-for="ConEmbargo" value="true" />
+            <label class="control-label">Con Embargo</label>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

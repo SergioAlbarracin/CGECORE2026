@@ -1,0 +1,6 @@
+﻿@model System.Linq.IQueryable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+
+<div class="form-group">
+    <label for="inputEmail3" class="control-label">Unidad</label>
+    <select asp-items="@Model" name="Unidad.Id" class="form-control"><option value="@ViewBag.UnidadId" selected>@ViewBag.UnidadNombre</option></select>
+</div>

@@ -1,0 +1,23 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SolicitarFirmaDTO
+@{
+    ViewData["Title"] = "Solicita Firma Solicitud Presupuestaria";
+}
+<form asp-action="_SolicitaFirma">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Firmante</label>
+                <select asp-items="@ViewBag.FirmantesFrecuentes" class="form-control" name="FirmanteDNI" asp-for="FirmanteDNI"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" asp-action="_SolicitaFirma" value="Solicita Firma" data-conf='Esta seguro de Solicitar esta Firma?' class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

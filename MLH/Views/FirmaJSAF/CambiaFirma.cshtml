@@ -1,0 +1,45 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ULH
+@{
+    ViewData["Title"] = "Cambia Firma J ULH";
+}
+<form asp-action="Update" method="post" enctype="multipart/form-data">
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Edicion"))
+        {
+        }
+        using (Html.BoxBody())
+        {
+            @if (@Model.FirmaJefeULH != null)
+            {
+                <img class="profile-user-img img-responsive img-circle" src="@Model.ObtenerImageSrc()" alt="Foto">
+            }
+            @if (@Model.FirmaJefeULH != null)
+            {
+                <h3 class="profile-username text-center">@ViewBag.Apellido, @ViewBag.Nombres</h3>
+            }
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <ul class="list-group list-group-unbordered">
+                    <li class="list-group-item">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="file" name="file" alt="Seleccione Archivo Para Reemplazar Firma" />
+                    </li>
+                </ul>
+                <div class="box box-danger box-solid">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Formato</h3>
+                    </div>
+                    <div class="box-body">
+                        <h4>La Foto debe ser Formato .JPG o .PNG</h4>
+                    </div>
+                </div>
+            }
+            using (Html.BoxFooter())
+            {
+                <a class="btn btn-default" asp-action="Index">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

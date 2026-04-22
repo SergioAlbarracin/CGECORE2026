@@ -1,0 +1,118 @@
+﻿@model IList<DAL.Models.LegajosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Legajos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Recibos">
+        <div class="col-md-1 text-right">
+            <h5><b>Del:</b></h5>
+        </div>
+        <div class="col-md-5">
+            <select id="liquidacionInicioId" width="350px" asp-items="@ViewBag.LiquidacionesInicio" name="liquidacioninicio"> <option selected value="0">Solo La Seleccionada</option></select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Al:</b></h5>
+        </div>
+        <div class="col-md-5">
+            <select id="liquidacionId" width="350px" asp-items="@ViewBag.Liquidaciones" name="liquidacion"></select>
+        </div>
+    </box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LegajosDataTable"></table>
+</div>
+</div>
+<div id="listadobinarios">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var LegajosTable = $('#LegajosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+        initComplete: function () {
+            var api = this.api();
+
+            // For each column
+            api
+                .columns()
+                .eq(0)
+                .each(function (colIdx) {
+                    // Set the header cell to contain the input element
+                    var cell = $('.filters th').eq(
+                        $(api.column(colIdx).header()).index()
+                    );
+                    var title = $(cell).text();
+                    $(cell).html('<input type="text" placeholder="' + title + '" />');
+
+                    // On every keypress in this input
+                    $(
+                        'input',
+                        $('.filters th').eq($(api.column(colIdx).header()).index())
+                    )
+                        .off('keyup change')
+                        .on('change', function (e) {
+                            // Get the search value
+                            $(this).attr('title', $(this).val());
+                            var regexr = '({search})'; //$(this).parents('th').find('select').val();
+
+                            var cursorPosition = this.selectionStart;
+                            // Search the column for that value
+                            api
+                                .column(colIdx)
+                                .search(
+                                    this.value != ''
+                                        ? regexr.replace('{search}', '(((' + this.value + ')))')
+                                        : '',
+                                    this.value != '',
+                                    this.value == ''
+                                )
+                                .draw();
+                        })
+                        .on('keyup', function (e) {
+                            e.stopPropagation();
+
+                            $(this).trigger('change');
+                            $(this)
+                                .focus()[0]
+                                .setSelectionRange(cursorPosition, cursorPosition);
+                        });
+                });
+        },
+        ajax: {
+                    url: '@Url.Action("LegajosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                        d.liquidacionInicioId = $("#liquidacionInicioId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Unidad", title: "Unidad" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Ver Recibo/s' onclick="verRecibo('?Id=${row['Id']}&liquidacionId=${document.querySelector('#liquidacionId').value}&liquidacionInicioId=${document.querySelector('#liquidacionInicioId').value}')" class="btn btn-primary btn-xs"><i class="fa fa-camera"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        LegajosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Ver Recibo Seleccionado" function="verRecibo" load-url="/ConsultaRecibosCiviles/_VerRecibo/" size="Large" callback-modal="true"></modal>

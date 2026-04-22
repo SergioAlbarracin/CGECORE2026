@@ -1,0 +1,103 @@
+﻿@model IList<DAL.Models.CertificadosEfectivizacionTrasladoDTO>
+
+@{
+    ViewData["Title"] = "Listado de Certificados de Efectivizacion de Traslado";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Certificados de Efectivizacion de Traslado">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoCertificado()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Certificado</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="CertificadosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var CertificadosTable = $('#CertificadosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: [5,6], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("CertificadosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Liquidacion", title: "Liquidacion" },
+                        {
+                            "title": "Estado",
+                            "sortable": true,
+                            "render": function (data, type, row)
+                            {
+                                if (row['EstadoId'] == 1) {
+                                    return `<span class='label label-info'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 2) {
+                                    return `<span class='label label-primary'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 3) {
+                                    return `<span class='label label-success'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 4) {
+                                    return `<span class='label label-warning'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 5) {
+                                    return `<span class='label label-danger'>${row['Estado']}</span>`;
+                                }
+                                if (row['EstadoId'] == 6) {
+                                    return `<span class='label label-warning'>${row['Estado']}</span>`;
+                                }
+                            }
+                         },
+                        {
+                            "title": "Acciones",
+                            "sortable": false,
+                            "render": function(data, type, row) {
+                                var action = '';
+                                if (row['EstadoId'] == 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Selecciona Familiares' onclick="seleccionaFamiliares(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-users"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Editar Certificado' onclick="editCertificado(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                }
+                        action = action + `<a datatoggle='tooltip' title='Ver Certificado' onclick="verCetificado(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                        if (row['ConPDF'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Descarga Documentacion Respaldatoria' href="/CertificadoEfectivizacionTrasladoCGE/_DescargaDocumento/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-download"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Vista Previa Documentacion Respaldatoria'  onclick="verDocumentacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                            }
+                                if (row['EstadoId'] == 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Iniciar Cadena de Firmas' onclick="solicitaFirma(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-pencil"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Enviar a CGE' href="/CertificadoEfectivizacionTrasladoCGE/_EnviaCertificadoCGE/${row['Id']}" class="btn btn-success btn-xs" data-conf='Esta seguro de Enviar a CGE?'><i class="fa fa-send"></i></a>`;
+                                }
+                            return action;
+                            }
+                     }]
+         });
+    }
+)
+</script>
+<modal title="Nuevo Certificado Efectivizacion Traslado" function="nuevoCertificado" load-url="/CertificadoEfectivizacionTrasladoCGE/_Create/" size="Large"></modal>
+<modal title="Selecciona Familiares" function="seleccionaFamiliares" load-url="/CertificadoEfectivizacionTrasladoCGE/_SeleccionaFamiliares/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Certificado Efectivizacion Traslado" function="editCertificado" load-url="/CertificadoEfectivizacionTrasladoCGE/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Certificado" function="verCetificado" load-url="/CertificadoEfectivizacionTrasladoCGE/_VerCertificado/" size="Large"></modal>
+<modal title="Ver Documentacion Respaldatoria" function="verDocumentacion" load-url="/CertificadoEfectivizacionTrasladoCGE/_VerDocumentacion/" size="Large"></modal>
+<modal title="Inicia Cadena de Firmas" function="solicitaFirma" load-url="/CertificadoEfectivizacionTrasladoCGE/_SolicitaFirma/" size="Medium"></modal>

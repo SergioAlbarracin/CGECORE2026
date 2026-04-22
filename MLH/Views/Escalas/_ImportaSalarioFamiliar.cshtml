@@ -1,0 +1,30 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ImportaExcelDTO
+@{
+    ViewData["Title"] = "Importa Salario Familiar Desde Excel";
+}
+    <form asp-action="_ImportaSalarioFamiliar" method="post" enctype="multipart/form-data" data-ajax-failure='xhrError'>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo Excel</label>
+                    <input type="file" name="excel" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <a asp-action="_DescargaPlantillaSalarioFamiliar" onclick="cierraModals();" class="btn btn-success">Descarga Plantilla</a>
+                <input type="submit" value="Importa Salario Famliar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>

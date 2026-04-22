@@ -1,0 +1,41 @@
+﻿@model IList<DAL.Models.LiquidacionesRenglonesDTO>
+
+    <div class="box box-success">
+        <h4>Acumulados para Ganancias - @ViewBag.DatosPersona</h4>
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AcumuladosDataTable"></table>
+    </div>
+
+
+<script type="text/javascript">
+$(function () {
+    var AcumuladosTable = $('#AcumuladosDataTable').DataTable({
+        order: [[0, 'asc'],[1,'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AcumuladosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = @ViewBag.PersonalId,
+                        d.LiquidacionId= @ViewBag.LiquidacionId;
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden" ,className: "hidden"},
+                    {
+                        "title": "Descripcion",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['Orden'] < 2000) {
+                                return `${row['Descripcion']}`;
+                            }
+                        }
+                    },
+                    { data: "Ingresos", title: "Importe", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" }
+                ]
+         });
+    }
+)
+</script>

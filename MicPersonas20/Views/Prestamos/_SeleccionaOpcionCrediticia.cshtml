@@ -1,0 +1,31 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Prestamos
+@{
+    ViewData["Title"] = "Crear Tipo de Descuento";
+}
+    <form asp-action="_SeleccionaOpcionCrediticia">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo de Prestamo</label>
+                    <select asp-items="@ViewBag.Opciones" asp-for="Opcion" class="form-control"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="login-box-body bg-green-active no-pad-top">
+                    <h4 align="center"><b><br />Al Confirmar Esta Opcion Presta Conformidad para La Transferencia de Fondos y Prestamo Acordado. Autorizando a la Entidad a Solicitar a partir del proximo periodo de Liquidacion de Haberes el Descuento Previsto en la Opcion Crediticia por Ud. Seleccionada en Este Formulario.</b></h4>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Confirmar Opcion" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

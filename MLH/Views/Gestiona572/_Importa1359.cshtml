@@ -1,0 +1,30 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificacionesGanancias
+@{
+    ViewData["Title"] = "Importa Archivos Formulario 1359 ARCA";
+}
+    <form asp-action="_Importa1359" method="post" enctype="multipart/form-data" >
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3>Archivos a Importar</h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="archivo1" class="control-label">Selecciona Archivo F1359 PDF</label>
+                            <input type="file" name="ArchivoF1359" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="col-md-12">
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" value="Importar Archivo F1359 PDF" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+        </div>
+    </form>

@@ -1,0 +1,89 @@
+﻿@model IList<DAL.Models.ReenviosBNADTO>
+
+@{
+    ViewData["Title"] = "Envios de Embargos Retenidos al BNA";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Lotes de Envios Embargos Retenidos">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoEnvio()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Envio Embargos Retenidos</span>
+            </a>
+            <a onclick="nuevoEnvioHistorico()" class="btn btn-warning btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Envio Embargos Historico</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EnviosEmbargosRetenidosDataTable"></table>
+    </div>
+</div>
+<div id="EnviosEmbargosRetenidosRenglones">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EnviosEmbargosRetenidosTable = $('#EnviosEmbargosRetenidosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EnviosEmbargosRetenidosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Id", title: "Nro" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "FechaCompensacion", title: "Compensacion" },
+                    { data: "Denominacion", title: "Denominacion" },
+                    { data: "CantidadGT", title: "Cantidad GT" },
+                    { data: "ImporteGT", title: "Importe GT" },
+                    { data: "CantidadTR", title: "Cantidad TR" },
+                    { data: "ImporteTR", title: "Importe TR" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['CantidadGT'] > 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Agrega Persona' onclick="agregaPersona(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-plus"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT)' href="/EnviaEmbargosRetenidos/_descargaGT/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Nota GT' onclick="notaGT(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Reporte GT' onclick="reporteGT(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                                action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Anula Envio' data-conf='Seguro de Eliminar Este Envio de Embargo Retenido?' href="/EnviaEmbargosRetenidos/_Delete/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+    function verRenglones(Id) {
+        $.ajax({
+            url: "/EnviaEmbargosRetenidos/IndexRenglones",
+            data: {
+                Id: Id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#EnviosEmbargosRetenidosRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Nuevo Envio Embargos Retenidos" function="nuevoEnvio" load-url="/EnviaEmbargosRetenidos/_CreateEnvio/" size="Large"></modal>
+<modal title="Nuevo Envio Embargos Historico" function="nuevoEnvioHistorico" load-url="/EnviaEmbargosRetenidos/_CreateEnvioHistorico/" size="Large"></modal>
+<modal title="Nota Archivo GT" function="notaGT" load-url="/EnviaEmbargosRetenidos/_NotaGT/" size="Large"></modal>
+<modal title="Reporte Archivo GT" function="reporteGT" load-url="/EnviaEmbargosRetenidos/_ReporteGT/" size="Large"></modal>
+<modal title="Agrega Personas a Embargos Retenidos" function="agregaPersona" load-url="/EnviaEmbargosRetenidos/_AgregaPersona/" size="Large"></modal>

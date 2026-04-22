@@ -1,0 +1,85 @@
+﻿@model IList<DAL.Models.UsuariosDTO>
+
+@{
+    ViewData["Title"] = "Adelantos de Haberes";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Personas del Adelanto de Haberes Seleccionado">
+        <div class="input-group input-group-sm pull-right">
+            <div class="col-md-2 text-right" style="vertical-align: central">
+                <h5><b>Periodo:</b></h5>
+            </div>
+            <div class="col-md-6" style="vertical-align: central">
+                <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" name="liquidacion" class="pull-right"></select>
+            </div>
+            <div class="col-md-2" style="vertical-align: central">
+                <a onclick="crearAdelanto()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs"> Agrega Persona</span></i>
+                </a>
+            </div>
+            <div class="col-md-2" style="vertical-align: central">
+                <a onclick="importaPersonas()" class="btn btn-warning btn-sm">
+                    <i class="fa fa-upload"><span class="hidden-xs">  Importa Personas</span></i>
+                </a>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AdelantosHaberesDataTable"></table>
+    </div>
+</div>
+<div id="listadoRenglones"></div>
+
+
+<script type="text/javascript">
+$(function () {
+    var AdelantosHaberesTable = $('#AdelantosHaberesDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("AdelantosHaberesDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.LiquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Grado", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "Valor", title: "Importe" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Edita Persona' onclick="editaAdelanto(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        AdelantosHaberesTable.draw();
+    });
+    }
+)
+    function crearAdelanto(id) {
+        agregaAdelanto('?LiquidacionId=' + document.querySelector('#liquidacionId').value);
+    }
+</script>
+<modal title="Agrega Persona" function="agregaAdelanto" load-url="/AdelantosHaberes/Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Persona" function="editaAdelanto" load-url="/AdelantosHaberes/Update/" size="Large" callback-modal="true"></modal>
+<modal title="Agrega Personas Desde Excel" function="importaPersonas" load-url="/AdelantosHaberes/_ImportaDesdeExcel/" size="Large"></modal>

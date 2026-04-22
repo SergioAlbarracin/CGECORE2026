@@ -1,0 +1,47 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTrasladoCargaDTO
+@{
+    ViewData["Title"] = "Agrega Certificado Efectivizacion de Traslado";
+}
+<form asp-action="_Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="LiquidacionId"
+                             url="@Url.Action("BuscarPersonas", $"CertificadoEfectivizacionTrasladoCGE")"
+                             route-name="LiquidacionId"
+                             color="Default"
+                             id="LiquidacionId"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Datos Del Vehiculo</label>
+                <input asp-for="VehiculoInscripto" class="form-control" type="text">
+                <span asp-validation-for="VehiculoInscripto" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo Documentacion Respaldatoria (Solo Formato PDF)</label>
+                    <input type="file" name="DocumentacionRespaldatoria" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

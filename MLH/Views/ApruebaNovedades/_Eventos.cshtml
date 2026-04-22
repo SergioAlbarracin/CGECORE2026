@@ -1,0 +1,70 @@
+﻿@using DAL.Models
+@model List<DAL.Models.PersonasEventosDTO>
+
+<box color="Info">
+    <box-header title="Eventos de la Persona: @ViewBag.Persona">
+        <a onclick="crearEvento('@ViewBag.PersonaId')" class="btn btn-success btn-sm">
+            <i class="fa fa-plus"><span class="hidden-xs">Nuevo Evento</span></i>
+        </a>
+    </box-header>
+    <box-body table="true">
+        <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Fecha Hora
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Descripcion
+                    </th>
+                    <th>
+                        Estado
+                    </th>
+                    <th>
+                        Solicitante
+                    </th>
+                    <th>
+                        Autorizador
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.FechaHora)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Tipo)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Descripcion)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Estado)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Solicitante)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Aprobador)
+                    </td>
+                    <td>
+                        @if (item.ConDocumento == true)
+                        {
+                            <a onclick="verDocumento(@item.Id)" title="Ver Documento" class="btn btn-success btn-xs"><i class="fa fa-search"></i></a>
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>
+<modal title="Ver Documento" function="verDocumento" load-url="/ApruebaNovedades/VerDocumentoEvento/" size="Large"></modal>
+<modal title="Nuevo Evento" function="crearEvento" load-url="ApruebaNovedades/_CreateEvento/" size="Large"></modal>

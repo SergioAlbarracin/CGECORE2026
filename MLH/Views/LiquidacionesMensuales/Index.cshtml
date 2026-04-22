@@ -1,0 +1,101 @@
+﻿@model IList<DAL.Models.LiquidacionesDTO>
+
+@{
+    ViewData["Title"] = "ABM de Liquidaciones Mensuales";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Liquidaciones Mensuales">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearLiquidacionMensual()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs"> Nueva Liquidacion</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LiquidacionesMensualesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var LiquidacionesMensualesTable = $('#LiquidacionesMensualesDataTable').DataTable({
+        order: [[1, 'desc']],
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("LiquidacionesMensualesDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Nombre", title: "Nombre"},
+                        { data: "FechaInicio", title: "Fecha" },
+                    { data: "FechaAperturaSubida", title: "Apertura"},
+                    { data: "FechaCierreSubida", title: "Cierre" },
+                            { data: "UltimaLiquidacion", title: "Liquidado" },
+                        {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editLiquidacionMensual(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            if (row['Tipo'] < 3) {
+                                action = action + `<a datatoggle='tooltip' title='Subida' onclick="sube(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-upload"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera La Bajada Para Entidades' onclick="baja(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Habilita La Bajada Entidades' href="/LiquidacionesMensuales/_HabilitaBajada/${row['Id']}" class="btn bg-navy btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                            }
+                            if (row['Liquidable'] == true) {
+                                if (row['Tipo'] == 1 || row['Tipo'] == 3 || row['Tipo'] == 7 || row['Tipo'] == 2) {
+                                    action = action + `<a datatoggle='tooltip' title='Liquidacion General' onclick="LiquidacionHaberes(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Re-Liquidacion General' onclick="ReLiquidacionHaberes(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Liquidacion Local Restantes' onclick="LiquidacionHaberesLocalRestante(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Liquida Solo Ganancias' onclick="LiquidacionGanancias(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Liquida Solo Ganancias Solo Pais' onclick="LiquidacionGananciasSoloPais(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            }
+                            if (row["Tipo"]==4)
+                                {
+                                action = action + `<a datatoggle='tooltip' title='Liquida Solo Ganancias' onclick="LiquidacionGanancias(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                }
+                            action = action + `<a datatoggle='tooltip' title='Liquidacion Local o Complementaria' onclick="LiquidacionHaberesLocal(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Genera Codigos QR y Cantidad CCD en Recibos' onclick="GeneraQR(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-qrcode"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Genera solo Cantidad CCD en Recibos' onclick="GeneraCCD(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-users"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Reporte del Personal' onclick="ReportePersonal(${row['Id']})" class="btn bg-purple btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Recibos x Unidad' href="/LiquidacionesMensuales/_GeneraRecibosUnidades/${row['Id']}" class="btn bg-orange btn-xs"><i class="fa fa-file-zip-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Descarga Recibos x Dependencia' href="/LiquidacionesMensuales/_GeneraRecibosDependencias/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-file-zip-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Genera F1357 AFIP Mensual' onclick="GeneraF1357Mensual(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-recycle"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Actualiza CCD' href="/LiquidacionesMensuales/_ActualizaCCD/?LiquidacionId=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-server"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Actualiza Liquidacion' href="/LiquidacionesMensuales/_ActualizaLiquidacion/?id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-server"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Procesa Liquidacion' href="/LiquidacionesMensuales/_ProcesaMes/?id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-server"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Recibos Generales' href="/LiquidacionesMensuales/_RecibosGenerales/?id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                                if (row["FechaEmisionRecibo"]!=null)
+                                    {
+                                    action = action + `<a datatoggle='tooltip' title='Envia Recibos Por Whatsapp' onclick="EnviaRecibos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-phone"></i></a>`;
+                                    }
+                                return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agrega Nueva Liquidaciones Mensuales" function="crearLiquidacionMensual" load-url="/LiquidacionesMensuales/_Create/" size="Large"></modal>
+<modal title="Edita Liquidacion Mensuales" function="editLiquidacionMensual" load-url="/LiquidacionesMensuales/_Edit/" size="Large"></modal>
+<modal title="Sube Prestamos" function="sube" load-url="/LiquidacionesMensuales/_Sube/" size="Medium"></modal>
+<modal title="Baja Prestamos" function="baja" load-url="/LiquidacionesMensuales/_Baja/" size="Medium"></modal>
+<modal title="Liquidacion de Haberes" function="LiquidacionHaberes" data-conf='Seguro de Liquidar Haberes?' load-url="/LiquidacionesMensuales/_LiquidaHaberes/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Reporte del Personal" function="ReportePersonal" load-url="/LiquidacionesMensuales/_ReportePersonal/" size="Large"></modal>
+<modal title="Liquidacion de Haberes" function="LiquidacionHaberesLocal" data-conf='Seguro de Liquidar Haberes?' load-url="/LiquidacionesMensuales/_LiquidaHaberesLocal/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Genera Formulario F1357 Mensual" function="GeneraF1357Mensual" data-conf='Seguro de Generar Formulario F1357 Mensual?' load-url="/LiquidacionesMensuales/_GeneraF1357Mensual/" size="Medium" load-text="Generando F1357 Mensual - Puede Demorar Unos Minutos..."></modal>
+<modal title="Liquidacion de Haberes Local Restante" function="LiquidacionHaberesLocalRestante" data-conf='Seguro de Liquidar Haberes?' load-url="/LiquidacionesMensuales/_LiquidaHaberesLocalRestante/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Liquidacion Solo Ganancias" function="LiquidacionGanancias" data-conf='Seguro de Liquidar Solo Ganancias?' load-url="/LiquidacionesMensuales/_LiquidaSoloGanancias/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Liquidacion Solo Ganancias Solo Pais" function="LiquidacionGananciasSoloPais" data-conf='Seguro de Liquidar Solo Ganancias?' load-url="/LiquidacionesMensuales/_LiquidaSoloGananciasSoloPais/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Generacion de Codigos QR" function="GeneraQR" data-conf='Seguro de Generar Codigos QR?' load-url="/LiquidacionesMensuales/_GeneraQR/" size="Medium" load-text="La Generacion de Codigos QR Puede Demorar Unos Minutos..."></modal>
+<modal title="Generacion de Cantidades CCD" function="GeneraCCD" data-conf='Seguro de Generar Cantidades CCD?' load-url="/LiquidacionesMensuales/_GeneraCCD/" size="Medium" load-text="La Generacion de Cantidades CCD Puede Demorar Unos Minutos..."></modal>
+<modal title="Re-Liquidacion de Haberes" function="ReLiquidacionHaberes" data-conf='Seguro de Re-Liquidar Haberes?' load-url="/LiquidacionesMensuales/_ReLiquidaHaberes/" size="Medium" load-text="La Re-Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Envio de Recibos Por Whatsapp" function="EnviaRecibos" data-conf='Seguro de Enviar Recibos por Wahtsapp?' load-url="/LiquidacionesMensuales/_EnviaRecibos/" size="Medium" load-text="El Envio de Recibos Por Whatsapp Puede Demorar Unos Minutos..."></modal>

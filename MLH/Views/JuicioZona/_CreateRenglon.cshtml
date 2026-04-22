@@ -1,0 +1,69 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesJuiciosRenglones
+@{
+    ViewData["Title"] = "Agrega Persona al Expediente";
+}
+<form asp-action="_CreateRenglon">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Cabecera.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"JuicioZona")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Desde" class="control-label"></label>
+                <input asp-for="Desde" class="form-control" type="date">
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Hasta" class="control-label"></label>
+                <input asp-for="Hasta" class="form-control" type="date">
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="TasaActiva" class="control-label"></label>
+                <input asp-for="TasaActiva" class="form-control" id="tasaactiva" type="text">
+                <span asp-validation-for="TasaActiva" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="TasaPasiva" class="control-label"></label>
+                <input asp-for="TasaPasiva" class="form-control" type="text">
+                <span asp-validation-for="TasaPasiva" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Agregar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+<script>
+  $(function() {
+    $('#tasaactiva').maskMoney();
+  })
+    $(function () {
+        $('#tasapasiva').maskMoney();
+    })
+</script>

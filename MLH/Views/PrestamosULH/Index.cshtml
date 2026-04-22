@@ -1,0 +1,113 @@
+﻿@model IList<DAL.Models.PrestamosULHDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Descuentos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Descuentos">
+        <div class="col-md-2 text-left">
+            <h4>Filtros</h4>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Estado:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <select id="estadoId" asp-items="@ViewBag.Estados" name="estado" class="pull-right"> <option selected value="3">Ver Solo Enviado a ULH</option><option value="0">Ver Todos</option></select>
+        </div>
+        <div class="col-md-1 text-right" style="vertical-align: central">
+            <h5><b>Unidad:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <select id="unidadId" asp-items="@ViewBag.Unidades" name="unidad" class="pull-right"> <option selected value="0">Todas las Unidades</option></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PrestamosULHDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PrestamosULHTable = $('#PrestamosULHDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PrestamosULHDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                        d.unidadId = $("#unidadId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "CodigoEntidad", title: "Codigo"},
+                    { data: "NombreEntidad", title: "Entidad"},
+                    { data: "TipoPrestamo", title: "Tipo" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4 || row['EstadoId'] == 5 || row['EstadoId'] == 6 || row['EstadoId'] == 7 || row['EstadoId'] == 11) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 9 || row['EstadoId'] == 10 || row['EstadoId'] == 12 || row['EstadoId'] == 13 || row['EstadoId'] == 17) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 1 || row['EstadoId'] == 2 || row['EstadoId'] == 8 || row['EstadoId'] == 16) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "MontoSolicitado", title: "Solicitado", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right"},
+                    { data: "Saldo", title: "Saldo", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Ver Legajo' onclick="verLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                            if (row['EstadoId'] == 3 && row['Entidad'] == "False") {
+                                action = action + `<a datatoggle='tooltip' title='Reenviar Whatsapp de Aprobacion de Solicitud' href="/PrestamosULH/_EnviaWP/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-phone"></i></a>`;
+                                // action = action + `<a datatoggle='tooltip' title='Desaprueba Solicitud' onclick="rechazaLegajo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                }
+                            // if (row['EstadoId'] == 3 && row['Entidad'] == "True") {
+                            //     action = action + `<a datatoggle='tooltip' title='Anula Solicitud' onclick="anulaLegajo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            // }
+                            // if (row['EstadoId'] == 4 && row['Entidad'] == "False") {
+                            //     action = action + `<a datatoggle='tooltip' title='Desaprueba Solicitud' onclick="rechazaLegajo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            //     }
+                            if (row['EstadoId'] == 9 && row['Entidad']=="False") {
+                                action = action + `<a datatoggle='tooltip' title='Aprobar Solicitud' href="/PrestamosULH/_ApruebaULH/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                }
+                            action = action + `<a datatoggle='tooltip' title='Ver Datos Causante' onclick="verDatosPersona(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#estadoId").change(function () {
+        PrestamosULHTable.draw();
+    });
+    $("#unidadId").change(function () {
+        PrestamosULHTable.draw();
+    });
+}
+)
+</script>
+<modal title="Ver Legajo Online" function="verLegajo" load-url="/PrestamosULH/_LegajoOnline/" size="Large"></modal>
+<modal title="Ver Datos Del Causante" function="verDatosPersona" load-url="/PrestamosULH/_VerDatosPersona/" size="Large"></modal>
+<modal title="Rechaza Legajo" function="rechazaLegajo" load-url="/PrestamosULH/_Rechaza/" size="Medium"></modal>
+<modal title="Anula Legajo" function="anulaLegajo" load-url="/PrestamosULH/_Anula/" size="Medium"></modal>

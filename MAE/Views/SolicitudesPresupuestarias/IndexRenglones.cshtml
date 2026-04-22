@@ -1,0 +1,89 @@
+﻿@model IList<DAL.Models.SolicitudesPresupuestariasRenglonesDTO>
+
+@{
+    ViewData["Title"] = "Renglones de Solicitud Presupuestaria";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Renglones de la Solicitud Presupuestaria">
+        <div class="input-group input-group-sm pull-right" style="max-width: 600px;">
+            @if (ViewBag.PermiteEditar == true)
+            {
+            <input type="checkbox" id="copiaRenglonAnterior" checked="checked" style="vertical-align:middle" />
+                <label for="propertyname">Copia Renglon Anterior</label>
+                <a onclick="crearRenglon('?Id=@ViewBag.CabeceraId&CopiaAnterior='+document.getElementById('copiaRenglonAnterior').checked)" class="btn btn-info btn-sm" style="margin-left:10px;">
+                    <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Renglon</span>
+                </a>
+                <a onclick="ImportarDesdeExcel(@ViewBag.CabeceraId)" class="btn btn-success btn-sm" style="margin-left:5px;">
+                    <i class="fa fa-file-excel-o"></i><span class="hidden-xs">  Importa Desde Excel</span>
+                </a>
+            }
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="SolicitudesPresupestariasRenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ViaticosRenglonesTable;
+$(function () {
+    SolicitudesPresupestariasRenglonesTable = $('#SolicitudesPresupestariasRenglonesDataTable').DataTable({
+        order: [[3, 'asc']],
+        columnDefs: [{ targets: [4,5], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("SolicitudesPresupestariasRenglonesDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FF", title: "FF"},
+                    { data: "Programa", title: "Programa" },
+                    { data: "SubPrograma", title: "SubPrograma" },
+                    { data: "Actividad", title: "Actividad" },
+                    { data: "ActividadInterna", title: "Actividad Interna" },
+                    { data: "Responsable", title: "Responsable" },
+                    { data: "Proyecto", title: "Proyecto" },
+                    { data: "Obra", title: "Obra" },
+                    { data: "Tarea", title: "Tarea" },
+                    { data: "Inciso", title: "Tarea" },
+                    { data: "PartidaPrincipal", title: "Partida Principal" },
+                    { data: "PartidaParcial", title: "Partida Parcial" },
+                    { data: "UbicacionGeografica", title: "UbicacionGeografica" },
+                    { data: "Moneda", title: "Moneda" },
+                    { data: "Credito", render: $.fn.dataTable.render.number(',', '.', 2, '$'), title: "Credito" },
+                    { data: "Compromiso", render: $.fn.dataTable.render.number(',', '.', 2, '$'), title: "Compromiso" },
+                    { data: "Devengado", render: $.fn.dataTable.render.number(',', '.', 2, '$'), title: "Devengado" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesRenglones() {
+        SolicitudesPresupestariasRenglonesTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Crea Renglon" function="crearRenglon" load-url="/SolicitudesPresupuestarias/_CreateRenglon/" size="Large"></modal>
+    <modal title="Edita Renglon" function="editRenglon" load-url="/SolicitudesPresupuestarias/_EditRenglon/" size="Large"></modal>
+    <modal title="Importar Desde Excel" function="ImportarDesdeExcel" load-url="/SolicitudesPresupuestarias/_ImportaDesdeExcel/" size="Medium"></modal>
+}

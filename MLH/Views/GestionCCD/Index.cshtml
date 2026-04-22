@@ -1,0 +1,257 @@
+﻿@model IList<DAL.Models.GestionCCDDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Liquidaciones CCD";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Personas">
+        <div class="input-group input-group-sm pull-right">
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="200px" name="liquidacion"><option selected value="@ViewBag.LiquidacionCCDId">@ViewBag.LiquidacionCCDNombre</option>><option value="0">Todos</option></select>
+            @if (ViewBag.PermiteEditar == true)
+            {
+                <a onclick="createDatosButton();" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Persona a CCD</span>
+                </a>
+                <a onclick="importaExcelButton()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Importa CCD Masiva</span>
+                </a>
+            }
+            <a onclick="ejecutaCambioButton()" class="btn btn-primary btn-sm">
+                <i class="fa fa-check-circle"></i><span class="hidden-xs"> Ejecuta Cambio Destino</span>
+            </a>
+        </div>
+    </box-header>
+    <box-header title="">
+        <div class="col-md-2 text-right" style="vertical-align: central">
+            <h5><b>Estado:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <select id="estadoId" asp-items="@ViewBag.Estados" name="estado" class="pull-right"><option selected value="0">Todos</option></select>
+            </div>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Buscar x Persona:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="Personaid"
+                             url="@Url.Action("BuscarPersonas", $"GestionCCD")"
+                             route-name="Persona"
+                             color="Default"
+                             width="250px"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="GestionCCDDataTable"></table>
+    </div>
+</div>
+<div id="listadoRenglones"></div>
+
+
+<script type="text/javascript">
+    function createDatosButton() {
+        var liq = $("#liquidacionId").val();
+        createDatos(liq);
+    }
+    function importaExcelButton() {
+        var liq = $("#liquidacionId").val();
+        importaExcel(liq);
+    }
+    function ejecutaCambioButton() {
+        var liq = $("#liquidacionId").val();
+        ejecutaCambio(liq);
+    }
+$(function () {
+    var GestionCCDTable = $('#GestionCCDDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("GestionCCDDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = $("#Personaid").val(),
+                        d.EstadoId = $("#estadoId").val(),
+                        d.LiquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "NumeroProceso", title: "Nro Proceso" },
+                    { data: "GradoAbreviatura", title: "Grado"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "Origen", title: "Origen" },
+                    { data: "Destino", title: "Destino" },
+                    { data: "Km", title: "Total Km" },
+                    {
+                        "title": "Estado",
+                        "sortable": true,
+                        "render": function (data, type, row) 
+                        {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }                        
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }                        
+                            if (row['EstadoId'] == 6) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 7) {
+                                return `<span class='label bg-purple-active'>${row['Estado']}</span>`;
+                            }
+                        } 
+                     },
+                    { data: "NumeroCertificado", title: "Nro CET" },
+                    { data: "PersonasCCD", title: "Personas CCD" },
+                    { data: "PersonasCET", title: "Personas CET" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                        if (row['CETId'] == 0) {
+                                if (row['PermiteEditar'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Editar Datos' onclick="editDatos(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Liquidar' onclick="liquidaIndividual(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                }
+                                if (row['PermiteEditar'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Consulta Datos' onclick="verDatos(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-check-circle"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Actualiza Unidad Final' onclick="unidadFinal(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-bars"></i></a>`;
+                                if (row['Bloqueado'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Recibo' onclick="verRecibo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                                if (row['EstadoId'] == 7) {
+                                    action = action + `<a datatoggle='tooltip' title='Revertir Cargo' onclick="reviertecargoTotal(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                }
+                                else
+                                {
+                                    action = action + `<a datatoggle='tooltip' title='Generar Cargo' onclick="cargoTotal(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                }
+                            }
+
+                        if (row['CETId'] > 0) {
+                                action = action + `<a datatoggle='tooltip' title='Consulta Datos' onclick="verDatosCET(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-check-circle"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Actualiza Unidad Final' onclick="unidadFinalCET(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglonesCET(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-bars"></i></a>`;
+                                if (row['Bloqueado'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Recibo' onclick="verReciboCET(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['NumeroCertificado'] > 0) {
+                                    action = action + `<a datatoggle='tooltip' title='Ver CET' onclick="verCertificado(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Documentacion Respaldatoria' href="/GestionCCD/_DescargaDocumento/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Vista Previa Documentacion Respaldatoria'  onclick="verDocumentacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-search"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Aprobar CET' href="/GestionCCD/_ApruebaCertificado/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Aprobar CET con Cargo' onclick="aprobarConCargo(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Rechazar CET' onclick="rechazaCertificado(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                            }
+                                if (row['EstadoId'] == 7 ) {
+                                        action = action + `<a datatoggle='tooltip' title='Revertir Cargo' onclick="reviertecargoTotalCET(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                }
+                                else
+                                {
+                                        action = action + `<a datatoggle='tooltip' title='Generar Cargo' onclick="cargoTotalCET(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                }
+
+                        }
+
+                                return action;
+                        }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        GestionCCDTable.draw();
+    });
+    $("#Personaid").change(function () {
+        GestionCCDTable.draw();
+    });
+    $("#estadoId").change(function () {
+        GestionCCDTable.draw();
+    });
+    }
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/GestionCCD/_Renglones",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+        function verRenglonesCET(id) {
+            $.ajax({
+                url: "/GestionCCD/_RenglonesCET",
+                data: {
+                    id: id
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#listadoRenglones').html(data);
+                },
+                error: function (xhr, status) {
+                    alert("Sorry, there was a problem!");
+                }
+            })
+        }
+</script>
+<modal title="Agrega Persona a Liquidacion CCD" function="createDatos" load-url="/GestionCCD/_Create/" size="Large"></modal>
+<modal title="Edita Datos Liquidacion CCD" function="editDatos" load-url="/GestionCCD/_Edit/" size="Large"></modal>
+<modal title="Recibo de CCD" function="verRecibo" load-url="/GestionCCD/_Recibo/" size="Large" callback-modal="true"></modal>
+<modal title="Liquidacion Individual" function="liquidaIndividual" load-url="/GestionCCD/_LiquidaIndividual/" size="Large" callback-modal="true"></modal>
+<modal title="Importa Desde Excel" function="importaExcel" load-url="/GestionCCD/_ImportaDesdeExcel/" size="Large"></modal>
+<modal title="Ejecuta Cambio de Unidades" function="ejecutaCambio" load-url="/GestionCCD/_EjecutaCambioCCD/" size="Large"></modal>
+<modal title="Consulta Certificado de Efectivizacion de Traslado" function="verCertificado" load-url="/GestionCCD/_VerCertificado/" size="Large" callback-modal="true"></modal>
+<modal title="Rechaza Certificado de Efectivizacion de Traslado" function="rechazaCertificado" load-url="/GestionCCD/_RechazaCertificado/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Documentacion Respaldatoria" function="verDocumentacion" load-url="/GestionCCD/_VerDocumentacion/" size="Large"></modal>
+<modal title="Edita Unidad Final" function="unidadFinal" load-url="/GestionCCD/_UnidadFinal/" size="Large"></modal>
+<modal title="Aprobar Con Cargo Certificado de Efectivizacion de Traslado" function="aprobarConCargo" load-url="/GestionCCD/_ApruebaConCargo/" size="Large" callback-modal="true"></modal>
+<modal title="Genera Cargo Total" function="cargoTotal" load-url="/GestionCCD/_CargoTotal/" size="Large" callback-modal="true"></modal>
+<modal title="Revierte Cargo Total" function="reviertecargoTotal" load-url="/GestionCCD/_RevierteCargoTotal/" size="Large" callback-modal="true"></modal>
+
+
+
+<modal title="Recibo de CCD" function="verReciboCET" load-url="/GestionCCD/_ReciboCET/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Unidad Final" function="unidadFinalCET" load-url="/GestionCCD/_UnidadFinalCET/" size="Large"></modal>
+<modal title="Genera Cargo Total" function="cargoTotalCET" load-url="/GestionCCD/_CargoTotalCET/" size="Large" callback-modal="true"></modal>
+<modal title="Revierte Cargo Total" function="reviertecargoTotalCET" load-url="/GestionCCD/_RevierteCargoTotalCET/" size="Large" callback-modal="true"></modal>
+<modal title="Ver Datos Liquidacion CCD" function="verDatos" load-url="/GestionCCD/_Ver/" size="Large"></modal>
+<modal title="Ver Datos Liquidacion CCD" function="verDatosCET" load-url="/GestionCCD/_VerCET/" size="Large"></modal>

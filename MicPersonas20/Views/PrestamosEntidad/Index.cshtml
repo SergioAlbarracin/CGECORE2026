@@ -1,0 +1,148 @@
+﻿@model IList<DAL.Models.PrestamosEntidadDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Descuentos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Descuentos">
+        <div class="input-group input-group-sm pull-right">
+            <select id="estadoId" asp-items="@ViewBag.Estados" width="150px" name="estado"></select>
+            <a onclick="verInstructivoEntidades()" class="btn btn-warning btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Instructivo</span>
+            </a>
+            <a onclick="verInstructivoEntidadesComplementario()" class="btn btn-primary btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Complementario</span>
+            </a>
+            <a onclick="verInstructivoEntidadesPrecancelaciones()" class="btn btn-info btn-sm">
+                <i class="fa fa-support"></i><span class="hidden-xs"> Precancelaciones</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PrestamosEntidadDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PrestamosEntidadTable = $('#PrestamosEntidadDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PrestamosEntidadDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "TipoPrestamo", title: "Tipo" },
+                    { data: "NumeroConvenioEntidad", title: "Convenio" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 4 || row['EstadoId'] == 11) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3 || row['EstadoId'] == 4 || row['EstadoId'] == 5 || row['EstadoId'] == 6 || row['EstadoId'] == 7) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 9 || row['EstadoId'] == 10 || row['EstadoId'] == 12 || row['EstadoId'] == 13) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 1 || row['EstadoId'] == 2 || row['EstadoId'] == 3 || row['EstadoId'] == 8 || row['EstadoId'] == 16  ) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "MontoCuota", title: "Cuota", sClass: "text-right" },
+                    { data: "MontoSolicitado", title: "Solicitado", sClass: "text-right" },
+                    { data: "Saldo", title: "Saldo", render: $.fn.dataTable.render.number(',', '.', 2, '$'), sClass: "text-right" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['LegajoIntegrado'] == false) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Legajo' onclick="verLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Legajo' href="/PrestamosEntidad/_DescargaLegajoPersona/${row['Id']}" class="btn btn-info btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            else
+                            {
+                                action = action + `<a datatoggle='tooltip' title='Ver Legajo' onclick="verLegajo(${row['Id']})" class="btn bg-purple btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['SoloConsulta']==false)
+                            {
+                                if (row['EstadoId'] == 4) {
+                                    action = action + `<a datatoggle='tooltip' title='Aprobar Solicitud' href="/PrestamosEntidad/_ApruebaEntidad/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Desaprueba Solicitud' onclick="anulaPrestamo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                    }
+                                if (row['EstadoId'] == 5) {
+                                    action = action + `<a datatoggle='tooltip' title='Desaprueba Solicitud' onclick="anulaPrestamo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                    if (row['EntidadId'] == 3 || row['EntidadId']== 15) {
+                                        action = action + `<a datatoggle='tooltip' title='Envia Solicitud Confirmacion' onclick="enviaSolicitudAprobacion(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-envelope-o"></i></a>`;
+                                    }
+                                    }
+                                if (row['EstadoId'] == 10) {
+                                    action = action + `<a datatoggle='tooltip' title='Aprobar Solicitud' href="/PrestamosEntidad/_ApruebaEntidad/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                                    }
+                                if (row['EstadoId'] == 11) {
+                                    action = action + `<a datatoggle='tooltip' title='Comunicar Transferencia de Fondos' onclick="enviaFondos(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Cambiar Condiciones Crediticias' href="/PrestamosEntidad/_CambiaCondiciones/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                    }
+                                if ((row['EstadoId'] > 5 && row['EstadoId'] < 12) || row['EstadoId']==16 ) {
+                                    action = action + `<a datatoggle='tooltip' title='Cancelar Prestamo' onclick="anulaPrestamo(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                    if (row['EntidadId'] == 3) {
+                                        action = action + `<a datatoggle='tooltip' title='Cancelar Prestamo Con Reserva' onclick="anulaPrestamoReserva(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                        }
+                                    }
+                                if (row['EstadoId'] == 6) {
+                                    action = action + `<a datatoggle='tooltip' title='Anular Envio de Fondos' href="/PrestamosEntidad/_AnulaFondos/${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                                }
+                                if (row['EstadoId'] == 8) {
+                                    action = action + `<a datatoggle='tooltip' title='Completar Comprobante de Transferencia y Numero de Convenio' onclick="completaComprobante(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-edit"></i></a>`;
+                                }
+                            }
+                            action = action + `<a datatoggle='tooltip' title='Ver Datos Causante' onclick="verDatosPersona(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                            if (row['LegajoEntidad'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Legajo Entidad' onclick="verLegajoEntidad(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Legajo Entidad' href="/PrestamosEntidad/_DescargaLegajoEntidad/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            return action;
+                        }
+                     }]
+         });
+    $("#estadoId").change(function () {
+        PrestamosEntidadTable.draw();
+        });
+    }
+)
+</script>
+<modal title="Ver Legajo Online" function="verLegajo" load-url="/PrestamosEntidad/_LegajoOnline/" size="Large"></modal>
+<modal title="Comunicar Transferencia de Fondos" function="enviaFondos" load-url="/PrestamosEntidad/_EnviaFondos/" size="Large"></modal>
+<modal title="Ver Datos Del Causante" function="verDatosPersona" load-url="/PrestamosEntidad/_VerDatosPersona/" size="Large"></modal>
+<modal title="Anula Prestamo" function="anulaPrestamo" load-url="/PrestamosEntidad/_Anula/" size="Medium"></modal>
+<modal title="Anula Prestamo Con Reserva" function="anulaPrestamoReserva" load-url="/PrestamosEntidad/_AnulaReserva/" size="Medium"></modal>
+<modal title="Ver Instructivo Entidades" function="verInstructivoEntidades" load-url="/PrestamosEntidad/_InstructivoEntidades/" size="Large"></modal>
+<modal title="Ver Instructivo Complementario" function="verInstructivoEntidadesComplementario" load-url="/PrestamosEntidad/_InstructivoEntidadesComplementario/" size="Large"></modal>
+<modal title="Ver Instructivo Precancelaciones" function="verInstructivoEntidadesPrecancelaciones" load-url="/PrestamosEntidad/_InstructivoEntidadesPrecancelaciones/" size="Large"></modal>
+<modal title="Ver Legajo Entidad" function="verLegajoEntidad" load-url="/PrestamosEntidad/_LegajoEntidad/" size="Large"></modal>
+<modal title="Envia Solicitud de Aprobacion" function="enviaSolicitudAprobacion" load-url="/PrestamosEntidad/_EnviaSolicitudAprobacion/" size="Large"></modal>
+<modal title="Completar Comprobante de Transferencia y Numero de Convenio" function="completaComprobante" load-url="/PrestamosEntidad/_CompletaComprobante/" size="Large"></modal>

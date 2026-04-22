@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Pagina Principal";
+}
+
+@if (ViewBag.ConDatos == true)
+{
+<div class="row">
+    <div class="col-lg-3 col-xs-6">
+        <div class="info-box">
+            <span class="info-box-icon bg-aqua">
+                <i class="fa fa-bus"></i>
+            </span>
+            <div class="info-box-content" style="padding-bottom: 26px">
+                <span class="info-box-text">Viaticos</span>
+                <span class="info-box-text">@ViewBag.CantidadViaticos Planillas</span>
+            </div>
+            <a href="/Viaticos/" class="btn btn-block btn-info btn-xs">Ver Planillas de Viaticos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-xs-6">
+        <div class="info-box">
+            <span class="info-box-icon bg-green">
+                <i class="fa fa-briefcase"></i>
+            </span>
+            <div class="info-box-content" style="padding-bottom: 26px">
+                <span class="info-box-text">Documentos</span>
+                <span class="info-box-text">@ViewBag.CantidadDocumentos Documentos</span>
+            </div>
+            <a href="/MisDocumentos/" class="btn btn-block bg-green btn-xs">Ver Documentos&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-xs-6">
+        <div class="info-box">
+            <span class="info-box-icon bg-teal-active">
+                <i class="fa fa-pencil"></i>
+            </span>
+            <div class="info-box-content" style="padding-bottom: 26px">
+                <span class="info-box-text">Firmas</span>
+                <span class="info-box-text">@ViewBag.Firmas Firmas</span>
+            </div>
+            <a href="/MisFirmas/" class="btn btn-block bg-teal-active btn-xs">Ver Firmas&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-xs-6">
+        <div class="info-box">
+            <span class="info-box-icon bg-red">
+                <i class="fa fa-pencil-square"></i>
+            </span>
+            <div class="info-box-content" style="padding-bottom: 26px">
+                <span class="info-box-text">Firmas Pendientes</span>
+                <span class="info-box-text">@ViewBag.FirmasPendientes Firmas Pendientes</span>
+            </div>
+            <a href="/MisFirmas/" class="btn btn-block bg-red btn-xs">Ver Firmas Pendientes&nbsp;<i class="fa fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+</div>
+<div class="box box-danger">
+    <div id="calendar">
+
+    </div>
+</div>
+}
+
+
+<link href='~/fullcalendar/core/main.css' rel='stylesheet' />
+<link href='~/fullcalendar/daygrid/main.css' rel='stylesheet' />
+
+<script src='~/fullcalendar/core/main.js'></script>
+<script src='~/fullcalendar/daygrid/main.js'></script>
+
+<script>
+
+      document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+          plugins: [ 'dayGrid' ],
+          events: [@Html.Raw(ViewBag.Eventos)]
+        });
+
+        calendar.render();
+      });
+
+</script>

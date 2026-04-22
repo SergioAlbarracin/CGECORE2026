@@ -1,0 +1,70 @@
+﻿@model IList<DAL.Models.Consultas>
+
+@{
+    ViewData["Title"] = "ABM de Consultas a la CGE";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Consultas">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearConsulta()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">  Nueva Consulta</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ConsultasDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ConsultasTable = $('#ConsultasDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ConsultasDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha y Hora" },
+                    { data: "Motivo", title: "Motivo"},
+                    { data: "Texto", title: "Texto"},
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "TextoRespuesta", title: "Texto Respuesta" },
+                    { data: "RespuestaFechaHora", title: "Fecha Respuesta" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Editar' onclick="editConsulta(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+</script>
+<modal title="Edita Consulta" function="editConsulta" load-url="/Consultas/_Edit/" size="Large"></modal>
+<modal title="Crea Consulta" function="crearConsulta" load-url="/Consultas/_Create/" size="Large"></modal>

@@ -1,0 +1,31 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Subre Archivo Refresh";
+}
+    <form asp-action="_SubeRendicion" method="post" enctype="multipart/form-data" data-loader-text="Cargando Datos desde Rendicion...">
+
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Seleccion de Archivo Rendicion"))
+            {
+            }
+            using (Html.BoxBody())
+            {
+
+                <h3 class="profile-username text-center">@Model.Nombre</h3>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <ul class="list-group list-group-unbordered">
+                    <li class="list-group-item">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="file" name="rendicion" alt="Seleccione Archivo Rendicion" />
+                    </li>
+                </ul>
+            }
+            using (Html.BoxFooter())
+            {
+                <a class="btn btn-default" asp-action="Index">Cancelar</a>
+                <input type="submit" value="Sube Archivo" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

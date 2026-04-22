@@ -1,0 +1,48 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTrasladoCargaDTO
+<div class="box-body">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>
+                    Sel
+                </th>
+                <th>
+                    Parentesco
+                </th>
+                <th>
+                    Apellido
+                </th>
+                <th>
+                    Nombres
+                </th>
+                <th>
+                    DNI
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int n = 0; n <= Model.Familiares.Count - 1; n++)
+            {
+                var item = Model.Familiares[n];
+                <tr>
+                    <td>
+                        <input type="hidden" name="Precancelaciones[@n].Id" value="@item.Id" />
+                        <input type="checkbox" name="Precancelaciones[@n].Incluir" checked="@item.Incluir" value="true" id="Familiares[@n].Incluir" />
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Parentesco)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Apellido)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Nombres)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.DNI)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

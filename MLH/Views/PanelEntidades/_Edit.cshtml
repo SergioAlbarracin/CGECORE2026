@@ -1,0 +1,35 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Entidades
+@{
+    ViewData["Title"] = "Devuelve Parte";
+}
+<form asp-action="_Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Activa" />
+                <label class="control-label">Permite Descuentos</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="ActivaDisponible" />
+                <label class="control-label">Permito Convenios</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tope Cuota Social</label>
+                <input asp-for="TopeCuotaSocial" class="form-control" type="text">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancela</a>
+            <input type="submit" value="Confirma" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

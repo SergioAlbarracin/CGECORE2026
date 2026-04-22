@@ -1,0 +1,136 @@
+﻿@model IList<DAL.Models.LegajosDTO>
+
+@{
+    ViewData["Title"] = "Reporte x Conceptos Parametrizado";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Recibos">
+        <div class="col-md-1 text-right">
+            <h5><b>Liquidacion:</b></h5>
+        </div>
+        <div class="col-md-3">
+            <select id="LiquidacionId" width="300px" asp-items="@ViewBag.Liquidaciones" name="liquidacion"><option selected value="@ViewBag.LiquidacionId">@ViewBag.LiquidacionNombre</option></select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Concepto:</b></h5>
+        </div>
+        <div class="col-md-2">
+            <select id="ConceptoCodigo" width="200px" asp-items="@ViewBag.Conceptos" name="concepto"><option value="0">Todos</option><option value="-1">Bruto</option><option value="-2">Descuentos</option><option value="-3">Netos</option><option selected value="@ViewBag.ConceptoId">@ViewBag.ConceptoNombre</option></select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>SubCodigo:</b></h5>
+        </div>
+        <div class="col-md-2">
+            <select id="SubCodigo" width="100px" asp-items="@ViewBag.SubCodigos" name="subcodigo"><option value="Todos">Todos</option><option selected value="@ViewBag.Subcodigo">@ViewBag.SubcodigoNombre</option></select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Unidad:</b></h5>
+        </div>
+        <div class="col-md-3">
+            <select id="UnidadId" width="350px" asp-items="@ViewBag.Unidades" name="unidad"><option value="0">Todas</option><option selected value="@ViewBag.UnidadId">@ViewBag.UnidadNombre</option></select>
+        </div>
+    </box-header>
+    <box-header title="">
+        <div class="col-md-1 text-right">
+            <h5><b>Escalafon:</b></h5>
+        </div>
+        <div class="col-md-3">
+            <select id="EscalafonId" width="350px" name="escalafon">
+                <option value="0">Todos</option>
+                <option value="3">Docentes</option>
+                <option value="4">Civiles</option>
+                <option selected value="@ViewBag.EscalafonId">@ViewBag.EscalafonNombre</option>
+            </select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Categoria:</b></h5>
+        </div>
+        <div class="col-md-3">
+            <select id="CategoriaId" width="350px" asp-items="@ViewBag.Categorias" name="unidad"><option value="0">Todas</option><option selected value="@ViewBag.CategoriaId">@ViewBag.CategoriaNombre</option></select>
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Monto Desde:</b></h5>
+        </div>
+        <div class="col-md-1">
+            <input id="MontoDesde" value="@ViewBag.MontoDesde" class="form-control" type="text">
+        </div>
+        <div class="col-md-1 text-right">
+            <h5><b>Monto Hasta:</b></h5>
+        </div>
+        <div class="col-md-1">
+            <input id="MontoHasta" value="@ViewBag.MontoHasta" class="form-control" type="text">
+        </div>
+        <div class="input-group input-group-sm pull-right">
+            <a asp-action="_DescargaExcel" onclick="cierraModals();" class="btn btn-success">Exporta Excel</a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ReporteConceptosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ReporteConceptosTable = $('#ReporteConceptosDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ReporteConceptosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.LiquidacionId = $("#LiquidacionId").val(),
+                        d.UnidadId = $("#UnidadId").val(),
+                        d.CategoriaId = $("#CategoriaId").val(),
+                        d.ConceptoCodigo = $("#ConceptoCodigo").val(),
+                        d.SubCodigo = $("#SubCodigo").val(),
+                        d.MontoDesde = $("#MontoDesde").val(),
+                        d.MontoHasta = $("#MontoHasta").val(),
+                        d.EscalafonId = $("#EscalafonId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+            { data: "Categoria", title: "Categoria" },
+            { data: "Apellido", title: "Apellido" },
+            { data: "Nombres", title: "Nombres" },
+            { data: "NOU", title: "NOU" },
+            { data: "DNI", title: "DNI" },
+            { data: "Unidad", title: "Unidad" },
+            { data: "Codigo", title: "Codigo" },
+            { data: "SubCodigo", title: "Subcodigo" },
+            { data: "NombreConcepto", title: "Concepto" },
+            { data: "Importe", title: "Importe", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right"}]
+         });
+    $("#LiquidacionId").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#UnidadId").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#CategoriaId").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#ConceptoCodigo").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#SubCodigo").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#EscalafonId").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#MontoDesde").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    $("#MontoHasta").change(function () {
+        ReporteConceptosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Ver Reporte Parametrizado" function="verReporte" load-url="/ReporteConceptos/_VerReporte/" size="Large" callback-modal="true"></modal>

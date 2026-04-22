@@ -1,0 +1,24 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ReciboHaberes
+@{
+    ViewData["Title"] = "Información Importante";
+}
+    <form asp-action="TextoRecibosAnteriores">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="login-box-body bg-green-active no-pad-top">
+                    <h4 align="justify"><b>
+    <br />Conforme a lo establecido en el Artículo 338 del Código Civil y Comercial de la Nación (Ley 26.994) y en concordancia con lo estipulado en el Artículo 9031 del RFP 70-05 - Documentación, esta Contaduría General mantendrá publicadas en el Módulo Haberes 2.0 las liquidaciones correspondientes a los períodos posteriores a enero del @ViewBag.PeriodoInicial.
+    <br /><br />Las consultas sobre las liquidaciones de los períodos anteriores a los publicados se deberán requerir inicialmente ante los SAF-UD / Unidad Liquidadora de Haberes de las Unidades donde prestaban servicio en los años que se requiere.
+</b></h4>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Comprendido" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+    </form>

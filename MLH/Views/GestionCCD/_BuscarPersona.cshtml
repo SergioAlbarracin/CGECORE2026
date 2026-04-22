@@ -1,0 +1,50 @@
+﻿@model DAL.Models.LiquidacionesPersonas
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="form-group">
+            <label asp-for="Persona.Apellido" class="control-label"></label>
+            <input asp-for="Persona.Apellido" class="form-control" readonly="readonly">
+            <span asp-validation-for="Persona.Apellido" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <label asp-for="Persona.Nombres" class="control-label"></label>
+            <input asp-for="Persona.Nombres" class="form-control" readonly="readonly">
+            <span asp-validation-for="Persona.Nombres" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="form-group">
+            <label class="control-label">Grado</label>
+            <input asp-for="Persona.Categoria.Nombre" class="form-control" readonly="readonly">
+            <span asp-validation-for="Persona.Categoria.Nombre" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="form-group">
+            <label asp-for="Persona.CantidadPersonasCCD" class="control-label"></label>
+            <input asp-for="Persona.CantidadPersonasCCD" class="form-control" readonly="readonly">
+            <span asp-validation-for="Persona.CantidadPersonasCCD" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+@if (ViewBag.Observaciones!=null)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="login-box-body bg-red-active no-pad-top">
+                <h4 align="center"><b><br />@ViewBag.Observaciones</b></h4>
+            </div>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <label class="control-label">Unidad de Origen</label>
+            <select asp-items="@ViewBag.Unidades" asp-for="UnidadOrigen.Id" class="form-control"></select>
+        </div>
+    </div>
+</div>

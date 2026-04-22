@@ -1,0 +1,31 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.RecibosAlquiler
+{
+    ViewData["Title"] = "Edita Recibo";
+}
+<form asp-action="_EditaRecibo" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Importe Comprobante</label>
+                <input asp-for="ImporteComprobante" class="form-control" type="text">
+                <span asp-validation-for="ImporteComprobante" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Observaciones</label>
+                <input asp-for="Observaciones" class="form-control" type="text">
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

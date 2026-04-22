@@ -1,0 +1,66 @@
+﻿@model IList<DAL.Models.FichasSegurosListaDTO>
+
+@{
+    ViewData["Title"] = "Fichas de Seguros";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Fichas de Seguros">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="FichasSegurosDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var FichasSegurosTable = $('#FichasSegurosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("FichasSegurosDataTable")',
+                    type: "POST"
+                    },
+        rowId: 'Id',
+        columns: [
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "DNI", title: "DNI"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "Categoria", title: "Cateogira" },
+                        {
+                            "title": "Estado",
+                            "sortable": true,
+                            "render": function (data, type, row) {
+                                if (row['Firmado'] == false) {
+                                    return `<span class='label label-primary'>Sin Firmar</span>`;
+                                }
+                                    if (row['Firmado'] == true) {
+                                    return `<span class='label label-success'>Firmado</span>`;
+                                }
+                            }
+                        },
+                        {
+                    "title": "Acciones",
+                    "sortable": false,
+                    "render": function(data, type, row) {
+                        var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Ver Ficha de Seguro Generada' onclick="verFicha(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                        return action;
+                    }
+                 }]
+         });
+         })
+</script>
+<modal title="Ver Ficha de Seguro" function="verFicha" load-url="/ConsultaFichasSeguros/_VerFicha/" size="Large"></modal>

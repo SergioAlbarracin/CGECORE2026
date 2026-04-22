@@ -1,0 +1,82 @@
+﻿@model IList<DAL.Models.Haberes>
+
+@{
+    ViewData["Title"] = "Liquidaciones de Haberes Realizadas por la CGE";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Liquidaciones de Haberes">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="textoRecibosAnteriores()" class="btn btn-success btn-sm">
+                <i class="fa fa-calendar"></i><span class="hidden-xs">&nbsp;&nbsp; Liquidaciones Previas al Mes de Enero de @ViewBag.PeriodoInicial</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="HaberesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+var HaberesTable;
+$(function () {
+    HaberesTable = $('#HaberesDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("HaberesDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Fecha", title: "Fecha" },
+            { data: "Descripcion", title: "Descripcion" },
+            {
+                "title": "Pago",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoPagoId'] == 1) {
+                        return `<span class='label label-info'>${row['EstadoPago']}</span>`;
+                    }
+                    if (row['EstadoPagoId'] == 2) {
+                        return `<span class='label label-success'>${row['EstadoPago']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Conformidad",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoCertificadoId'] == 1) {
+                        return `<span class='label label-info'>${row['EstadoCertificado']}</span>`;
+                    }
+                    if (row['EstadoCertificadoId'] == 2) {
+                        return `<span class='label label-warning'>${row['EstadoCertificado']}</span>`;
+                    }
+                    if (row['EstadoCertificadoId'] == 3) {
+                        return `<span class='label label-success'>${row['EstadoCertificado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    action = action + `<a datatoggle='tooltip' title='Ver Recibo de Haberes' onclick="printRecibo('?Id=${row['Id']}&Tipo=${row['Tipo']}')" class="btn btn-info btn-xs"><i class="fa fa-print"></i></a>`;
+                    action = action + `<a datatoggle='tooltip' title='Descarga Recibo En Celular' href="/Haberes/_DescargaReciboCelular/?Id=${row['Id']}&Tipo=${row['Tipo']}" class="btn btn-primary btn-xs"><i class="fa fa-phone"></i></a>`;
+                    action = action + `<a datatoggle='tooltip' title='Toma Conocimiento de Haberes' href="/Haberes/_PrestaConformidad/${row['Id']}" data-conf='He Tomado Conocimiento de Los Haberes Correspondientes a Este Periodo' class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+});
+
+</script>
+<modal title="Impresion de Recibo de Haberes" function="printRecibo" load-url="/Haberes/Recibo/" size="Large"></modal>
+<modal title="Información Importante" function="textoRecibosAnteriores" load-url="/Haberes/TextoRecibosAnteriores/" size="Large"></modal>

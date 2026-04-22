@@ -1,0 +1,47 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EscalasRenglones
+@{
+    ViewData["Title"] = "Edita Concepto";
+}
+<form asp-action="_EditRenglon">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Categoria</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Haber</label>
+                <input asp-for="Haber" class="form-control" >
+                <span asp-validation-for="Haber" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Poliza 932</label>
+                <input asp-for="Poliza932" class="form-control" >
+                <span asp-validation-for="Poliza932" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Poliza 935</label>
+                <input asp-for="Poliza935" class="form-control" >
+                <span asp-validation-for="Poliza935" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DeleteRenglon" asp-route-id="@Model.Id" data-conf='Seguro de Anular este Renglon?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

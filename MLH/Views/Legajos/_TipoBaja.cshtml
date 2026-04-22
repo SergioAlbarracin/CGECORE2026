@@ -1,0 +1,6 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+<div class="form-group" id="valortipobaja">
+    <label for="inputEmail3" class="control-label">Tipo Baja</label>
+    <select asp-items="@ViewBag.TiposBaja" asp-for="TipoBaja.Id" class="form-control"><option value="0">Seleccione Motivo de Baja</option></select>
+</div>

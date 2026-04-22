@@ -1,0 +1,105 @@
+﻿@model IList<DAL.Models.LiquidacionJuicioDTO>
+
+@{
+    ViewData["Title"] = "Liquidacion Juicios Zona";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Expedientes">
+        <div class="input-group input-group-sm pull-right">
+            <div class="col-md-2">
+                <a onclick="agregaExpediente()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs"> Nuevo Expediente</span></i>
+                </a>
+            </div>
+        </div>
+    </box-header>
+    <box-header title="">
+        <div class="col-md-4 text-right">
+            <h5><b>Buscar x Persona:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group">
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="Personaid"
+                             url="@Url.Action("BuscarPersonas", $"JuicioZona")"
+                             route-name="Persona"
+                             color="Default"
+                             width="350px"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="JuicioZonaDataTable"></table>
+    </div>
+</div>
+<div id="listadoRenglones"></div>
+<div id="listadoPeriodos"></div>
+
+
+<script type="text/javascript">
+$(function () {
+    var LiquidacionIndividualTable = $('#JuicioZonaDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [1], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+         serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("JuicioZonaDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.PersonaId = $("#Personaid").val()
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha"},
+                    { data: "Autos", title: "Autos"},
+                    { data: "Juzgado", title: "Juzgado" },
+                    { data: "Expediente", title: "Expediente" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaExpediente(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-bars"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Liquidar' onclick="liquidaExpediente(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Planilla' onclick="verPlanilla(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                                return action;
+                        }
+                 }]
+         });
+    $("#Personaid").change(function () {
+        JuicioZonaTable.draw();
+    });
+    }
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/JuicioZona/_Renglones",
+            data: {
+                CabeceraId: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoRenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Planilla de Juicio de Zona" function="verPlanilla" load-url="/JuicioZona/_Planilla/" size="Large" callback-modal="true"></modal>
+<modal title="Agrega Expediente" function="agregaExpediente" load-url="/JuicioZona/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Expediente" function="editaExpediente" load-url="/JuicioZona/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Liquida Expediente" function="liquidaExpediente" load-url="/JuicioZona/_Liquida/" size="Large" callback-modal="true"></modal>

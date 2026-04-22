@@ -1,0 +1,52 @@
+﻿@model IList<DAL.Models.MedidoresDTO>
+
+@{
+    ViewData["Title"] = "Medidores";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Medidores de la Unidad">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearMedidor()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Medidor</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="MedidoresDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var MedidoresTable = $('#MedidoresDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("MedidoresDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "TipoServicioBasico", title: "Tipo Servicio Basico"},
+                    { data: "Nombre", title: "Nombre"},
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editMedidor(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+
+</script>
+<modal title="Agrega Medidor" function="crearMedidor" load-url="/Medidores/_Create/" size="Medium"></modal>
+<modal title="Edita Medidor" function="editMedidor" load-url="/Medidores/_Edit/" size="Medium"></modal>

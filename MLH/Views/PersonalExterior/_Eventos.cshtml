@@ -1,0 +1,49 @@
+﻿@using DAL.Models
+@model List<DAL.Models.PersonasEventosDTO>
+
+<box color="Info">
+    <box-header title="Eventos de la Persona Correspondiente a: @ViewBag.PersonaModifica">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+        </div>
+    </box-header>
+    <box-body table="true">
+        <input type="hidden" value="@ViewBag.PersonaId" name="PersonaId" />
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Fecha Hora
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Descripcion
+                    </th>
+                    <th>
+                        Usuario
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.FechaHora)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Tipo)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Descripcion)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Solicitante)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </box-body>
+</box>

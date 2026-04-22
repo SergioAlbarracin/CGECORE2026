@@ -1,0 +1,27 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Consultas
+@{
+    ViewData["Title"] = "Crear Consulta";
+}
+<form asp-action="_Create">
+    <div class="row">
+        <div class="col-md-12">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Motivo de Consulta</label>
+                <select asp-items="@ViewBag.Motivos" name="MotivoId" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Texto" class="control-label"></label>
+                <textarea asp-for="Texto" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa su Consulta"></textarea>
+                <span asp-validation-for="Texto" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

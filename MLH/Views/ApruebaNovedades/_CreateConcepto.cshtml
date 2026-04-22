@@ -1,0 +1,101 @@
+﻿@using Commons.HtmlHelpers
+@using Commons.HtmlHelpers
+@model DAL.Models.PersonasConceptos
+@{
+    ViewData["Title"] = "Agrega Novedades de Personas";
+}
+<form asp-action="_CreateConcepto" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Persona.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                @if (Model.Persona != null)
+                {
+                    <label class="control-label">Seleccione Persona en caso de Modificar a @Model.Persona.Apellido, @Model.Persona.Nombres</label>
+                }
+                else
+                {
+                    <label class="control-label">Seleccione Persona</label>
+                }
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"NovedadesPersonas")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Concepto</label>
+                <select asp-items="@ViewBag.Conceptos" asp-for="Conceptos.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="Valor" class="control-label"></label>
+                <input asp-for="Valor" class="form-control">
+                <span asp-validation-for="Valor" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Desde" class="control-label"></label>
+                <input asp-for="Desde" class="form-control" type="date">
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Hasta" class="control-label"></label>
+                <input asp-for="Hasta" class="form-control" type="date">
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="DesdeOrigen" class="control-label"></label>
+                <input asp-for="DesdeOrigen" class="form-control" type="date">
+                <span asp-validation-for="DesdeOrigen" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="HastaOrigen" class="control-label"></label>
+                <input asp-for="HastaOrigen" class="form-control" type="date">
+                <span asp-validation-for="HastaOrigen" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Observaciones</label>
+                <textarea asp-for="Observaciones" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Complete La Observacion"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo Con Documentacion Respaldatoria</label>
+                <input type="file" name="documentacion" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,53 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasCuentasBancarias
+@{
+    ViewData["Title"] = "Edita Cambio de Sucursal BNA";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                @if (Model.Persona != null)
+                {
+                    <label class="control-label">Seleccione Persona en caso de Reemplazar a @Model.Persona.Apellido, @Model.Persona.Nombres</label>
+                }
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"CambioSucursalesBNAGlobal")"
+                             route-name="Persona"
+                             color="Default"
+                             id="PersonaId"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Entidad</label>
+                <select asp-items="@ViewBag.Sucursales" asp-for="Sucursal.Id" class="form-control"><option selected>Seleccione Sucursal BNA</option></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Observacion</label>
+                <textarea asp-for="Observaciones" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Complete La Observacion"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Anular esta Solicitud?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar Cambios" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

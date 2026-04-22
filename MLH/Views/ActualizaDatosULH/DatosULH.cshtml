@@ -1,0 +1,115 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ULH
+@{
+    ViewData["Title"] = "Actualiza Datos ULH";
+}
+<form asp-action="UpdateULH">
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Edicion"))
+        {
+        }
+        using (Html.BoxBody())
+        {
+
+            <h3 class="profile-username text-center">@Model.Codigo - @Model.Nombre</h3>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label asp-for="Telefonos" class="control-label"></label>
+                <input asp-for="Telefonos" class="form-control" />
+                <span asp-validation-for="Telefonos" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="eMail" class="control-label"></label>
+                <input asp-for="eMail" class="form-control" />
+                <span asp-validation-for="eMail" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Whatsapp1" class="control-label">Whatsapp Para Comunicaciones 1 Enc ULH</label>
+                <input asp-for="Whatsapp1" class="form-control" />
+                <span asp-validation-for="Whatsapp1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Whatsapp2" class="control-label">Whatsapp Para Comunicaciones 2 J SAF</label>
+                <input asp-for="Whatsapp2" class="form-control" />
+                <span asp-validation-for="Whatsapp2" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        @if (Model.JefeSAF!=null)
+                        {
+                        <label class="control-label">Seleccione Jefe SAF Actual: @Model.JefeSAF.Categoria.Abreviatura @Model.JefeSAF.Apellido, @Model.JefeSAF.Nombres</label>
+                        }
+                        else
+                        {
+                        <label class="control-label">Seleccione Jefe SAF</label>
+                        }
+                        <select-ajax title="DNI o Apellido, Nombres"
+                                     class="form-control"
+                                     name="JSAFId"
+                                     url="@Url.Action("BuscarPersonas", $"ActualizaDatosULH")"
+                                     route-name="Persona"
+                                     color="Default"
+                                     width="100%"
+                                     class-btn="btn-flat"
+                                     text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        @if (Model.EncULH!=null)
+                        {
+                        <label class="control-label">Seleccione Encargado ULH Actual: @Model.EncULH.Categoria.Abreviatura @Model.EncULH.Apellido, @Model.EncULH.Nombres</label>
+                        }
+                        else
+                        {
+                        <label class="control-label">Seleccione Encargado ULH</label>
+                        }
+                        <select-ajax title="DNI o Apellido, Nombres"
+                                     class="form-control"
+                                     name="EncULHId"
+                                     url="@Url.Action("BuscarPersonas", $"ActualizaDatosULH")"
+                                     route-name="Persona"
+                                     color="Default"
+                                     width="100%"
+                                     class-btn="btn-flat"
+                                     text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        @if (Model.AuxULH!=null)
+                        {
+                        <label class="control-label">Seleccione Auxiliar ULH Actual: @Model.AuxULH.Categoria.Abreviatura @Model.AuxULH.Apellido, @Model.AuxULH.Nombres</label>
+                        }
+                        else
+                        {
+                        <label class="control-label">Seleccione Auxiliar ULH</label>
+                        }
+                        <select-ajax title="DNI o Apellido, Nombres"
+                                     class="form-control"
+                                     name="AuxULHId"
+                                     url="@Url.Action("BuscarPersonas", $"ActualizaDatosULH")"
+                                     route-name="Persona"
+                                     color="Default"
+                                     width="100%"
+                                     class-btn="btn-flat"
+                                     text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+                    </div>
+                </div>
+            </div>
+        }
+        using (Html.BoxFooter())
+        {
+            <a class="btn btn-default" asp-action="Index">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        }
+    }
+</form>

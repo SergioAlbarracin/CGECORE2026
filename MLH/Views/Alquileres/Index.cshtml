@@ -1,0 +1,96 @@
+﻿@model IList<DAL.Models.ContratosDTO>
+
+@{
+    ViewData["Title"] = "Listado de Contratos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Contratos de Alquileres">
+        <div class="input-group input-group-sm pull-right" style="max-width: 450px;">
+            <select id="estadoId" width="250px" name="estado"><option selected value="0">Todos los Estados</option><option value="1">Solo Vigentes</option><option value="2">Solo Vencidos</option></select>
+            <a onclick="crearContrato()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Nuevo Contrato</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ContratosDataTable"></table>
+    </div>
+</div>
+<div id="listadorecibos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var LegajosTable = $('#ContratosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: 5, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("ContratosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.estadoId = $("#estadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Locador", title: "Locador" },
+                    { data: "Inmueble", title: "Inmueble" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar' onclick="editContrato(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Recibos' onclick="verRecibos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-bars"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    $("#estadoId").change(function () {
+        ContratosTable.draw();
+    });
+    }
+)
+    function verRecibos(id) {
+        $.ajax({
+            url: "/Alquileres/_Recibos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadorecibos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Crea Contrato" function="crearContrato" load-url="/Alquileres/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Contrato" function="editContrato" load-url="/Alquileres/_Edit/" size="Large" callback-modal="true"></modal>

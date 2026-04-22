@@ -1,0 +1,8 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Ver Sucursal En El Mapa";
+}
+<div class="box-body">
+    @Html.Raw(Model.SucursalBNA.CodigoHtml)
+</div>

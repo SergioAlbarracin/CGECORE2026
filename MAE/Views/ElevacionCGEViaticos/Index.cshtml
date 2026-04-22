@@ -1,0 +1,114 @@
+﻿@model IList<DAL.Models.ElevacionCGEViaticosDTO>
+
+@{
+    ViewData["Title"] = "Elevacion a CGE de Viaticos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Elevaciones a CGE de Viaticos">
+        @if (ViewBag.PermiteAgregar == true)
+        {
+            <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+                <a onclick="crearElevacionCGE()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Nueva Elevacion a CGE de Viaticos</span>
+                </a>
+            </div>
+        }
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ElevacionCGEViaticosDataTable"></table>
+    </div>
+</div>
+<div id="DocumentosViaticos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ElevacionCGEViaticosTable = $('#ElevacionCGEViaticosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ElevacionCGEViaticosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha"},
+                    { data: "Descripcion", title: "Descripcion"},
+                    { data: "CantidadRecibos", title: "Cantidad" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 6) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 7) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 10) {
+                                return `<span class='label bg-maroon'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Ver Elevacion' onclick="verElevacionCGE(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Documentos' onclick="verDocumentos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-book"></i></a>`;
+                            if (row['EstadoId'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Anula Elevacion' href="/ElevacionCGEViaticos/_Anula/${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera Documento' onclick="generarDocumento(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 2 ) {
+                                action = action + `<a datatoggle='tooltip' title='Elevar a CGE' href="/ElevacionCGEViaticos/_ElevarCGE/${row['Id']}" data-conf='Seguro de Elevar a CGE?' class="btn btn-warning btn-xs"><i class="fa fa-send"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+    function verDocumentos(id) {
+        $.ajax({
+            url: "/ElevacionCGEViaticos/IndexDocumentos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DocumentosViaticos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Crear Elevacion a CGE de Viaticos" function="crearElevacionCGE" load-url="/ElevacionCGEViaticos/_Create/" size="Large"></modal>
+<modal title="Ver Elevacion" function="verElevacionCGE" load-url="/ElevacionCGEViaticos/_VerPlanilla/" size="Large"></modal>
+<modal title="Generar Documento" function="generarDocumento" load-url="/ElevacionCGEViaticos/_GenerarDocumento/" size="Medium"></modal>
+<modal title="Ver Cadena de Firmas" function="verCadenaFirmas" load-url="/ElevacionCGEViaticos/_CadenaFirmas/" size="Large"></modal>

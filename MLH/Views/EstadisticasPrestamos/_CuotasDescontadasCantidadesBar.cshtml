@@ -1,0 +1,39 @@
+﻿@using DAL.Models
+@model Commons.Models.Page<LiquidacionesMensuales>
+    
+
+
+    <box-header title="Cuotas Descontadas (Cantidades) -Correspondiente a @Html.Raw(ViewBag.Liquidacion)" close="true" minimize="true">
+    </box-header>
+    <box-body table="true">
+        <div class="chart" id="cuodescanbar" style="height:600px"></div>
+    </box-body>
+    <box-footer>
+        <h4><b>@ViewBag.Footer1</b></h4>
+    </box-footer>
+
+<script type="text/javascript">
+    google.charts.load("current", { packages: ["corechart"] ,'language': 'es' });
+    google.charts.setOnLoadCallback(drawChart);
+    function drawChart() {
+        var data = google.visualization.arrayToDataTable(@Html.Raw(ViewBag.Series));
+
+        var options = {
+            chartArea: { left: 130, top: 0, width: '65%', height: '85%' },
+            colors: ['brown'],
+            legend: {position: 'top' ,alignment: 'center' ,textStyle: {fontSize: 11}},
+            vAxis: {
+                textStyle: {
+                    fontSize: 11
+                }
+            },
+            hAxis: { format: 'decimal' },
+            bar: { groupWidth: '75%' },
+            isStacked: true
+            };
+
+
+        var chart = new google.visualization.BarChart(document.getElementById('cuodescanbar'));
+        chart.draw(data, options);
+        }
+    </script>

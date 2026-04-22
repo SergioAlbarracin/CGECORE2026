@@ -1,0 +1,86 @@
+﻿@model DAL.Models.FirmasDocumentoDTO
+
+@{
+    ViewData["Title"] = "Cadena de Firmas del Documento";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Cadena de Firmas">
+        <input type="hidden" asp-for="Id" />
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            @if (ViewBag.PermiteSolicitar==true)
+            {
+            <a onclick="solicitarFirma(@Model.Id)" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Solicita Nueva Firma</span>
+            </a>
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th class="col-md-2">
+                            Solicitado
+                        </th>
+                        <th class="col-md-3">
+                            Apellido
+                        </th>
+                        <th class="col-md-3">
+                            Nombres
+                        </th>
+                        <th class="col-md-1">
+                            Foto
+                        </th>
+                        <th class="col-md-2">
+                            Estado
+                        </th>
+                        <th class="col-md-1">
+                            QR Firma
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Renglones)
+                    {
+                    <tr>
+                        <td style="vertical-align:middle">
+                            @item.Solicitado.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td style="vertical-align:middle">
+                            @Html.DisplayFor(modelItem => item.Apellido)
+                        </td>
+                        <td style="vertical-align:middle">
+                            @Html.DisplayFor(modelItem => item.Nombres)
+                        </td>
+                        <td>
+                            @if (item.Foto != null)
+                            {
+                                <img class="profile-user-img img-responsive" src="@item.ObtenerImageSrc()" alt="Foto Del Firmante">
+                            }
+                        </td>
+                        <td style="vertical-align:middle">
+                            @if (item.QR == null)
+                            {
+                                <span class="btn btn-block btn-primary">Esperando Firma</span>
+                            }
+                            else
+                            {
+                                <span class="btn btn-block btn-success">Firmado El @item.Firmado?.ToString("dd/MM/yyyy")</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.QR != null)
+                            {
+                                <img class="img-responsive" src="@item.ObtenerQRSrc()" alt="Firma QR">
+                            }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+        </table>
+    </div>
+</div>
+<modal title="Solicita Firma" function="solicitarFirma" load-url="/RendicionesDGS/_SolicitaFirma/" size="Medium" callback-modal="true"></modal>

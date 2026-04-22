@@ -1,0 +1,53 @@
+﻿@model IList<DAL.Models.UbicacionesGeograficas>
+
+@{
+    ViewData["Title"] = "Ubicaciones Geográficas";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Ubicaciones Geográficas">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearUbicacionGeografica()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">  Nueva Ubicación Geográfica</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="UbicacionesGeograficasDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var UbicacionesGeograficasTable = $('#UbicacionesGeograficasDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("UbicacionesGeograficasDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Codigo", title: "Codigo"},
+                    { data: "Nombre", title: "Nombre"},
+
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editUbicacionGeografica(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+
+</script>
+<modal title="Agrega Ubicación Geográfica" function="crearUbicacionGeografica" load-url="/UbicacionesGeograficas/_Create/" size="Medium"></modal>
+<modal title="Edita Ubicación Geográfica" function="editUbicacionGeografica" load-url="/UbicacionesGeograficas/_Edit/" size="Medium"></modal>

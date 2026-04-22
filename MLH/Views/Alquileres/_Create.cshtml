@@ -1,0 +1,119 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ContratosAlquiler
+@{
+    ViewData["Title"] = "Crear Contrato";
+}
+<form asp-action="_Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"Alquileres")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Nivel</label>
+                <select asp-items="@ViewBag.Niveles" asp-for="Nivel.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">CUIT</label>
+                <input asp-for="CUIT" class="form-control" type="text">
+                <span asp-validation-for="CUIT" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Locador</label>
+                <input asp-for="Locatario" class="form-control" type="text">
+                <span asp-validation-for="Locatario" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Ubicacion Inmueble</label>
+                <input asp-for="Direccion" class="form-control" type="text">
+                <span asp-validation-for="Direccion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Desde</label>
+                <input asp-for="Desde" class="form-control" type="date">
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Hasta</label>
+                <input asp-for="Hasta" class="form-control" type="date">
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Valor Mensual</label>
+                <input asp-for="ValorMensual" class="form-control" type="text">
+                <span asp-validation-for="ValorMensual" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">MM Desde</label>
+                <input asp-for="MensajeMilitarDesde" class="form-control" type="date">
+                <span asp-validation-for="MensajeMilitarDesde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">MM Hasta</label>
+                <input asp-for="MensajeMilitarHasta" class="form-control" type="date">
+                <span asp-validation-for="MensajeMilitarHasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">MM Numero</label>
+                <input asp-for="NumeroMensajeMilitar" class="form-control" type="number">
+                <span asp-validation-for="NumeroMensajeMilitar" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona Contrato</label>
+                <input type="file" name="Contrato" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona GDE</label>
+                <input type="file" name="MensajeMilitar" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,213 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Edita Legajo";
+}
+
+
+<form asp-action="_Edit" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='handleError' data-ajax-loading='#spinner'>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div id="imprimir">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Grado o Categoria</label>
+                    <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group" id="unidades">
+                    <label for="inputEmail3" class="control-label">Unidad</label>
+                    <select asp-items="@ViewBag.Unidades" asp-for="Unidad.Id" class="form-control" id="unidadid"></select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group" id="dependencias">
+                    <label for="inputEmail3" class="control-label">Dependencia</label>
+                    <select asp-items="@ViewBag.Dependencias" asp-for="Dependencia.Id" class="form-control" id="dependenciaid"></select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Arma/Serv</label>
+                    <select asp-items="@ViewBag.Armas" asp-for="ArmaEspecialidad.Id" class="form-control" id="armaservicioid"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="control-label">Apellido</label>
+                    <input asp-for="Apellido" class="form-control" type="text">
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="form-group">
+                    <label class="control-label">Nombres</label>
+                    <input asp-for="Nombres" class="form-control" type="text">
+                    <span asp-validation-for="Nombres" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Fecha Ingreso</label>
+                    <input asp-for="FechaIngreso" class="form-control" type="date">
+                    <span asp-validation-for="FechaIngreso" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Tipo Documento</label>
+                    <select asp-items="@ViewBag.TiposDocumento" asp-for="TipoDocumento.Id" class="form-control"></select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">DNI</label>
+                    <input asp-for="DNI" class="form-control" type="number">
+                    <span asp-validation-for="DNI" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="control-label">CUIL</label>
+                    <input asp-for="Cuil" class="form-control" type="number">
+                    <span asp-validation-for="Cuil" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="control-label">NOU</label>
+                    <input asp-for="NOU" class="form-control" type="number">
+                    <span asp-validation-for="NOU" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Fecha de Nacimiento</label>
+                    <input asp-for="FechaNacimiento" class="form-control" type="date">
+                    <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Baja Real</label>
+                    <input asp-for="BajaReal" class="form-control" type="date" id="fechabajareal">
+                    <span asp-validation-for="BajaReal" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="form-group" id="valortipobaja">
+                    <label for="inputEmail3" class="control-label">Tipo Baja</label>
+                    <select asp-items="@ViewBag.TiposBaja" asp-for="TipoBaja.Id" class="form-control"><option value="0">Seleccione Motivo de Baja</option></select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Nro Resol Baja</label>
+                    <input asp-for="NumeroResolucionBaja" class="form-control" type="text">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Fecha Egreso</label>
+                    <input asp-for="FechaEgreso" class="form-control" type="date">
+                    <span asp-validation-for="FechaEgreso" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Ultimo Axcenso</label>
+                    <input asp-for="FechaUltimoAscenso" class="form-control" type="date">
+                    <span asp-validation-for="FechaUltimoAscenso" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Fecha Baja</label>
+                    <input asp-for="Baja" class="form-control" type="date">
+                    <span asp-validation-for="Baja" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Fecha Reincorporacion</label>
+                    <input asp-for="FechaReincorporacion" class="form-control" type="date">
+                    <span asp-validation-for="FechaReincorporacion" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @if (ViewBag.ZonaEspecifica == true)
+                    {
+                        <input type="checkbox" asp-for="Articulo62" />
+                    }
+                    else
+                    {
+                        <input type="checkbox" asp-for="Articulo62" disabled />
+                    }
+                    <label class="control-label">Articulo 62</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label class="control-label">Desde</label>
+                    @if (ViewBag.ZonaEspecifica == true)
+                    {
+                        <input asp-for="DesdeArticulo62" class="form-control" type="date">
+                    }
+                    else
+                    {
+                        <input asp-for="DesdeArticulo62" class="form-control" type="date" readonly="readonly">
+                    }
+                    <span asp-validation-for="DesdeArticulo62" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Hasta</label>
+                    @if (ViewBag.ZonaEspecifica == true)
+                    {
+                        <input asp-for="HastaArticulo62" class="form-control" type="date">
+                    }
+                    else
+                    {
+                        <input asp-for="HastaArticulo62" class="form-control" type="date" readonly="readonly">
+                    }
+                    <span asp-validation-for="HastaArticulo62" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label class="control-label">Resolucion Art 62</label>
+                    @if (ViewBag.ZonaEspecifica == true)
+                    {
+                        <input asp-for="NumeroResolucionArticulo62" class="form-control">
+                    }
+                    else
+                    {
+                        <input asp-for="NumeroResolucionArticulo62" class="form-control" readonly="readonly">
+                    }
+                    <span asp-validation-for="NumeroResolucionArticulo62" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+                <input id="btnSubmit" type="submit" value="Regresa a Busqueda" class="btn btn-primary pull-right controlOcultable" />
+        </div>
+    </div>
+    <div id="spinner" style="display:none;"><div class='loader' style='margin-left:auto;margin-right:auto;width:30px;height:30px'></div></div>
+    <div id="panel"></div>
+</form>

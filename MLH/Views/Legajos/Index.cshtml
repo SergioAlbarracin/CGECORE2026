@@ -1,0 +1,291 @@
+﻿@model MiViewModel
+
+@{
+    ViewData["Title"] = "Listado de Legajos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Legajos">
+        <div class="input-group input-group-sm">
+            @if (ViewBag.PermiteAgregar == true)
+            {
+                <a onclick="crearLegajo()" class="btn btn-success btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs">Nuevo Legajo</span></i>
+                </a>
+            }
+        </div>
+        <div class="input-group input-group-sm">
+            @if (ViewBag.PermiteExcel == true)
+            {
+                <a onclick="importarLegajo()" class="btn btn-warning btn-sm">
+                    <i class="fa fa-excel"><span class="hidden-xs">Importa Desde Excel</span></i>
+                </a>
+            }
+        </div>
+        <div class="input-group input-group-sm pull-right">
+            @if (ViewBag.PermiteGrados == true)
+            {
+                <a onclick="plantillaGrados()" class="btn btn-primary btn-sm">
+                    <i class="fa fa-bookmark"><span class="hidden-xs">Actualiza Grados/Esp/Unidad</span></i>
+                </a>
+            }
+        </div>
+        <div class="input-group input-group-sm pull-right">
+            @if (ViewBag.PermiteGrados == true)
+            {
+                <a onclick="plantillaCategorias()" class="btn btn-info btn-sm">
+                    <i class="fa fa-bookmark"><span class="hidden-xs">Actualiza Categorias Civiles/Horas Docente/Militar</span></i>
+                </a>
+            }
+        </div>
+        <div class="input-group input-group-sm pull-right">
+            @if (ViewBag.PermiteGrados == true)
+            {
+                <a onclick="plantllaConvenios()" class="btn btn-danger btn-sm">
+                    <i class="fa fa-bank"><span class="hidden-xs">Importa Convenios Oficio</span></i>
+                </a>
+            }
+        </div>
+    </box-header>
+    <box-header title="Filtros">
+        <div class="col-md-2 text-right" style="vertical-align: central">
+            <h5><b>Situacion:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <select id="EstadoId" name="EstadoId" asp-for="IdSeleccionado"
+                    asp-items="Model.Opciones"
+                    class="form-control">
+            </select>
+        </div>
+        <div class="col-md-2 text-right">
+            <h5><b>Persona:</b></h5>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="Personaid"
+                             url="@Url.Action("BuscarPersonas", $"Legajos")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LegajosDataTable"></table>
+    </div>
+</div>
+<div id="listadofamiliares">
+</div>
+<div id="listadoconceptos">
+</div>
+<div id="listadoeventos">
+</div>
+<div id="listadorenglones">
+</div>
+<div id="listadodocumentos">
+</div>
+<div id="listadoacreditaciones">
+</div>
+<script type="text/javascript">
+    var LegajosTable;
+$(function () {
+    LegajosTable = $('#LegajosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: [6], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("LegajosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                            d.PersonaId = $("#Personaid").val();
+                            d.EstadoId = $("#EstadoId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "NOU", title: "NOU" },
+                    { data: "Unidad", title: "Unidad" },
+                    { data: "FechaIngreso", title: "Ingreso" },
+                    { data: "Baja", title: "Baja" },
+                    { data: "Provisoria", title: "F.Provisoria" },
+                    { data: "CantidadCCD", title: "CCD" },
+                        {
+                            "title": "Act.DDJJ.",
+                            "sortable": true,
+                            "render": function (data, type, row) {
+                                if (row['UltimaActualizacionDDJJ'] == 'Sin Actualizacion') {
+                                    return `<span class='label label-primary'>${row['UltimaActualizacionDDJJ']}</span>`;
+                                }
+                                    if (row['UltimaActualizacionDDJJ'] != 'Sin Actualizacion') {
+                                        return `<span class='label label-success'>${row['UltimaActualizacionDDJJ']}</span>`;
+                                }
+                            }
+                        },
+                        {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Legajo' onclick="editLegajo(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Familiares' onclick="verFamiliares(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-users"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Conceptos' onclick="verConceptos(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-check-circle"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Eventos' onclick="verEventos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calendar-check-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Documentos Respaldatorios' onclick="verDocumentos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                            if (row['PermiteLiquidar'] == true) {
+                            action = action + `<a datatoggle='tooltip' title='Liquida Individual' onclick="liquidaIndividual(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                            }
+                            if (row['PermiteLiquidar'] == true && row['EstadoProvisoriaId']== 1) {
+                                action = action + `<a datatoggle='tooltip' title='Pasa a Definitivo' href="/Legajos/_PasaDefinitivo/?id=${row['Id']}" data-conf='Seguro de Pasar a Definitivo?' class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                            }
+                            if (row['NivelEjercito'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Ver Acreditaciones' onclick="verAcreditaciones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bank"></i></a>`;
+                            }
+                            return action;
+                        }
+                 }]
+    });
+    $("#EstadoId").change(function () {
+        LegajosTable.draw();
+        listadoconceptos.innerHTML = '';
+        listadofamiliares.innerHTML = '';
+        listadoeventos.innerHTML = '';
+        listadorenglones.innerHTML = '';
+        listadodocumentos.innerHTML = '';
+         });
+    $("#Personaid").change(function () {
+        LegajosTable.draw();
+        listadoconceptos.innerHTML = '';
+        listadofamiliares.innerHTML = '';
+        listadoeventos.innerHTML = '';
+        listadorenglones.innerHTML = '';
+        listadodocumentos.innerHTML = '';
+    });
+    }
+)
+    function liquidaIndividual(id) {
+        $.ajax({
+            url: "/Legajos/_LiquidaIndividual",
+            data: {
+                PersonaId: id,
+                LiquidacionId: $("#liquidacionId").val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadorenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verFamiliares(id) {
+        $.ajax({
+            url: "/Legajos/_Familiares",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadofamiliares').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verAcreditaciones(id) {
+        $.ajax({
+            url: "/Legajos/_VerAcreditaciones",
+            data: {
+                LegajoId: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoacreditaciones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verDocumentos(id) {
+        $.ajax({
+            url: "/Legajos/_Documentos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadodocumentos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verConceptos(id) {
+        $.ajax({
+            url: "/Legajos/_Conceptos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoconceptos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verEventos(id) {
+        $.ajax({
+            url: "/Legajos/_Eventos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoeventos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function updateTablesRenglones() {
+        LegajosTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+<modal title="Crea Legajo" function="crearLegajo" load-url="/Legajos/_Create/" size="Large" callback-modal="true"></modal>
+<modal title="Edita Legajo" function="editLegajo" load-url="/Legajos/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Importa Actualizacion De Grados Desde Excel" function="plantillaGrados" load-url="/Legajos/_ImportaDesdeExcel/" size="Large"></modal>
+<modal title="Importa Actualizacion De Categorias Civiles Desde Excel" function="plantillaCategorias" load-url="/Legajos/_ImportaDesdeExcelCiviles/" size="Large"></modal>
+<modal title="Importar Legajos Desde Excel" function="importarLegajo" load-url="/Legajos/_Importar" size="Large"></modal>
+<modal title="Importar Convenios de Oficio" function="plantllaConvenios" load-url="/Legajos/_Convenios" size="Large"></modal>

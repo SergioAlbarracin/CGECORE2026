@@ -1,0 +1,87 @@
+﻿@model IList<DAL.Models.LiquidacionesVariasDTO>
+
+@{
+    ViewData["Title"] = "Carga de Liquidaciones Ley Varias";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+    <box-header title="Listado de Liquidaciones Leyes Varias">
+    <div class="input-group input-group-sm pull-right">
+    <h5><b>Filtro:</b></h5>
+            <select id="tipoId" asp-items="@ViewBag.Tipos" name="tipo" width="350px">
+                <option value="0" selected>Todas Las Liquidaciones</option>
+            </select>
+    </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="Ley22674DptoContDataTable"></table>
+    </div>
+
+<script type="text/javascript">
+    var Ley22674DptoContTable;
+$(function () {
+    Ley22674DptoContTable = $('#Ley22674DptoContDataTable').DataTable({
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("Ley22674DptoContDataTable")',
+            type: "POST",
+            data: function (d) {
+                    d.tipoId = $("#tipoId").val();
+            }
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Numero", title: "Numero" },
+            { data: "TipoLiquidacion", title: "Tipo" },
+            { data: "Fecha", title: "Fecha Exp" },
+            { data: "FechaLiquidacion", title: "Fecha Liq" },
+            { data: "CausanteApellido", title: "Causante Apellido" },
+            { data: "CausanteNombres", title: "Nombres" },
+            { data: "CausanteDNI", title: "DNI" },
+            { data: "BeneficiarioApellido", title: "Beneficiario Apellido" },
+            { data: "BeneficiarioNombres", title: "Nombres" },
+            { data: "Expediente", title: "Expediente" },
+            { data: "ImporteLiquidado", title: "$ Liquidado" },
+            {
+                "title": "Estado",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    if (row['EstadoId'] == 1) {
+                        return `<span class='label label-info'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 2) {
+                        return `<span class='label label-primary'>${row['Estado']}</span>`;
+                    }
+                    if (row['EstadoId'] == 3) {
+                        return `<span class='label label-success'>${row['Estado']}</span>`;
+                    }
+                }
+            },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaLiquidacion(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Reporte' onclick="verReporte(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-print"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+    $("#tipoId").change(function () {
+        Ley22674DptoContTable.draw();
+    });
+});
+</script>
+<modal title="Edita Liquidacion" function="editaLiquidacion" load-url="/Ley22674DptoCont/_Edit/" size="Large"></modal>
+<modal title="Ver Reporte" function="verReporte" load-url="/Ley22674DptoCont/_Reporte/" size="Large"></modal>

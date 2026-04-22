@@ -1,0 +1,7 @@
+﻿@model DAL.Models.PrestamosCargaDTO
+
+<div class="form-group">
+    <label for="inputEmail3" class="control-label">Tipo de Prestamo</label>
+    <select asp-items="@ViewBag.Tipos" asp-for="Tipo.Id" class="form-control"></select>
+</div>
+

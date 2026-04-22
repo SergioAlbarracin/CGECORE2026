@@ -1,0 +1,60 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.RecibosAlquiler
+@{
+    ViewData["Title"] = "Agregar Recibo";
+}
+<form asp-action="_CreateRecibo" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Contrato.Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Periodo</label>
+                <select asp-items="@ViewBag.Periodos" asp-for="Periodo.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Nivel</label>
+                <select asp-items="@ViewBag.Niveles" asp-for="Nivel.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Numero Comprobante</label>
+                <input asp-for="NumeroComprobante" class="form-control" type="text">
+                <span asp-validation-for="NumeroComprobante" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Importe Comprobante</label>
+                <input asp-for="ImporteComprobante" class="form-control" type="number">
+                <span asp-validation-for="ImporteComprobante" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona Archivo Recibo</label>
+                <input type="file" name="Recibo" />
+            </div>
+        </div>
+    </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="control-label">Observaciones</label>
+                    <input asp-for="Observaciones" class="form-control" type="text">
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+</form>

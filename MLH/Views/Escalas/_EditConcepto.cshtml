@@ -1,0 +1,46 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EscalasConceptos
+@{
+    ViewData["Title"] = "Edita Concepto";
+}
+<form asp-action="_EditConcepto">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Concepto</label>
+                <select asp-items="@ViewBag.Conceptos" asp-for="Concepto.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Categoria</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Importe</label>
+                <input asp-for="Importe" class="form-control" >
+                <span asp-validation-for="Importe" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Importe Hora</label>
+                <input asp-for="ImporteHoras" class="form-control" >
+                <span asp-validation-for="ImporteHoras" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_DeleteConcepto" asp-route-id="@Model.Id" data-conf='Seguro de Anular este Concepto?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

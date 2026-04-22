@@ -1,0 +1,82 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SolicitaPrestamo
+@{
+    ViewData["Title"] = "Nueva Solicitud de Prestamo";
+}
+    <form asp-action="_Create">
+        @using (Html.BoxDefault(BoxColor.Info))
+        {
+            using (Html.BoxHeader("Datos Basicos del Prestamo")) { }
+            using (Html.BoxBody())
+            {
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Linea de Prestamo Disponible</label>
+                    <select asp-items="@ViewBag.LineasPrestamos" name="TipoId" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="HaberTabla" class="control-label"></label>
+                    <input asp-for="HaberTabla" class="form-control" />
+                    <span asp-validation-for="HaberTabla" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ImporteSolicitado" class="control-label"></label>
+                    <input asp-for="ImporteSolicitado" class="form-control" />
+                    <span asp-validation-for="ImporteSolicitado" class="text-danger"></span>
+                </div>
+                <div class="box box-success">
+                    <h4>Seleccione Cantidad de Cuotas</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Cantidad Cuotas
+                                </th>
+                                <th>
+                                    Importe Cuota
+                                </th>
+                                <th>
+                                    PIC
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Renglones != null)
+                            {
+                                @foreach (var item in Model.Renglones)
+                                {
+                                    <tr>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.CantidadCuotas)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.ValorCuota)
+                                        </td>
+                                        <td>
+                                            @Html.DisplayFor(modelItem => item.PIC)
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box box-danger">
+                    <h4>Terminos y Condiciones</h4>
+                    <div class="form-group">
+                        <input type="checkbox" value="AceptaJuiridico" id="[same as property name]" name="[same as property name]" />
+                        <label for="propertyname">He Leido y Acepto Los Terminos Expresados a Continuacion:</label>
+                    </div>
+                    <div class="form-group">
+                        <textarea asp-for="TextoJuridico" rows="5" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa el Concepto de Empleo"></textarea>
+                        <span asp-validation-for="TextoJuridico" class="text-danger"></span>
+                    </div>
+                </div>
+            }
+            using (Html.BoxFooter())
+            {
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Confirma Solicitud" class="btn btn-primary pull-right" />
+            }
+        }
+    </form>

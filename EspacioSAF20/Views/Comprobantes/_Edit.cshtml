@@ -1,0 +1,94 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ComprobantesServiciosBasicos
+@{
+    ViewData["Title"] = "Editar Comprobante";
+}
+<form asp-action="_Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Medidor</label>
+                <select asp-items="@ViewBag.Medidores" class="form-control" asp-for="Medidor.Id"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaComprobante" class="control-label"></label>
+                <input asp-for="FechaComprobante" class="form-control" type="date">
+                <span asp-validation-for="FechaComprobante" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaRecepcion" class="control-label"></label>
+                <input asp-for="FechaRecepcion" class="form-control" type="date">
+                <span asp-validation-for="FechaRecepcion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="FechaVencimiento" class="control-label"></label>
+                <input asp-for="FechaVencimiento" class="form-control" type="date">
+                <span asp-validation-for="FechaVencimiento" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="NumeroFactura" class="control-label"></label>
+                <input asp-for="NumeroFactura" class="form-control" type="text">
+                <span asp-validation-for="NumeroFactura" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Periodo" class="control-label"></label>
+                <input asp-for="Periodo" class="form-control" type="text">
+                <span asp-validation-for="Periodo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Consumo" class="control-label"></label>
+                <input asp-for="Consumo" class="form-control" type="text">
+                <span asp-validation-for="Consumo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ImporteFactura" class="control-label"></label>
+                <input asp-for="ImporteFactura" class="form-control" type="text">
+                <span asp-validation-for="ImporteFactura" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione Archivo PDF Comprobante</label>
+                <input type="file" name="binario" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <input asp-for="Observaciones" class="form-control" type="text">
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Borrar el Medidor?' class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

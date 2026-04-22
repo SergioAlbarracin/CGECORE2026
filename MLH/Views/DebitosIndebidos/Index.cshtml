@@ -1,0 +1,60 @@
+﻿@model DAL.Models.BloqueosDTO
+@{
+    ViewData["Title"] = "Debitos Indeidos";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Debitos Indebidos">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"><option value="@ViewBag.LiquidacionId" selected>@ViewBag.LiquidacionNombre</option></select>
+    </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="DebitosIndebidosDataTable"></table>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var DebitosIndebidosTable = $('#DebitosIndebidosDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("DebitosIndebidosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "DNI", title: "DNI" },
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido" },
+                    { data: "Nombres", title: "Nombres"},
+                    { data: "Concepto", title: "Concepto" },
+                    { data: "Importe", title: "Importe" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Ver Documento' onclick="verDocumento(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        DebitosIndebidosTable.draw();
+    });
+    }
+)
+</script>
+<modal title="Ver Documento" function="verDocumento" load-url="/DebitosIndebidos/_VerDocumento/" size="Large" callback-modal="true"></modal>
+

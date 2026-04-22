@@ -1,0 +1,113 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CalculoAnexosDPTO
+@{
+    ViewData["Title"] = "Genera Documentos DGAF";
+}
+<form asp-action="_GeneraDocumentos" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="LiquidacionId" name="LiquidacionId" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo1" />
+                <label class="control-label">@Model.NombreAnexo1</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo2" />
+                <label class="control-label">@Model.NombreAnexo2</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo3" />
+                <label class="control-label">@Model.NombreAnexo3</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo4" />
+                <label class="control-label">@Model.NombreAnexo4</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo5" />
+                <label class="control-label">@Model.NombreAnexo5</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo6" />
+                <label class="control-label">@Model.NombreAnexo6</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo7" />
+                <label class="control-label">@Model.NombreAnexo7</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo8" />
+                <label class="control-label">@Model.NombreAnexo8</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo9" />
+                <label class="control-label">@Model.NombreAnexo9</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo10" />
+                <label class="control-label">@Model.NombreAnexo10</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo11" />
+                <label class="control-label">@Model.NombreAnexo11</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo12" />
+                <label class="control-label">@Model.NombreAnexo12</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo13" />
+                <label class="control-label">@Model.NombreAnexo13</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Anexo14" />
+                <label class="control-label">@Model.NombreAnexo14</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Genera Documentos DGAF" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

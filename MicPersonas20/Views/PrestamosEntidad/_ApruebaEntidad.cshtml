@@ -1,0 +1,94 @@
+﻿@using Commons.HtmlHelpers
+@model List<DAL.Models.OpcionesPrestamos>
+@{
+    ViewData["Title"] = "Especifique Las Opciones Crediticias al Solicitante";
+}
+<form asp-action="_ApruebaEntidad">
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        <input type="hidden" name="PrestamoId" value="@ViewBag.PrestamoId" />
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="ImportarDesdeExcel('@ViewBag.PrestamoId')" class="btn btn-success btn-sm">
+                <i class="fa fa-download"></i><span class="hidden-xs">  Importar Desde Excel</span>
+            </a>
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">En Caso de Que El Tipo de Prestamo No Sea Correcto Puede Verificarlo Aqui</label>
+                <select asp-items="@ViewBag.Tipos" name="TipoPrestamoId" class="form-control"><option selected value="@ViewBag.TipoPrestamoId">@ViewBag.TipoPrestamoNombre</option></select>
+            </div>
+        </div>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Importe a Prestar
+                    </th>
+                    <th>
+                        Cantidad de Cuotas
+                    </th>
+                    <th>
+                        Importe Cuota
+                    </th>
+                    <th>
+                        Importe Cuota Social
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    @for (int n = 0; n < Model.Count - 1; n++)
+                    {
+                        var item = Model[n];
+                        <tr>
+                            <td>
+                                <input name="opciones[@n].ImportePrestado" value="@item.ImportePrestado" class="form-control"  pattern="^\d*(\.\d{0,2})?$" />
+                            </td>
+                            <td>
+                                <input name="opciones[@n].CantidadCuotas" value="@item.CantidadCuotas" class="form-control" type="number" />
+                            </td>
+                            <td>
+                                <input name="opciones[@n].ImporteCuota" value="@item.ImporteCuota" class="form-control" pattern="^\d*(\.\d{0,2})?$" />
+                            </td>
+                            <td>
+                                <input name="opciones[@n].ImporteCuotaSocial" value="@item.ImporteCuotaSocial" class="form-control"  pattern="^\d*(\.\d{0,2})?$" />
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        @if (ViewBag.Baja == 1)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="login-box-body bg-danger no-pad-top">
+                        <h4 align="center"><b><br />@ViewBag.BajaTexto</b></h4>
+                    </div>
+                </div>
+            </div>
+        }
+        using (Html.BoxFooter())
+        {
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Confirma" class="btn btn-primary pull-right" />
+        }
+    }
+</form>
+    <modal title="Importar Desde Excel" function="ImportarDesdeExcel" load-url="/PrestamosEntidad/_ImportaDesdeExcel" size="Medium"></modal>
+
+<script>
+    $(document).on('keydown', 'input[pattern]', function (e) {
+        var input = $(this);
+        var oldVal = input.val();
+        var regex = new RegExp(input.attr('pattern'), 'g');
+
+        setTimeout(function () {
+            var newVal = input.val();
+            if (!regex.test(newVal)) {
+                input.val(oldVal);
+            }
+        }, 0);
+    });
+</script>

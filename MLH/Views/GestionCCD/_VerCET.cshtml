@@ -1,0 +1,181 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesPersonas
+@{
+    ViewData["Title"] = "Consulta Solicitud de Descuento";
+}
+<form asp-action="_VerCET">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-2">
+            <div class="form-group">
+                <label asp-for="Persona.DNI" class="control-label"></label>
+                <input id="DniPersona" class="form-control" asp-for="Persona.DNI" type="number">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">.</label>
+                <input type="button" id="BuscarDni" name="dni" class="btn btn-primary form-control control-label" value="Buscar">
+            </div>
+        </div>
+    </div>
+    <div id="DivPersona"></div>
+    <div class="row">
+        <div class="col-md-9">
+            <div class="form-group">
+                <label class="control-label">Unidad de Origen</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="UnidadOrigen.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Grados</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-5">
+            <div class="form-group">
+                <label class="control-label">Unidad de Destino</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="UnidadDestino.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group">
+                <label class="control-label">Unidad Final</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="UnidadFinal.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label asp-for="KilometrosExtras" class="control-label"></label>
+                <input asp-for="KilometrosExtras" class="form-control">
+                <span asp-validation-for="KilometrosExtras" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ExpedienteFecha" class="control-label"></label>
+                <input asp-for="ExpedienteFecha" class="form-control" type="date">
+                <span asp-validation-for="ExpedienteFecha" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ExpedienteNro" class="control-label"></label>
+                <input asp-for="ExpedienteNro" class="form-control">
+                <span asp-validation-for="ExpedienteNro" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaEscalaHaberes" class="control-label"></label>
+                <input asp-for="FechaEscalaHaberes" class="form-control" type="date">
+                <span asp-validation-for="FechaEscalaHaberes" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="CantidadPersonasCCD" class="control-label"></label>
+                <input asp-for="CantidadPersonasCCD" class="form-control" readonly="true">
+                <span asp-validation-for="CantidadPersonasCCD" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="FechaEfectivizacionCCD" class="control-label"></label>
+                <input asp-for="FechaEfectivizacionCCD" class="form-control" type="date">
+                <span asp-validation-for="FechaEfectivizacionCCD" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="DocumentoFecha" class="control-label"></label>
+                <input asp-for="DocumentoFecha" class="form-control" type="date">
+                <span asp-validation-for="DocumentoFecha" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="DocumentoNro" class="control-label"></label>
+                <input asp-for="DocumentoNro" class="form-control">
+                <span asp-validation-for="DocumentoNro" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label asp-for="DiasExtra" class="control-label"></label>
+                <input asp-for="DiasExtra" class="form-control">
+                <span asp-validation-for="DiasExtra" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Diferencia Liquidacion CCD</label>
+                <select asp-items="@ViewBag.LiquidacionesCCD" asp-for="ModificaCCD.Id" class="form-control"><option value="0">No Modifica Liquidacion CCD</option></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ImporteTraslado" class="control-label"></label>
+                <input asp-for="ImporteTraslado" class="form-control">
+                <span asp-validation-for="ImporteTraslado" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="CantidadPersonasCCDExcepcion" class="control-label"></label>
+                <input asp-for="CantidadPersonasCCDExcepcion" class="form-control">
+                <span asp-validation-for="CantidadPersonasCCDExcepcion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <textarea asp-for="Observaciones" id="compose-textarea" class="form-control" style="height: 300px; display: ;" placeholder="Describa su Observacion">
+                </textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="NoCorrespondeCCD" class="form-control" />
+                <label class="control-label">No Corresponde CCD</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Matrimonio" class="form-control" />
+                <label class="control-label">Liquidacion Matrimonio</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Retirado" class="form-control" />
+                <label class="control-label">Liquidacion Retirado</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Viuda" class="form-control" />
+                <label class="control-label">Liquidacion Viuda/o</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Regresa</a>
+        </div>
+    </div>
+</form>

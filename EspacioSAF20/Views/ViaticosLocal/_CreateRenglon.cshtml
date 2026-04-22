@@ -1,0 +1,123 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ViaticosRenglones
+@{
+    ViewData["Title"] = "Crear Renglon";
+}
+<form asp-action="_CreateRenglon" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='xhrError' >
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="ViaticoCabecera.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"ViaticosLocal")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="IdaDesde" class="control-label"></label>
+                <input asp-for="IdaDesde" class="form-control">
+                <span asp-validation-for="IdaDesde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="IdaHasta" class="control-label"></label>
+                <input asp-for="IdaHasta" class="form-control">
+                <span asp-validation-for="IdaHasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="IdaPorcentaje" class="control-label"></label>
+                <input asp-for="IdaPorcentaje" class="form-control" type="number">
+                <span asp-validation-for="IdaPorcentaje" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="VueltaDesde" class="control-label"></label>
+                <input asp-for="VueltaDesde" class="form-control">
+                <span asp-validation-for="VueltaDesde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="VueltaHasta" class="control-label"></label>
+                <input asp-for="VueltaHasta" class="form-control">
+                <span asp-validation-for="VueltaHasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="VueltaPorcentaje" class="control-label"></label>
+                <input asp-for="VueltaPorcentaje" class="form-control" type="number">
+                <span asp-validation-for="VueltaPorcentaje" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="PermanenciaDesde" class="control-label"></label>
+                <input asp-for="PermanenciaDesde" class="form-control">
+                <span asp-validation-for="PermanenciaDesde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="PermanenciaHasta" class="control-label"></label>
+                <input asp-for="PermanenciaHasta" class="form-control">
+                <span asp-validation-for="PermanenciaHasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="PermanenciaPorcentaje" class="control-label"></label>
+                <input asp-for="PermanenciaPorcentaje" class="form-control" type="number">
+                <span asp-validation-for="PermanenciaPorcentaje" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="Comunicacion" class="control-label"></label>
+                <input asp-for="Comunicacion" class="form-control" >
+                <span asp-validation-for="Comunicacion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="Seguros" class="control-label"></label>
+                <input asp-for="Seguros" class="form-control" >
+                <span asp-validation-for="Seguros" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label asp-for="Pasajes" class="control-label"></label>
+                <input asp-for="Pasajes" class="form-control" >
+                <span asp-validation-for="Pasajes" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

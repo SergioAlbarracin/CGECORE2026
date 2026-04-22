@@ -1,0 +1,97 @@
+﻿@model IList<DAL.Models.ViaticosCabeceraDTO>
+
+@{
+    ViewData["Title"] = "Requerimientos de Liquidacion DGS";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Requerimientos DGS">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearViatico()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Requerimiento</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ViaticosDataTable"></table>
+    </div>
+</div>
+<div id="RenglonesViaticos">
+</div>
+<div id="DocumentosViaticos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var ViaticosTable = $('#ViaticosDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ViaticosDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha"},
+                    { data: "Tipo", title: "Tipo"},
+                    { data: "Motivo", title: "Motivo" },
+                    { data: "CantidadRecibos", title: "Cantidad" },
+                    { data: "RendicionId", title: "Nro Rendicion" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editViatico(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Documentos' onclick="verDocumentos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-book"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Ver Planilla' onclick="verPlanilla(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function verRenglones(id) {
+        $.ajax({
+            url: "/LiquidacionesVariasDGS/IndexRenglones",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#RenglonesViaticos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+    function verDocumentos(id) {
+        $.ajax({
+            url: "/LiquidacionesVariasDGS/IndexDocumentos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#DocumentosViaticos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Agrega Liquidacion" function="crearViatico" load-url="/LiquidacionesVariasDGS/_Create/" size="Large"></modal>
+<modal title="Edita Liquidacion" function="editViatico" load-url="/LiquidacionesVariasDGS/_Edit/" size="Large"></modal>
+<modal title="Edita Renglon" function="editRenglon" load-url="/LiquidacionesVariasDGS/_EditRenglon/" size="Large"></modal>
+<modal title="Ver Planilla" function="verPlanilla" load-url="/LiquidacionesVariasDGS/_VerPlanilla/" size="Large"></modal>

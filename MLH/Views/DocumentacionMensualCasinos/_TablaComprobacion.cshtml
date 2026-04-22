@@ -1,0 +1,57 @@
+﻿@using Commons.HtmlHelpers
+@model List<DAL.Models.CompruebaLegajosDTO>
+@{
+    ViewData["Title"] = "Lista de Legajos Comprobados";
+}
+<form asp-action="_ApruebaEntidad">
+    <div class="row no-print">
+        <div class="col-xs-12">
+            <a onclick="print()" class="btn btn-default pull-right"><i class="fa fa-print"></i>Imprimir</a>
+            <a href="/CierrePrestamos/_Excel/?Lista=@ViewBag.Lista" class="btn btn-success pull-right"><i class="fa fa-file-excel-o"></i>Exporta Excel</a>
+        </div>
+    </div>
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        DNI
+                    </th>
+                    <th>
+                        Apellido
+                    </th>
+                    <th>
+                        Nombres
+                    </th>
+                    <th>
+                        Importe Disponible
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    @for (int n = 0; n < Model.Count - 1; n++)
+                    {
+                        var item = Model[n];
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.DNI)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Apellido)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombres)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Disponible)
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
+</form>

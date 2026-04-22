@@ -1,0 +1,48 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.SeleccionaCCDDTO
+@{
+    ViewData["Title"] = "Ejecuta Cambio de Destinos de CCD";
+}
+<form asp-action="_EjecutaCambioCCD">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="box box-primary box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Liquidaciones CCD Pendientes de Ejecutar el Cambio de Destino</h3>
+        </div>
+        <div class="box-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            Sel
+                        </th>
+                        <th>
+                            Liquidacion
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                    {
+                        var item = Model.Renglones[n];
+                        <tr>
+                            <td>
+                                <input type="hidden" name="Renglones[@n].Id" value="@item.Id" />
+                                <input type="checkbox" name="Renglones[@n].Seleccionar" checked="@item.Seleccionar" value="true" id="Renglones[@n].Seleccionar" />
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombre)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Ejecutar Cambios de Destino" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

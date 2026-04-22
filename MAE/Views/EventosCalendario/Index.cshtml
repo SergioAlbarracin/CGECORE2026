@@ -1,0 +1,53 @@
+﻿@model IList<DAL.Models.EventosCalendarioDTO>
+
+@{
+    ViewData["Title"] = "Eventos del Calendario";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Eventos de Calendario">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearEvento()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Evento</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EventosCalendarioDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EventosCalendarioTable = $('#EventosCalendarioDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("EventosCalendarioDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha"},
+                    { data: "Descripcion", title: "Descripcion"},
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editEvento(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+
+</script>
+<modal title="Agrega Evento" function="crearEvento" load-url="/EventosCalendario/_Create/" size="Large"></modal>
+<modal title="Edita Evento" function="editEvento" load-url="/EventosCalendario/_Edit/" size="Large"></modal>

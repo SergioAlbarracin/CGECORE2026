@@ -1,0 +1,71 @@
+﻿@model IList<DAL.Models.AprobacionRenglonesDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Aprobacion Viaticos";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Renglones de la Aprobacion de Viaticos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="ImportarDesdeExcel(@ViewBag.CabeceraId)" class="btn btn-success btn-sm" style="margin-left:5px;">
+                <i class="fa fa-file-excel-o"></i><span class="hidden-xs">  Importa/Exporta Excel</span>
+            </a>
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ApruebaRenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ApruebaRenglonesTable;
+$(function () {
+    ApruebaRenglonesTable = $('#ApruebaRenglonesDataTable').DataTable({
+        order: [[1, 'asc'], [4, 'asc']],
+        columnDefs: [{ targets: [5,6], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ApruebaRenglonesDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Descripcion", title: "Descripcion" },
+                    { data: "DNI", title: "DNI"},
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "IdaDesde", title: "IdaDesde" },
+                    { data: "VueltaHasta", title: "VueltaHasta" },
+                    { data: "Importe", render: $.fn.dataTable.render.number(',', '.', 2, '$'), title: "Importe" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesRenglones() {
+        ApruebaRenglonesTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Edita Renglon" function="editRenglon" load-url="/AprobacionViaticos/_EditRenglon/" size="Large"></modal>
+    <modal title="Importa/Exporta Desde Excel" function="ImportarDesdeExcel" load-url="/AprobacionViaticos/_ImportaDesdeExcel/" size="Medium"></modal>
+}

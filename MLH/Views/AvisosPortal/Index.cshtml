@@ -1,0 +1,62 @@
+﻿@model IList<DAL.Models.NovedadesDTO>
+
+@{
+    ViewData["Title"] = "ABM de Avisos del Portal";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Avisos">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearAviso()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Nuevo Aviso</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AvisosPortalDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var AvisosPortalTable = $('#AvisosPortalDataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("AvisosPortalDataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Vencimiento" },
+                    { data: "Titulo", title: "Titulo"},
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editAviso(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Importar Renglones' onclick="importaRenglones(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-upload"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Envia Whatsapp' onclick="enviaPUSH(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-phone"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Envia Mail' onclick="enviaMAIL(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-envelope"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Aplica Recibos' onclick="aplicaRecibos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-check-square-o"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+</script>
+
+<modal title="Agrega Nuevo Aviso" function="crearAviso" load-url="/AvisosPortal/Create/" size="Large"></modal>
+<modal title="Edita Aviso" function="editAviso" load-url="/AvisosPortal/Update/" size="Large"></modal>
+<modal title="Importa Renglones" function="importaRenglones" load-url="/AvisosPortal/_Importar/" size="Large"></modal>
+<modal title="Envia Whatsapp" function="enviaPUSH" load-url="/AvisosPortal/EnviaPUSH/" size="Medium"></modal>
+<modal title="Envia Mail" function="enviaMAIL" load-url="/AvisosPortal/EnviaMail/" size="Medium"></modal>
+<modal title="Aplica en Recibos" function="aplicaRecibos" load-url="/AvisosPortal/AplicaRecibos/" size="Medium"></modal>

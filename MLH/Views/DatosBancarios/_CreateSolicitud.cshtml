@@ -1,0 +1,31 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasCuentasBancarias
+@{
+    ViewData["Title"] = "Crear Solicitud de Cambio de Sucursal BNA";
+}
+    <form asp-action="_CreateSolicitud">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="inputEmail3" class="control-label">Entidad</label>
+                    <select asp-items="@ViewBag.Sucursales" asp-for="Sucursal.Id" class="form-control"><option selected>Seleccione Sucursal BNA</option></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="control-label">Observacion</label>
+                    <textarea asp-for="Observaciones" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Complete La Observacion"></textarea>
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+            </div>
+        </div>
+</form>

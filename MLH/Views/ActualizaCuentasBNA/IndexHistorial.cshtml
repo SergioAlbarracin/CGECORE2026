@@ -1,0 +1,44 @@
+﻿@model IList<DAL.Models.PersonasCuentasHistorialDTO>
+
+@{
+    ViewData["Title"] = "Historial de Cuentas BNA";
+}
+
+
+<div class="box box-info">
+    <box-header title="Historial">
+    </box-header>
+    <input type="hidden" value="@ViewBag.PersonaId" id="PersonaId" />
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="HistorialDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var HistorialTable = $('#HistorialDataTable').DataTable({
+        order: [[0, 'desc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("HistorialDataTable")',
+                    data: {
+                        PersonaId: $('#PersonaId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+            { data: "Id", title: "Id" },
+            { data: "FechaHora", title: "Fecha Hora" },
+            { data: "CBU", title: "CBU" },
+            { data: "NumeroCuenta", title: "NumeroCuenta" },
+            { data: "TarjetaDebito", title: "TarjetaDebito" },
+            { data: "Observaciones", title: "Observaciones" },
+            { data: "Actualizador", title: "Actualizador" },
+        ]
+         });
+    }
+)
+</script>

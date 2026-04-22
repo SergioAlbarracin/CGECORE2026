@@ -1,0 +1,133 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Avisos
+@{
+    ViewData["Title"] = "Editar Aviso: " + Model.Titulo;
+}
+<form asp-action="Update" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="Vencimiento" class="control-label"></label>
+                <input asp-for="Vencimiento" class="form-control" type="date" />
+                <span asp-validation-for="Vencimiento" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="form-group">
+                <label asp-for="Titulo" class="control-label"></label>
+                <input asp-for="Titulo" class="form-control" />
+                <span asp-validation-for="Titulo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Texto" class="control-label"></label>
+                <textarea asp-for="Texto" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Escriba El Texto de La Novedad"></textarea>
+                <span asp-validation-for="Texto" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Color</label>
+                <select asp-items="@ViewBag.Colores" asp-for="Fondo.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Todos" />
+                <label class="control-label">Todas Las Personas</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Perfil</label>
+                <select asp-items="@ViewBag.Perfiles" asp-for="Perfil.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona un Archivo PDF</label>
+                <input type="file" name="Archivo1" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Selecciona un Archivo PDF</label>
+                <input type="file" name="Archivo2" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="TodosConceptos" />
+                <label class="control-label">Todos Los Conceptos</label>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Liquidacion</label>
+                <select asp-items="@ViewBag.Liquidaciones" asp-for="Liquidacion.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Concepto</label>
+                <select asp-items="@ViewBag.Conceptos" asp-for="Concepto.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ImporteDesde" class="control-label"></label>
+                <input asp-for="ImporteDesde" class="form-control" />
+                <span asp-validation-for="ImporteDesde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label asp-for="ImporteHasta" class="control-label"></label>
+                <input asp-for="ImporteHasta" class="form-control" />
+                <span asp-validation-for="ImporteHasta" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Persiste" />
+                <label asp-for="Persiste" class="control-label"></label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="SoloMensaje" />
+                <label asp-for="SoloMensaje" class="control-label"></label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <input type="checkbox" asp-for="OmiteHeaderFooter" />
+                <label asp-for="OmiteHeaderFooter" class="control-label"></label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" onclick="return confirm('Esta seguro de borrar este registro?');" class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,34 @@
+﻿@using Commons.HtmlHelpers
+
+<style>
+    .input-group a {
+        margin-left: 10px;
+    }
+</style>
+
+
+@model DAL.Models.Avisos
+<form asp-action="_VerAviso">
+    @using (Html.BoxBody())
+    {
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group">
+            <label for="Texto" class="control-label">@Model.Texto</label>
+        </div>
+        <div class="input-group input-group-sm pull-right">
+            @if (Model.NombreArchivo1 != null)
+            {
+                <a asp-action="_DescargaArchivo1" asp-route-id="@Model.Id" onclick="cierraModals()" class="btn btn-primary">Descargar Archivo 1</a>
+            }
+            @if (Model.NombreArchivo2 != null)
+            {
+                <a asp-action="_DescargaArchivo2" asp-route-id="@Model.Id" onclick="cierraModals()" class="btn btn-primary">Descargar Archivo 2</a>
+            }
+        </div>
+    }
+</form>
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>

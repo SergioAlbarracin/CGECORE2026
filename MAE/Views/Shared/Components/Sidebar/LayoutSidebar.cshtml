@@ -1,0 +1,83 @@
+﻿@using Commons.Models
+@model IEnumerable<SidebarMenu>
+    <aside class="main-sidebar" style="background: #000000; background-image: url(/images/SAF20menu.jpg); background-size: contain; background-repeat:no-repeat ; background-attachment:fixed;background-clip:content-box;">
+        <!-- sidebar: style can be found in sidebar.less -->
+        <section class="sidebar">
+            <!-- search form (Optional) -->
+            <!-- /.search form -->
+            <!-- Sidebar Menu -->
+            <ul class="sidebar-menu" data-widget="tree">
+                @foreach (var menu in Model as IEnumerable<SidebarMenu>)
+                {
+                    if (menu.Type == SidebarMenuType.Header)
+                    {
+                        <li class="header">@menu.Name</li>
+                    }
+                    else if (menu.Type == SidebarMenuType.Link)
+                    {
+                        var active = string.Empty;
+                        if (menu.URLPath != "/" && @Context.Request.Path.Value.Contains(menu.URLPath))
+                        {
+                            active = "active";
+                        }
+                        <li class="@active">
+                            <a href="@menu.URLPath">
+                                <i class="@menu.IconClassName"></i>
+                                <span>@menu.Name</span>
+                                <span class="pull-right-container">
+                                    @{
+                                        if (menu.LinkCounter.Item1 > 0)
+                                        {
+                                            <small class="label pull-right bg-red">@menu.LinkCounter.Item1</small>
+                                        }
+                                        if (menu.LinkCounter.Item2 > 0)
+                                        {
+                                            <small class="label pull-right bg-green">@menu.LinkCounter.Item2</small>
+                                        }
+                                        if (menu.LinkCounter.Item3 > 0)
+                                        {
+                                            <small class="label pull-right bg-blue">@menu.LinkCounter.Item3</small>
+                                        }
+                                    }
+                                </span>
+                            </a>
+                        </li>
+
+                    }
+                    else if (menu.Type == SidebarMenuType.Tree)
+                    {
+                        var active = string.Empty;
+                        if (menu.TreeChild.Any(x => @Context.Request.Path.Value.Contains(x.URLPath)))
+                        {
+                            active = "active";
+                        }
+
+                        <li style="background: #585858;" class="treeview @active">
+                            <a href="#">
+                                <i class="@menu.IconClassName"></i> <span>@menu.Name</span>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-angle-left pull-right"></i>
+                                </span>
+                            </a>
+                            <ul class="treeview-menu">
+                                @foreach (SidebarMenu subMenu in menu.TreeChild)
+                                {
+                                    active = string.Empty;
+                                    if (Context.Request.Path.Value.Contains(subMenu.URLPath))
+                                    {
+                                        active = "active";
+                                    }
+                                    <li class="@active"><a href="@subMenu.URLPath"><i class="@subMenu.IconClassName"></i> @subMenu.Name</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                }
+            </ul>
+            <!-- /.sidebar-menu -->
+        </section>
+        <!-- /.sidebar -->
+        <div>
+            <a href="https://www.cge.mil.ar/cge2020" class="btn btn-block btn-primary btn-lg">Regresar al Portal CGE</a>
+        </div>
+    </aside>

@@ -1,0 +1,149 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CalculoArchivosOrganismos
+@{
+    ViewData["Title"] = "Agregar Archivos Organismos";
+}
+<form asp-action="_Calculo" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="LiquidacionId" name="LiquidacionId" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo1" />
+                <label class="control-label">@Model.NombreArchivo1</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo2" />
+                <label class="control-label">@Model.NombreArchivo2</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo11" />
+                <label class="control-label">@Model.NombreArchivo11</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo16" />
+                <label class="control-label">@Model.NombreArchivo16</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo17" />
+                <label class="control-label">@Model.NombreArchivo17</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo18" />
+                <label class="control-label">@Model.NombreArchivo18</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo29" />
+                <label class="control-label">@Model.NombreArchivo29</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo33" />
+                <label class="control-label">@Model.NombreArchivo33</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo19" />
+                <label class="control-label">@Model.NombreArchivo19</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo3" />
+                <label class="control-label">@Model.NombreArchivo3</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo12" />
+                <label class="control-label">@Model.NombreArchivo12</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo36" />
+                <label class="control-label">@Model.NombreArchivo36</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo37" />
+                <label class="control-label">@Model.NombreArchivo37</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo38" />
+                <label class="control-label">@Model.NombreArchivo38</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo41" />
+                <label class="control-label">@Model.NombreArchivo41</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo44" />
+                <label class="control-label">@Model.NombreArchivo44</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo45" />
+                <label class="control-label">@Model.NombreArchivo45</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo46" />
+                <label class="control-label">@Model.NombreArchivo46</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Archivo47" />
+                <label class="control-label">@Model.NombreArchivo47</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Calcular Archivos Organismos" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

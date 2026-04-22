@@ -1,0 +1,65 @@
+﻿@model IList<DAL.Models.DocumentosGlobales>
+
+@{
+    ViewData["Title"] = "Carga de Documentos Globales";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Documentos Globales">
+        <div class="input-group input-group-sm pull-right">
+            @if (ViewBag.PermiteAgregar == true)
+            {
+                <a onclick="nuevoDocumento()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Documento</span>
+                </a>
+            }
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="DocumentosGlobalesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var DocumentosGlobalesTable;
+$(function () {
+    DocumentosGlobalesTable = $('#DocumentosGlobalesDataTable').DataTable({
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("DocumentosGlobalesDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "FechaHora", title: "Fecha" },
+            { data: "Liquidacion", title: "Liquidacion" },
+            { data: "Observaciones", title: "Observaciones" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                    if (row['PermiteEditar'] == true) {
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaDocumento(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                    }
+                        action = action + `<a datatoggle='tooltip' title='Ver Archivo' onclick="verArchivo(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+});
+</script>
+<modal title="Agrega Documento Global" function="nuevoDocumento" load-url="/DocumentosGlobales/_Create/" size="Large"></modal>
+<modal title="Edita Documento Global" function="editaDocumento" load-url="/DocumentosGlobales/_Edit/" size="Large"></modal>
+<modal title="Ver Documento Global" function="verArchivo" load-url="/DocumentosGlobales/_Reporte/" size="Large"></modal>

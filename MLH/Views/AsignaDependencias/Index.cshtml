@@ -1,0 +1,62 @@
+﻿@model IList<DAL.Models.PersonalDependenciasDTO>
+
+@{
+    ViewData["Title"] = "Personal Con Dependencia Asignada";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Personal Con Dependencia Asignada">
+        <div class="input-group input-group-sm pull-right">
+            <select id="DependenciaId" asp-items="@ViewBag.Dependencias" width="150px" name="dependencia"><option selected value="0">Todas Las Dependencias</option></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="AsignaDependenciasDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var AsignaDependenciasTable;
+$(function () {
+    AsignaDependenciasTable = $('#AsignaDependenciasDataTable').DataTable({
+        order: [[0, 'asc'], [1, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("AsignaDependenciasDataTable")',
+            type: "POST",
+            data: function (d) {
+                d.DependenciaId = $("#DependenciaId").val();
+            }
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Apellido", title: "Apellido" },
+            { data: "Nombres", title: "Nombres" },
+            { data: "Categoria", title: "Categoria" },
+            { data: "Unidad", title: "Unidad" },
+            { data: "Dependencia", title: "Dependencia" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Asigna Dependencia' onclick="asignaDependencia(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-user"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+    $("#DependenciaId").change(function () {
+        AsignaDependenciasTable.draw();
+    });
+});
+</script>
+<modal title="Asigna Dependencia" function="asignaDependencia" load-url="/AsignaDependencias/_AsignaDependencia/" size="Medium"></modal>

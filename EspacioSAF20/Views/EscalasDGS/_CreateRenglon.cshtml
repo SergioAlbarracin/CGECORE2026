@@ -1,0 +1,46 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EscalasDGSRenglones
+@{
+    ViewData["Title"] = "Agregar Renglon";
+}
+<form asp-action="_CreateRenglon">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Cabecera.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Unidad</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="Unidad.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Menor 40 Anos</label>
+                <input asp-for="Menor" class="form-control">
+                <span asp-validation-for="Menor" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Mayor 40 Anos</label>
+                <input asp-for="Mayor" class="form-control">
+                <span asp-validation-for="Mayor" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Factor de Riesgo</label>
+                <input asp-for="ConAsistencia" class="form-control">
+                <span asp-validation-for="ConAsistencia" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

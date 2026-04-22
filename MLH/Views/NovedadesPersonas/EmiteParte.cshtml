@@ -1,0 +1,108 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.GeneraDocumentoDTO
+@{
+    ViewData["Title"] = "Solicita Firma Parte Mensual de Haberes";
+}
+<form asp-action="EmiteParte">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Firmante</label>
+                <select asp-items="@ViewBag.FirmantesFrecuentes" class="form-control" name="FirmanteDNI" asp-for="FirmanteDNI"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            @if (ViewBag.DocumentoGenerado == false)
+            {
+                @if (ViewBag.Firmado == false)
+                {
+                    <input type="submit" asp-action="SolicitaFirma" value="Solicita Firma" data-conf='Esta seguro de Firmar este Parte?' class="btn btn-primary pull-right" />
+                }
+                else
+                {
+                    <input type="submit" asp-action="AnulaFirma" value="Anula Firma" class="btn btn-danger" data-conf='Esta seguro de Anular este Parte?' />
+                    <input type="submit" asp-action="GeneraDocumento" value="Genera Documento y Envia a CGE" class="btn btn-success" data-conf='Esta seguro de Generar Documento y Enviar a CGE?' />
+                }
+            }
+        </div>
+    </div>
+    <div class="box-body">
+        <embed src="/NovedadesPersonas/TraeParte/?LiquidacionId=@ViewBag.LiquidacionId" width="100%" height="500px" type="application/pdf">
+        @if (ViewBag.Docentes == true)
+        {
+            <embed src="/NovedadesPersonas/TraeAuditoria/?AuditoriaId=@ViewBag.AuditoriaId" width="100%" height="500px" type="application/pdf">
+        }
+    </div>
+    <div class="box box-info">
+        <box-header title="Cadena de Firmas"></box-header>
+    </div>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th class="col-md-2">
+                        Solicitado
+                    </th>
+                    <th class="col-md-3">
+                        Apellido
+                    </th>
+                    <th class="col-md-3">
+                        Nombres
+                    </th>
+                    <th class="col-md-1">
+                        Foto
+                    </th>
+                    <th class="col-md-2">
+                        Estado
+                    </th>
+                    <th class="col-md-1">
+                        QR Firma
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Renglones)
+                {
+                    <tr>
+                        <td style="vertical-align:middle">
+                            @item.Solicitado.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td style="vertical-align:middle">
+                            @Html.DisplayFor(modelItem => item.Apellido)
+                        </td>
+                        <td style="vertical-align:middle">
+                            @Html.DisplayFor(modelItem => item.Nombres)
+                        </td>
+                        <td>
+                            @if (item.Foto != null)
+                            {
+                                <img class="profile-user-img img-responsive" src="@item.ObtenerImageSrc()" alt="Foto Del Firmante">
+                            }
+                        </td>
+                        <td style="vertical-align:middle">
+                            @if (item.QR == null)
+                            {
+                                <span class="btn btn-block btn-primary">Esperando Firma</span>
+                            }
+                            else
+                            {
+                                <span class="btn btn-block btn-success">Firmado El @item.Firmado?.ToString("dd/MM/yyyy")</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.QR != null)
+                            {
+                                <img class="img-responsive" src="@item.ObtenerQRSrc()" alt="Firma QR">
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</form>

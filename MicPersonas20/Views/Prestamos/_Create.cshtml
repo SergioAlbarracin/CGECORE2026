@@ -1,0 +1,180 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PrestamosCargaDTO
+@{
+    ViewData["Title"] = "Crear Solicitud de Descuento";
+}
+    <form asp-action="_Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="box box-info">
+            <div class="table">
+                @if (ViewBag.PermiteAgregar == true)
+                {
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label for="inputEmail3" class="control-label">Entidad</label>
+                                <select asp-items="@ViewBag.Entidades" asp-for="Entidad.Id" class="form-control" id="entidades"><option selected>Seleccione Entidad</option></select>
+                            </div>
+                        </div>
+                        <script>
+                            $('#entidades').on('change', function () {
+                                $.ajax({
+                                    url: "/Prestamos/_TraeTipos",
+                                    data: {
+                                        EntidadId: $('#entidades').val()
+                                    },
+                                    type: "GET",
+                                    dataType: "html",
+                                    success: function (data) {
+                                        $('#tipos').replaceWith($('#tipos').html(data));
+                                    }
+                                });
+                            });
+                        </script>
+                        <div class="col-md-4" id="tipos">
+                            <div class="form-group">
+                                <label for="inputEmail3" class="control-label">Tipo de Prestamo</label>
+                                <select asp-items="@ViewBag.Tipos" asp-for="Tipo.Id" class="form-control"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Retribucion Bruta</label>
+                                <input value="@ViewBag.RetribucionBruta" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Descuentos de Ley</label>
+                                <input value="@ViewBag.DescuentosLey" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Retribucion Mensual</label>
+                                <input value="@ViewBag.RetribucionMensual" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label">Descuentos</label>
+                                <input value="@ViewBag.Descuentos" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Monto Cuota Mensual Disponible Dec 14/12</label>
+                                <input value="@ViewBag.MontoAutorizado30" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Monto Cuota Mensual Disponible IAF</label>
+                                <input value="@ViewBag.MontoAutorizado40" class="form-control" type="text" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label">Importe Total Deseado</label>
+                                <input asp-for="MontoDeseado" class="form-control" type="text">
+                                <span asp-validation-for="MontoDeseado" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="archivo1" class="control-label">Selecciona DNI Frente</label>
+                                <input type="file" name="DNIFrente" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="archivo2" class="control-label">Selecciona DNI Reverso</label>
+                                <input type="file" name="DNIReverso" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="archivo3" class="control-label">Selecciona Foto Sosteniendo DNI</label>
+                                <input type="file" name="DNIConFoto" />
+                            </div>
+                        </div>
+                    </div>
+                    @if (ViewBag.Precancelacion == true)
+                    {
+                        <div class="box box-primary box-solid">
+                            <div class="box-header with-border">
+                                <h3 class="box-title">En el Caso de Necesitar Ampliar el Monto Disponible puede hacerlo mediante la Precancelacion de Alguno de los siguientes Convenios seleccionable en la siguiente lista:</h3>
+                            </div>
+                            <div class="box-body">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>
+                                                Sel
+                                            </th>
+                                            <th>
+                                                Entidad
+                                            </th>
+                                            <th>
+                                                Nro Convenio
+                                            </th>
+                                            <th>
+                                                Importe Cuota
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int n = 0; n <= Model.Precancelaciones.Count - 1; n++)
+                                        {
+                                            var item = Model.Precancelaciones[n];
+                                            <tr>
+                                                <td>
+                                                    <input type="hidden" name="Precancelaciones[@n].ValorCuota" value="@item.ValorCuota" />
+                                                    <input type="hidden" name="Precancelaciones[@n].NumeroConvenio" value="@item.NumeroConvenio" />
+                                                    <input type="hidden" name="Precancelaciones[@n].PrestamoId" value="@item.PrestamoId" />
+                                                    <input type="checkbox" name="Precancelaciones[@n].Precancelar" checked="@item.Precancelar" value="true" id="Precancelaciones[@n].Precancelar" />
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.Entidad)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.NumeroConvenio)
+                                                </td>
+                                                <td>
+                                                    @Html.DisplayFor(modelItem => item.ValorCuota)
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                    <div class="row">
+                        <div class="col-md-12">
+                            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="login-box-body bg-red-active no-pad-top">
+                                <h4 align="center"><b><br />No Posee Disponible Para Solicitar Prestamo!!.</b></h4>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+            </div>
+                </div>
+</form>

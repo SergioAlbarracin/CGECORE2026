@@ -1,0 +1,60 @@
+﻿@model IList<DAL.Models.NovedadesParaULH>
+
+@{
+    ViewData["Title"] = "Novedades Para ULH";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Novedades para ULH">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevaNovedad()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Novedad</span>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="NovedadesParaULHDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var NovedadesParaULHTable;
+$(function () {
+    NovedadesMasivasTable = $('#NovedadesParaULHDataTable').DataTable({
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+            url: '@Url.Action("NovedadesParaULHDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "FechaHora", title: "Fecha" },
+            { data: "Observaciones", title: "Observaciones" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaNovedad(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Ver Documento' onclick="verDocumento(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-search"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Descarga Documento' href="/NovedadesParaULH/_DescargaDocumento/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                    return action;
+                }
+            }]
+    });
+});
+</script>
+<modal title="Agrega Novedad Para ULH" function="nuevaNovedad" load-url="/NovedadesParaULH/_Create/" size="Large"></modal>
+<modal title="Edita Novedad Para ULH" function="editaNovedad" load-url="/NovedadesParaULH/_Edit/" size="Large"></modal>
+<modal title="Ver Documento" function="verDocumento" load-url="/NovedadesParaULH/_VerDocumento/" size="Large"></modal>

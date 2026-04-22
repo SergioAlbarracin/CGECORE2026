@@ -1,0 +1,72 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Bloqueos
+@{
+    ViewData["Title"] = "Agregar Solicitud Baja";
+}
+<form asp-action="_Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Liquidacion.Id" name="LiquidacionId" id="LiquidacionId" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             url="@Url.Action("BuscarPersonas", $"SolicitudBloqueosHaberes")"
+                             route-name="Persona"
+                             color="Default"
+                             id="PersonaId"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Referencia</label>
+                <input asp-for="Motivo" class="form-control">
+                <span asp-validation-for="Motivo" class="text-danger" id="motivo"></span>
+            </div>
+        </div>
+    </div>
+    <script>
+        $('#PersonaId').on('change', function () {
+            $.ajax({
+                url: "/SolicitudBloqueosHaberes/_TraeImporte",
+                data: {
+                    personaid: $('#PersonaId').val(),
+                    liquidacionid: $('#LiquidacionId').val()
+                },
+                type: "GET",
+                dataType: "html",
+                success: function (data) {
+                    $('#importe').replaceWith($('#importe').html(data));
+                }
+            });
+        });
+    </script>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Baja Real</label>
+                <input asp-for="BajaPersonaReal" class="form-control" type="date">
+                <span asp-validation-for="BajaPersonaReal" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo de Baja</label>
+                <select asp-items="@ViewBag.TiposBajas" asp-for="TipoBaja.Id" class="form-control"><option selected value="0">Seleccionar Tipo de Baja</option></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

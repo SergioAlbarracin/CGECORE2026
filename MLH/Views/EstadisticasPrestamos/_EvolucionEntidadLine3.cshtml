@@ -1,0 +1,26 @@
+﻿@using DAL.Models
+@model Commons.Models.Page<DAL.Models.LiquidacionesMensuales>
+
+<box-header title="Evolucion Entidad @ViewBag.Entidad" close="true" minimize="true">
+</box-header>
+<box-body table="true">
+    <div class="chart" id="evoen3line" style="height:350px"></div>
+</box-body>
+<box-footer>
+    @ViewBag.Footer
+</box-footer>
+<script type="text/javascript">
+    google.charts.load("current", { packages: ["corechart"], 'language': 'es' });
+    google.charts.setOnLoadCallback(drawChart);
+
+      function drawChart() {
+        var data = google.visualization.arrayToDataTable(@Html.Raw(ViewBag.Series));
+
+        var options = {
+          hAxis: {title: 'Meses',  titleTextStyle: {color: '#333'}},
+          vAxis: { minValue: 0 },
+            series: { 0: { color: '#de5d2f'}}
+        };
+        var chart = new google.visualization.AreaChart(document.getElementById('evoen3line'));
+        chart.draw(data, options);
+      }</script>

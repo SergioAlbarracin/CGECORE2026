@@ -1,0 +1,75 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Prestamos
+@{
+    ViewData["Title"] = "Aviso de Envio de Fondos del Prestamo";
+}
+    <form asp-action="_EnviaFondos" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3>Datos de La Transferencia</h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="control-label">Observaciones del Envio de Fondos:</label>
+                            <textarea asp-for="ObservacionesTransferencia" rows="5" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa las Observaciones del Envio de Fondos"></textarea>
+                            <span asp-validation-for="ObservacionesTransferencia" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="inputEmail3" class="control-label">En Caso de Que El Tipo de Prestamo No Sea Correcto Puede Verificarlo Aqui</label>
+                            <select asp-items="@ViewBag.Tipos" asp-for="Tipo.Id" class="form-control"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Numero de Convenio de Entidad</label>
+                            <input asp-for="NumeroConvenioEntidad" class="form-control" type="number">
+                            <span asp-validation-for="NumeroConvenioEntidad" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Fecha de Pago</label>
+                            <input asp-for="FechaTransferido" class="form-control" type="date">
+                            <span asp-validation-for="FechaTransferido" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                @if (ViewBag.CuotaSocial==true)
+                {
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="control-label">Numero de Convenio de Entidad (Cuota Social)</label>
+                            <input asp-for="NumeroConvenioEntidadCuotaSocial" class="form-control" type="number">
+                            <span asp-validation-for="NumeroConvenioEntidadCuotaSocial" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                }
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="archivo1" class="control-label">Selecciona Comprobante de Pago (Solo Archivos Graficos / PDF (JPG - PNG - TIFF - PDF)</label>
+                            <input type="file" name="Comprobante" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="col-md-12">
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+        </div>
+    </form>

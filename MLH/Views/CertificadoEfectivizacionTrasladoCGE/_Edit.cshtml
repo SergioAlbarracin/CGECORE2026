@@ -1,0 +1,83 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTrasladoCargaDTO
+@{
+    ViewData["Title"] = "Edita Datos Exterior";
+}
+<form asp-action="_Edit">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Datos Del Vehiculo</label>
+                <input asp-for="VehiculoInscripto" class="form-control" type="text">
+                <span asp-validation-for="VehiculoInscripto" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="archivo1" class="control-label">Seleccione Archivo Documentacion Respaldatoria (solo Formato PDF)</label>
+                    <input type="file" name="DocumentacionRespaldatoria" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="box box-primary box-solid" id="familiares">
+        <div class="box-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            Sel
+                        </th>
+                        <th>
+                            Parentesco
+                        </th>
+                        <th>
+                            Apellido
+                        </th>
+                        <th>
+                            Nombres
+                        </th>
+                        <th>
+                            DNI
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int n = 0; n <= Model.Familiares.Count - 1; n++)
+                    {
+                        var item = Model.Familiares[n];
+                    <tr>
+                        <td>
+                            <input type="hidden" name="Familiares[@n].Id" value="@item.Id" />
+                            <input type="checkbox" name="Familiares[@n].Incluir" checked="@item.Incluir" value="true" id="Familiares[@n].Incluir" />
+                            @Html.DisplayFor(modelItem => item.Parentesco)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Parentesco)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Apellido)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Nombres)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.DNI)
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf="Seguro de Eliminar Este Certificado?" class="btn btn-danger">Borrar</a>
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

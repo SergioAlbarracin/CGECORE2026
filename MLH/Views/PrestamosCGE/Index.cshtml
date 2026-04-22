@@ -1,0 +1,100 @@
+﻿@model IList<DAL.Models.DescuentosMensuales>
+
+@{
+    ViewData["Title"] = "Gestion de Aprobacion CGE de Descuentos Mensuales";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Aprobacion de Descuentos Mensuales">
+        <div class="col-md-4 text-right">
+            <h5><b>Liquidacion:</b></h5>
+        </div>
+        <div class="col-md-8">
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" name="liquidacion" class="pull-right"></select>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PrestamosCGEDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PrestamosCGETable = $('#PrestamosCGEDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PrestamosCGEDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "CodigoEntidad", title: "Cod." },
+                    { data: "Entidad", title: "Entidad" },
+                    { data: "Registros", title: "Registros"},
+                    { data: "Solicitado", title: "Solicitado", render: $.fn.dataTable.render.number('.', ',', 2, '$'), sClass: "text-right" },
+                    {
+                        "title": "Estado",
+                        "sortable": true,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 5) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "FechaHoraSubida", title: "Subida" },
+                    { data: "UsuarioSubida", title: "Usuario" },
+                    { data: "FechaAprobacion", title: "Aprobacion" },
+                    { data: "UsuarioAprobacion", title: "Usuario" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EstadoId'] == 2 || row['EstadoId'] == 5) {
+                                action = action + `<a datatoggle='tooltip' title='Aprobar Descuentos' onclick="apruebaDescuentos(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-thumbs-o-up"></i></a>`;
+                            }
+                            if (row['EstadoId'] > 1) {
+                                action = action + `<a datatoggle='tooltip' title='Reporte Solicitudes de Descuentos' onclick="reporteSubida(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Descarga Excel' href="/PrestamosCGE/_DescargaExcel?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-warning"></i></a>`;
+                                if (row['Admin'] == true) {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Binario' href="/PrestamosCGE/_BinarioSubida?Id=${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-download"></i></a>`;
+                                }
+                            }
+                            if (row['EstadoId'] == 3) {
+                                action = action + `<a datatoggle='tooltip' title='Desaprobar Descuentos' data-conf='Seguro de Desaprobar Descuentos?' href="/PrestamosCGE/_DesaprobarDescuentos?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-o-down"></i></a>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                action = action + `<a datatoggle='tooltip' title='Reporte Descontado/Rechazado' onclick="reporteBajada(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        PrestamosCGETable.draw();
+    });
+    }
+    )
+</script>
+<modal title="Reporte de Subida" function="reporteSubida" load-url="/PrestamosCGE/_Reporte/" size="Large" load-text="La Carga Puede Demorar Unos Minutos..."></modal>
+<modal title="Aprobacion de Descuentos" function="apruebaDescuentos" load-url="/PrestamosCGE/_AprobarDescuentos/" size="Large" load-text="La Aprobacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Reporte Descontado / Rechazado" function="reporteBajada" load-url="/PrestamosCGE/_ReporteBajada/" size="Large" load-text="La Carga Puede Demorar Unos Minutos..."></modal>

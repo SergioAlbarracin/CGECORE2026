@@ -1,0 +1,65 @@
+﻿@model IList<DAL.Models.CertificadosLibreDeudaDTO>
+
+@{
+    ViewData["Title"] = "Carga de Certificados de Libre Deuda";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<div class="box box-info">
+    <box-header title="Listado de Certificados de Libre Deuda">
+        <div class="input-group input-group-sm pull-right">
+                <a onclick="nuevoCertificado()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"></i><span class="hidden-xs"> Agrega Certificado</span>
+                </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="CertificadosLibreDeudaDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+        var CertificadosLibreDeudaTable;
+$(function () {
+            CertificadosLibreDeudaTable = $('#CertificadosLibreDeudaDataTable').DataTable({
+        columnDefs: [{ targets: 0, render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        order: [0, 'desc'],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+        ajax: {
+                url: '@Url.Action("CertificadosLibreDeudaDataTable")',
+            type: "POST",
+        },
+        rowId: 'Id',
+        columns: [
+            { data: "Fecha", title: "Fecha" },
+            { data: "Categoria", title: "Categoria" },
+                { data: "Unidad", title: "Unidad" },
+                { data: "Apellido", title: "Apellido" },
+                { data: "Nombres", title: "Nombres" },
+                        { data: "Observaciones", title: "Observaciones" },
+            {
+                "title": "Acciones",
+                "sortable": false,
+                "render": function (data, type, row) {
+                    var action = '';
+                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editaCertificado(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-edit"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Ver Certificado' onclick="verCertificado(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-print"></i></a>`;
+                        action = action + `<a datatoggle='tooltip' title='Firma Certificado' onclick="firmaCertificado(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-pencil"></i></a>`;
+                        return action;
+                }
+            }]
+    });
+});
+</script>
+<modal title="Agrega Certificado Libre Deuda" function="nuevoCertificado" load-url="/CertificadoLibreDeuda/_Create/" size="Large"></modal>
+<modal title="Edita Certificado Libre Deuda" function="editaCertificado" load-url="/CertificadoLibreDeuda/_Edit/" size="Large"></modal>
+<modal title="Ver Certificado Libre Deuda" function="verCertificado" load-url="/CertificadoLibreDeuda/_Reporte/" size="Large"></modal>
+<modal title="Firma Certificado Libre Deuda" function="firmaCertificado" load-url="/CertificadoLibreDeuda/_SolicitaFirma/" size="Large"></modal>

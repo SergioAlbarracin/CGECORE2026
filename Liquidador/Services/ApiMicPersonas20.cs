@@ -1,0 +1,331 @@
+﻿using System;
+using System.Data;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+using DAL.Models;
+using DAL.Data;
+using System.Net.Http;
+using Newtonsoft.Json;
+using System.Text;
+using System.Collections.Generic;
+
+namespace MicPersonas20.Services
+{
+    public class ApiMicPersonas20
+    {
+        public class LoginMicPersonas20Model
+        {
+            public Int64 usu_dni { get; set; }
+            public string usu_password { get; set; }
+            public string mut_uat { get; set; }
+            public string push_id { get; set; }
+            public string device_id { get; set; }
+            public int status { get; set; }
+            public string mensaje { get; set; }
+        }
+        public LoginMicPersonas20Model LoginApiMicPersonas20(Int64 DNI, string Password)
+        {
+            LoginMicPersonas20Model login = new LoginMicPersonas20Model();
+            login.usu_dni = DNI;
+            login.usu_password = Password;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://cps-ea.mil.ar:612/api/musuario/");
+                HttpResponseMessage response = client.PostAsJsonAsync("login", login).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<LoginMicPersonas20Model>();
+                    readTask.Wait();
+                    login = readTask.Result;
+                }
+                else
+                {
+                    login.mensaje = "Usuario Invalido!!!";
+                    login.status = 500;
+                }
+            }
+            return login;
+        }
+        public DocumentosSubidaDTO GeneraDocumentoEA2(string UAT, byte[] Documento, string Descripcion, int Tipo, int FirmanteDNI, List<String> Dependientes = null, string NombreArchivo = null)
+        {
+            DocumentosSubidaDTO docu = new DocumentosSubidaDTO();
+            docu.Descripcion = Descripcion;
+            docu.TipoDocumentoId = Tipo;
+            docu.UAT = UAT;
+            docu.Documento = Documento;
+            docu.DNIFirmante = FirmanteDNI;
+            docu.Dependientes = Dependientes;
+            docu.NombreArchivo = NombreArchivo;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("SubeDocumento", docu).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentosSubidaDTO>();
+                    readTask.Wait();
+                    docu = readTask.Result;
+                }
+                else
+                {
+                    docu.Id = 0;
+                }
+            }
+            return docu;
+        }
+        public DocumentosSubidaDTO GeneraDocumentoEA(string UAT,byte[] Documento,string Descripcion,int Tipo,int FirmanteDNI)
+        {
+            DocumentosSubidaDTO docu = new DocumentosSubidaDTO();
+            docu.Descripcion = Descripcion;
+            docu.TipoDocumentoId = Tipo;
+            docu.UAT = UAT;
+            docu.Documento = Documento;
+            docu.DNIFirmante=FirmanteDNI;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("SubeDocumento", docu).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentosSubidaDTO>();
+                    readTask.Wait();
+                    docu = readTask.Result;
+                }
+                else
+                {
+                    docu.Id=0;
+                }
+            }
+            return docu;
+        }
+        public SolicitarFirmaDTO SolicitaFirmaEA(string UAT, string Token, int FirmanteDNI)
+        {
+            SolicitarFirmaDTO firma = new SolicitarFirmaDTO();
+            firma.Token = Token;
+            firma.UAT = UAT;
+            firma.FirmanteDNI = FirmanteDNI;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("SolicitarFirma", firma).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<SolicitarFirmaDTO>();
+                    readTask.Wait();
+                    firma = readTask.Result;
+                }
+                else
+                {
+                    firma.Id = 0;
+                }
+            }
+            return firma;
+        }
+
+        public List<FirmasDocumentoRenglonesDTO> TraeCadenaFirmas(string UAT,string Token,int Id)
+        {
+            List<FirmasDocumentoRenglonesDTO> cadena = new List<FirmasDocumentoRenglonesDTO>();
+            FirmarDTO docu = new FirmarDTO();
+            docu.UAT = UAT;
+            docu.Id = Id;
+            docu.Token = Token;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("FirmasDocumento", docu).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<List<FirmasDocumentoRenglonesDTO>>();
+                    readTask.Wait();
+                    cadena = readTask.Result;
+                }
+                else
+                {
+                    docu.Id = 0;
+                }
+            }
+            return cadena;
+        }
+        public List<MisDocumentosDTO> MisDocumentosEA(string UAT)
+        {
+            List<MisDocumentosDTO> lista = new List<MisDocumentosDTO>();
+            FirmarDTO firma = new FirmarDTO();
+            firma.UAT = UAT;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeListaDocumentos", firma).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<List<MisDocumentosDTO>>();
+                    readTask.Wait();
+                    lista = readTask.Result;
+                }
+                else
+                {
+                    lista=null;
+                }
+            }
+            return lista;
+        }
+        public List<MisDocumentosDTO> MisFirmasEA(string UAT)
+        {
+            List<MisDocumentosDTO> lista = new List<MisDocumentosDTO>();
+            FirmarDTO firma = new FirmarDTO();
+            firma.UAT = UAT;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeListaFirmas", firma).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<List<MisDocumentosDTO>>();
+                    readTask.Wait();
+                    lista = readTask.Result;
+                }
+                else
+                {
+                    lista = null;
+                }
+            }
+            return lista;
+        }
+        public DocumentoBinarioDTO TraeDocumentoEA(string UAT,string token,int Id)
+        {
+            DocumentoBinarioDTO documento = new DocumentoBinarioDTO();
+            documento.UAT = UAT;
+            documento.Id = Id;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeDocumento", documento).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentoBinarioDTO>();
+                    readTask.Wait();
+                    documento = readTask.Result;
+                }
+                else
+                {
+                    documento.Status = 500;
+                    documento.Mensaje = "Error en API";
+                }
+            }
+            return documento;
+        }
+        public DocumentoBinarioDTO TraeDocumentoDesdeFirmaEA(string UAT, string token, int Id)
+        {
+            DocumentoBinarioDTO documento = new DocumentoBinarioDTO();
+            documento.UAT = UAT;
+            documento.Id = Id;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeDocumentoDesdeFirma", documento).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentoBinarioDTO>();
+                    readTask.Wait();
+                    documento = readTask.Result;
+                }
+                else
+                {
+                    documento.Status = 500;
+                    documento.Mensaje = "Error en API";
+                }
+            }
+            return documento;
+        }
+        public DocumentosSubidaDTO TraeDatosDocumentoEA(string UAT, string token, int Id)
+        {
+            DocumentosSubidaDTO documento = new DocumentosSubidaDTO();
+            documento.UAT = UAT;
+            documento.Id = Id;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeDatosDocumento", documento).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentosSubidaDTO>();
+                    readTask.Wait();
+                    documento = readTask.Result;
+                }
+                else
+                {
+                    documento.Status = 500;
+                    documento.Mensaje = "Error en API";
+                }
+            }
+            return documento;
+        }
+        public FirmasDTO FirmaDocumentoEA(string UAT, int Id)
+        {
+            FirmasDTO firma = new FirmasDTO();
+            firma.UAT = UAT;
+            firma.Id = Id;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("FirmaDocumentoDesdeId", firma).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<FirmasDTO>();
+                    readTask.Wait();
+                    firma = readTask.Result;
+                }
+                else
+                {
+                    firma.Status = 500;
+                    firma.Mensaje = "Error en API";
+                }
+            }
+            return firma;
+        }
+        public List<TiposDocumentosDTO> TraeTiposDocumentosEA(string UAT)
+        {
+            List<TiposDocumentosDTO> lista = new List<TiposDocumentosDTO>();
+            FirmasDTO docu = new FirmasDTO();
+            docu.UAT = UAT;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("TraeTiposDocumentos", docu).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<List<TiposDocumentosDTO>>();
+                    readTask.Wait();
+                    lista = readTask.Result;
+                }
+            }
+            return lista;
+        }
+        public DocumentosSubidaDTO ActualizaDocumentoEA(string UAT, byte[] Documento, string Descripcion, int Tipo, int FirmanteDNI,int Id)
+        {
+            DocumentosSubidaDTO docu = new DocumentosSubidaDTO();
+            docu.Id = Id;
+            docu.Descripcion = Descripcion;
+            docu.TipoDocumentoId = Tipo;
+            docu.UAT = UAT;
+            docu.Documento = Documento;
+            docu.DNIFirmante = FirmanteDNI;
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri("https://saf20.cge.mil.ar/api/mdocumentos/");
+                HttpResponseMessage response = client.PostAsJsonAsync("ActualizaDocumento", docu).Result;
+                if (response.IsSuccessStatusCode)
+                {
+                    var readTask = response.Content.ReadAsAsync<DocumentosSubidaDTO>();
+                    readTask.Wait();
+                    docu = readTask.Result;
+                }
+                else
+                {
+                    docu.Id = 0;
+                }
+            }
+            return docu;
+        }
+
+    }
+}

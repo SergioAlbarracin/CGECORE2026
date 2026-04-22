@@ -1,0 +1,165 @@
+﻿@model IList<DAL.Models.LiquidacionesMensualesDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Banco";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Periodos">
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="EnviosBNADataTable"></table>
+    </div>
+</div>
+<div id="EnviosBNARenglones">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var EnviosBNATable = $('#EnviosBNADataTable').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: [0], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("EnviosBNADataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Fecha", title: "Fecha" },
+                    { data: "Nombre", title: "Periodo" },
+                    { data: "ImporteGT", title: "Importe GT", className: "text-right" },
+                    { data: "ImporteGT2", title: "Importe GT 2", className: "text-right" },
+                    { data: "ImporteGT3", title: "Importe GT 3", className: "text-right" },
+                    { data: "ImporteGT4", title: "Importe GT 4", className: "text-right" },
+                    { data: "ImporteGT5", title: "Importe GT 5", className: "text-right" },
+                    { data: "ImporteGT6", title: "Importe GT 6", className: "text-right" },
+                        { data: "ImporteGT7", title: "Importe GT 7", className: "text-right" },
+                        { data: "ImporteTR", title: "ImporteTR", className: "text-right" },
+                    { data: "ImporteEM", title: "ImporteEmbargos", className: "text-right" },
+                    {
+                        "title": "Estado",
+                        "sortable": false,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-info'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivo de Altas' href="/EnviosBNA/_ArchivoAltas/${row['Id']}" class="btn btn-primary btn-xs"><i class="fa fa-users"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Sube Archivo Refresh' onclick="subeRefresh(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-upload"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Completa Datos Envio' onclick="completaDatos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-edit"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivos de Acreditacion (GT/TR)' onclick="generaBinarios(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                        if (row['ImporteGT'] != '' && row['ImporteGT'] !='$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT)' href="/EnviosBNA/_DescargaGT/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT' onclick="notaGT(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT' onclick="reporteGT(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                        if (row['ImporteGT2'] != '' && row['ImporteGT2'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 2' href="/EnviosBNA/_DescargaGT2/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT 2' onclick="notaGT2(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT 2' onclick="reporteGT2(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                        if (row['ImporteGT3'] != '' && row['ImporteGT3'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 3' href="/EnviosBNA/_DescargaGT3/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT 3' onclick="notaGT3(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT 3' onclick="reporteGT3(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                        if (row['ImporteGT4'] != '' && row['ImporteGT4'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 4' href="/EnviosBNA/_DescargaGT4/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT 4' onclick="notaGT4(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT 4' onclick="reporteGT4(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                        if (row['ImporteGT5'] != '' && row['ImporteGT5'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 5' href="/EnviosBNA/_DescargaGT5/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota GT 5' onclick="notaGT5(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte GT 5' onclick="reporteGT5(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                        if (row['ImporteGT6'] != '' && row['ImporteGT6'] != '$0.00') {
+                            action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 6' href="/EnviosBNA/_DescargaGT6/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Nota GT 6' onclick="notaGT6(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Reporte GT 6' onclick="reporteGT6(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                        }
+                            if (row['ImporteGT7'] != '' && row['ImporteGT7'] != '$0.00') {
+                                action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (GT) 7' href="/EnviosBNA/_DescargaGT7/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-money"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Nota GT 7' onclick="notaGT7(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Reporte GT 7' onclick="reporteGT7(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            }
+                            if (row['ImporteTR'] != '' && row['ImporteTR'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (TR)' href="/EnviosBNA/_DescargaTR/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota TR' onclick="notaTR(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte TR' onclick="reporteTR(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Genera Archivos de Acreditacion Embargos' onclick="generaEmbargos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-calculator"></i></a>`;
+                        if (row['ImporteEM'] != '' && row['ImporteEM'] != '$0.00') {
+                                    action = action + `<a datatoggle='tooltip' title='Descarga Archivo de Acreditacion (Embargos)' href="/EnviosBNA/_DescargaEM/?Id=${row['Id']}" class="btn btn-danger btn-xs"><i class="fa fa-money"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Nota Embargo' onclick="notaEM(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-file-pdf-o"></i></a>`;
+                                    action = action + `<a datatoggle='tooltip' title='Reporte Embargo' onclick="reporteEM(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                                }
+                                if (row['EstadoId'] == 1) {
+                                    action = action + `<a datatoggle='tooltip' title='Enviar Lote BNA' href="/EnviosBNA/_EnviaLote/?Id=${row['Id']}" class="btn btn-warning btn-xs"><i class="fa fa-plane"></i></a>`;
+                                }
+                                if (row['EstadoId'] == 2) {
+                                    action = action + `<a datatoggle='tooltip' title='Rendicion Lote BNA' href="/EnviosBNA/_RendirLote/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                                }
+                                action = action + `<a datatoggle='tooltip' title='Ver Renglones' onclick="verRenglones(${row['Id']})" class="btn btn-success btn-xs"><i class="fa fa-bars"></i></a>`;
+                                action = action + `<a datatoggle='tooltip' title='Sube Archivo Rendicion' onclick="subeRendicion(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-upload"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    if (@ViewBag.Id> 0) {
+        verRenglones(@ViewBag.Id)
+    }
+    }
+)
+    function verRenglones(Id) {
+        $.ajax({
+            url: "/EnviosBNA/IndexRenglones",
+            data: {
+                Id: Id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#EnviosBNARenglones').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Subida Archivo Refresh" function="subeRefresh" load-url="/EnviosBNA/_SubeRefresh/" size="Medium"></modal>
+<modal title="Completa Datos Envio" function="completaDatos" load-url="/EnviosBNA/_DatosEnvio/" size="Large"></modal>
+<modal title="Reporte Pagador" function="reportePagador" load-url="/EnviosBNA/_Pagador/" size="Large"></modal>
+<modal title="Nota Archivo GT" function="notaGT" load-url="/EnviosBNA/_NotaGT/" size="Large"></modal>
+<modal title="Nota Archivo GT 2" function="notaGT2" load-url="/EnviosBNA/_NotaGT2/" size="Large"></modal>
+<modal title="Nota Archivo GT 3" function="notaGT3" load-url="/EnviosBNA/_NotaGT3/" size="Large"></modal>
+<modal title="Nota Archivo GT 4" function="notaGT4" load-url="/EnviosBNA/_NotaGT4/" size="Large"></modal>
+<modal title="Nota Archivo GT 5" function="notaGT5" load-url="/EnviosBNA/_NotaGT5/" size="Large"></modal>
+<modal title="Nota Archivo GT 6" function="notaGT6" load-url="/EnviosBNA/_NotaGT6/" size="Large"></modal>
+<modal title="Nota Archivo GT 7" function="notaGT7" load-url="/EnviosBNA/_NotaGT7/" size="Large"></modal>
+<modal title="Nota Archivo TR" function="notaTR" load-url="/EnviosBNA/_NotaTR/" size="Large"></modal>
+<modal title="Nota Archivo Embargos" function="notaEM" load-url="/EnviosBNA/_NotaEM/" size="Large"></modal>
+<modal title="Reporte Archivo GT" function="reporteGT" load-url="/EnviosBNA/_ReporteGT/" size="Large"></modal>
+<modal title="Reporte Archivo TR" function="reporteTR" load-url="/EnviosBNA/_ReporteTR/" size="Large"></modal>
+<modal title="Reporte Archivo Embargos" function="reporteEM" load-url="/EnviosBNA/_ReporteEM/" size="Large"></modal>
+<modal title="Genera Binarios" function="generaBinarios" load-url="/EnviosBNA/_GeneraBinarios/" size="Medium" load-text="Generando Archivos GT/TR..."></modal>
+<modal title="Genera Embargos" function="generaEmbargos" load-url="/EnviosBNA/_GeneraEmbargos/" size="Medium" load-text="Generando Archivos Embargos..."></modal>
+<modal title="Subida Archivo Rendicion" function="subeRendicion" load-url="/EnviosBNA/_SubeRendicion/" size="Medium"></modal>

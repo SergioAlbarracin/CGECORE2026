@@ -1,0 +1,228 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PersonasEmbargos
+@{
+    ViewData["Title"] = "Edita Embargo";
+}
+<form asp-action="_Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Seleccione Persona</label>
+                <select-ajax title="DNI o Apellido, Nombres"
+                             class="form-control"
+                             name="PersonaId"
+                             id="personaid"
+                             url="@Url.Action("BuscarPersonas", $"Embargos")"
+                             route-name="Persona"
+                             color="Default"
+                             width="100%"
+                             class-btn="btn-flat"
+                             text-no-results="<h4 class='text-center'>Sin Personas Coincidentes.</h4>"></select-ajax>
+            </div>
+        </div>
+    </div>
+    <div class="row" id="cuentasubcuenta">
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo</label>
+                <select asp-items="@ViewBag.Tipos" asp-for="Tipo.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Recibido</label>
+                <input asp-for="FechaRecepcion" class="form-control" type="date">
+                <span asp-validation-for="FechaRecepcion" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Desde</label>
+                <input asp-for="Desde" class="form-control" type="date">
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Hasta</label>
+                <input asp-for="Hasta" class="form-control" type="date">
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Autos</label>
+                <input asp-for="Autos" class="form-control">
+                <span asp-validation-for="Autos" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Acreditacion</label>
+                <select asp-items="@ViewBag.TiposBancos" asp-for="TipoBanco.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Juzgado</label>
+                <input asp-for="Juzgado" class="form-control">
+                <span asp-validation-for="Juzgado" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Localidad Juzgado</label>
+                <input asp-for="LocalidadJuzgado" class="form-control">
+                <span asp-validation-for="LocalidadJuzgado" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Juez</label>
+                <input asp-for="Juez" class="form-control">
+                <span asp-validation-for="Juez" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Nro Expediente</label>
+                <input asp-for="Expediente" class="form-control">
+                <span asp-validation-for="Expediente" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">% Haber</label>
+                <input asp-for="PorcentajeBruto" class="form-control">
+                <span asp-validation-for="PorcentajeBruto" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">% SAC Junio</label>
+                <input asp-for="PorcentajeSAC" class="form-control">
+                <span asp-validation-for="PorcentajeSAC" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">% SAC Dic</label>
+                <input asp-for="PorcentajeSAC2" class="form-control">
+                <span asp-validation-for="PorcentajeSAC2" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Cuota Fija SAC</label>
+                <input asp-for="CuotaFijaSAC" class="form-control">
+                <span asp-validation-for="CuotaFijaSAC" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Cuota Fija</label>
+                <input asp-for="CuotaFija" class="form-control">
+                <span asp-validation-for="CuotaFija" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Importe Anterior</label>
+                <input asp-for="ImporteAnterior" class="form-control">
+                <span asp-validation-for="ImporteAnterior" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Banco</label>
+                <select asp-items="@ViewBag.Bancos" asp-for="Banco.Id" class="form-control"><<option value=0>Seleccione Banco</option></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">CBU</label>
+                <input asp-for="CBU" id="CBU" class="form-control" minlength="23" maxlength="23">
+                <span asp-validation-for="CBU" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Monto Total</label>
+                <input asp-for="MontoTotal" class="form-control">
+                <span asp-validation-for="MontoTotal" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Saldo</label>
+                <input asp-for="Saldo" class="form-control" readonly>
+                <span asp-validation-for="Saldo" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Numero Sucursal</label>
+                <input asp-for="NumeroSucursal" class="form-control">
+                <span asp-validation-for="NumeroSucursal" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Nombre Sucursal</label>
+                <input asp-for="NombreSucursal" class="form-control">
+                <span asp-validation-for="NombreSucursal" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="Observaciones" class="control-label">Observaciones</label>
+                <textarea asp-for="Observaciones" rows="2" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa la Observacion"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <input type="checkbox" asp-for="Activo" />
+                <label class="control-label">Activo</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Guardar" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+<script>
+    $('#personaid').on('change', function () {
+        $.ajax({
+            url: "/Embargos/_TraePersona",
+            data: {
+                id: $('#personaid').val()
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#cuentasubcuenta').replaceWith($('#cuentasubcuenta').html(data));
+            }
+        });
+    });
+    $("#CBU").inputmask({"mask": "99999999-99999999999999" });
+</script>

@@ -1,0 +1,24 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ComprobantesServiciosBasicos
+@{
+    ViewData["Title"] = "Rechazar Comprobante";
+}
+<form asp-action="_Rechazar">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="ObservacionesRechazo" class="control-label"></label>
+                <textarea asp-for="ObservacionesRechazo" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Escriba El Texto del Rechazo"></textarea>
+                <span asp-validation-for="ObservacionesRechazo" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Rechazar Comprobante" class="btn btn-danger pull-right" />
+        </div>
+    </div>
+</form>

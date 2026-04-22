@@ -1,0 +1,49 @@
+﻿@using DAL.Models
+@model List<DAL.Models.EscalasRenglones>
+
+<box color="Info">
+    <box-header title="Renglones de la Escala">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearRenglon('@ViewBag.EscalaId')" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs">Agregar Renglon</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="RenglonesDataTable"></table>
+    </div>
+</box>
+<script type="text/javascript">
+$(function () {
+    var RenglonesTable = $('#RenglonesDataTable').DataTable({
+        order: [[0, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("RenglonesDataTable")',
+                    data: {
+                        Id: @ViewBag.EscalaId
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Codigo", title: "Codigoa" },
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Haber", title: "Haber"},
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Escala' onclick="editRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                        }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Agregar Renglon" function="crearRenglon" load-url="/Escalas/_CreateRenglon/" size="Large"></modal>
+<modal title="Editar Renglon" function="editRenglon" load-url="/Escalas/_EditRenglon/" size="Large"></modal>

@@ -1,0 +1,58 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.DocumentacionMensualCasinos
+@{
+    ViewData["Title"] = "Sube Planillas Rendicion Mensual Casinos";
+}
+<form asp-action="_SubeMensual" method="post" enctype="multipart/form-data" data-loader-text="Este Proceso Puede Demorar Unos Minutos...">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione PDF Balance</label>
+                <input type="file" name="Balance" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione PDF Relacion de Comprobantes</label>
+                <input type="file" name="RelacionComprobantes" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione PDF Conciliacion Bancaria</label>
+                <input type="file" name="ConciliacionBancaria" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione PDF Estado de Ejecucion</label>
+                <input type="file" name="EstadoEjecucion" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="archivo1" class="control-label">Seleccione PDF Estado Economico Financiero</label>
+                <input type="file" name="EstadoEconomicoFinanciero" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Sube Planillas Rendicion Mensual Casinos" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>
+
+<script>
+    function cierraModals() {
+        $('.modal').modal('hide');
+    }
+</script>
+
+

@@ -1,0 +1,149 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.Personas
+@{
+    ViewData["Title"] = "Edita Alta Provisoria";
+}
+<form asp-action="_Edit" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='handleError' data-ajax-loading='#spinner'>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Grado o Categoria</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="Categoria.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Unidad</label>
+                <select asp-items="@ViewBag.Unidades" asp-for="Unidad.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Apellido</label>
+                <input asp-for="Apellido" class="form-control" type="text">
+                <span asp-validation-for="Apellido" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="form-group">
+                <label class="control-label">Nombres</label>
+                <input asp-for="Nombres" class="form-control" type="text">
+                <span asp-validation-for="Nombres" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Ingreso</label>
+                <input asp-for="FechaAltaProvisoria" class="form-control" type="date">
+                <span asp-validation-for="FechaAltaProvisoria" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Documento</label>
+                <select asp-items="@ViewBag.TiposDocumento" asp-for="TipoDocumento.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">DNI</label>
+                <input asp-for="DNI" class="form-control" type="number">
+                <span asp-validation-for="DNI" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">CUIL</label>
+                <input asp-for="Cuil" class="form-control" type="number">
+                <span asp-validation-for="Cuil" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha de Nacimiento</label>
+                <input asp-for="FechaNacimiento" class="form-control" type="date">
+                <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">Telefono</label>
+                <input asp-for="Telefono" class="form-control" type="number">
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">Celular</label>
+                <input asp-for="Celular" class="form-control" type="number">
+                <span asp-validation-for="Celular" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">eMail</label>
+                <input asp-for="Email" class="form-control" type="text">
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label class="control-label">Nro Seguro</label>
+                <input asp-for="NumerosFichaSeguros" class="form-control" type="text">
+                <span asp-validation-for="NumerosFichaSeguros" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Estado Civil</label>
+                <select asp-items="@ViewBag.EstadosCiviles" asp-for="EstadoCivil.Id" class="form-control"></select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Sexo</label>
+                <select asp-items="@ViewBag.Sexos" asp-for="Sexo.Id" class="form-control"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default controlOcultable">Cancelar</a>
+            <a asp-action="_Delete" asp-route-id="@Model.Id" data-conf='Seguro de Anular esta Persona?' class="btn btn-danger">Borrar</a>
+            <input id="btnSubmit" type="submit" value="Guardar" class="btn btn-primary pull-right controlOcultable" />
+        </div>
+    </div>
+    <div id="spinner" style="display:none;"><div class='loader' style='margin-left:auto;margin-right:auto;width:30px;height:30px'></div></div>
+    <div id="panel"></div>
+</form>
+
+<script>
+
+    $('#btnSubmit').on('click', function () {
+        OcultaBotones()
+    })
+
+    handleError = function (xhr) {
+        xhrError(xhr)
+        MuestraBotones()
+    }
+
+    function OcultaBotones() {
+        $('.controlOcultable').hide()
+    }
+
+    function MuestraBotones() {
+        $('.controlOcultable').show()
+    }
+
+</script>

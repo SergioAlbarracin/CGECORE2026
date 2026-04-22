@@ -1,0 +1,56 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ConsultaRecibosHistoricosDTO
+@{
+    ViewData["Title"] = "Consulta Recibos Historicos";
+}
+<form>
+
+    @using (Html.BoxDefault(BoxColor.Info))
+    {
+        using (Html.BoxHeader("Parametros"))
+        {
+        }
+        using (Html.BoxBody())
+        {
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Desde" class="control-label"></label>
+                <input asp-for="Desde" class="form-control" type="date"/>
+                <span asp-validation-for="Desde" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Hasta" class="control-label"></label>
+                <input asp-for="Hasta" class="form-control" type="date" />
+                <span asp-validation-for="Hasta" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DNI" class="control-label">DNI o Cuil</label>
+                <input asp-for="DNI" class="form-control" type="text"/>
+                <span asp-validation-for="DNI" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Grado a Somular</label>
+                <select asp-items="@ViewBag.Categorias" asp-for="CategoriaId" class="form-control"><option selected>Seleccione Grado</option></select>
+            </div>
+        }
+        using (Html.BoxHeader(""))
+        {
+            <a class="btn btn-default" asp-action="Index">Cancelar</a>
+            <style>
+                .input-group input {
+                    margin-left: 5px;
+                }
+            </style>
+            <div class="input-group input-group-sm pull-right">
+                <input type="submit" value="Descarga 931 en TXT" class="btn btn-danger" asp-action="_Extrae931" />
+                <input type="submit" value="Descarga CCD en Excel" class="btn btn-success" asp-action="_TraeExcel" />
+                <input type="submit" value="Consulta Recibos CCD" class="btn btn-success" asp-action="ConsultaCCD" />
+                <input type="submit" value="Consulta Recibos Militares/Docentes" class="btn btn-primary" asp-action="ConsultaMilitares" />
+                <input type="submit" value="Consulta Recibos Civiles" class="btn btn-info" asp-action="ConsultaCiviles" />
+                <input type="submit" value="Consulta Recibos MLH" class="btn btn-warning" asp-action="ConsultaMLH" />
+                <input type="submit" value="Simulacion Con Grado" class="btn btn-primary" asp-action="_Simulacion" />
+            </div>
+        }
+    }
+</form>

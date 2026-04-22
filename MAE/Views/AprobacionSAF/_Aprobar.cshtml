@@ -1,0 +1,39 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.ComprobantesServiciosBasicos
+@{
+    ViewData["Title"] = "Aprobar Comprobante";
+}
+<form asp-action="_Aprobar" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="inputEmail3" class="control-label">Tipo Comprobante</label>
+                <select asp-items="@ViewBag.TiposComprobantes" class="form-control" asp-for="TipoComprobanteESIDIF.Id"></select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="NumeroComprobanteESIDIF" class="control-label"></label>
+                <input asp-for="NumeroComprobanteESIDIF" class="form-control" type="text">
+                <span asp-validation-for="NumeroComprobanteESIDIF" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="EjercicioComprobanteESIDIF" class="control-label"></label>
+                <input asp-for="EjercicioComprobanteESIDIF" class="form-control" type="text">
+                <span asp-validation-for="EjercicioComprobanteESIDIF" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Aprobar Comprobante" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

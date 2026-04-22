@@ -1,0 +1,158 @@
+﻿@model IList<DAL.Models.PreguntasFrecuentes>
+
+@{
+    ViewData["Title"] = "Lista de Preguntas Frecuentes a la CGE - Rubro: "+ ViewBag.RubroNombre;
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+    <div class="box box-info">
+        <box-header title="Listado de Preguntas Frecuentes - @ViewBag.RubroNombre">
+            @if (ViewBag.EsAdministrador == true)
+        {
+            <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+                <a onclick="crearPregunta()" class="btn btn-info btn-sm">
+                    <i class="fa fa-plus"><span class="hidden-xs">Nueva Pregunta Frecuente</span></i>
+                </a>
+            </div>
+        }
+        </box-header>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-lg-3 col-xs-6">
+                    <a href="/PreguntasFrecuentes?Id=1">
+                        <div class="info-box bg-yellow">
+                            <span class="info-box-icon"><i class="fa fa-tag"></i></span>
+
+                            <div class="info-box-content">
+                                <span class="info-box-text">@ViewBag.Rubro1Nombre</span>
+                                <span class="info-box-number">Preguntas Totales: @ViewBag.Rubro1Total</span>
+
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 50%"></div>
+                                </div>
+                                <span class="progress-description">
+                                    Preguntas Nuevas: @ViewBag.Rubro1Nuevas
+                                </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                     </a>
+                </div>
+                <!-- /.info-box -->
+                <div class="col-lg-3 col-xs-6">
+                    <a href="/PreguntasFrecuentes?Id=2">
+                        <div class="info-box bg-green">
+                            <span class="info-box-icon"><i class="fa fa-credit-card"></i></span>
+
+                            <div class="info-box-content">
+                                <span class="info-box-text">@ViewBag.Rubro2Nombre</span>
+                                <span class="info-box-number">Preguntas Totales: @ViewBag.Rubro2Total</span>
+
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 50%"></div>
+                                </div>
+                                <span class="progress-description">
+                                    Preguntas Nuevas: @ViewBag.Rubro2Nuevas
+                                </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-3 col-xs-6">
+                    <!-- /.info-box -->
+                    <a href="/PreguntasFrecuentes?Id=3">
+                        <div class="info-box bg-red">
+                            <span class="info-box-icon"><i class="fa fa-truck"></i></span>
+
+                            <div class="info-box-content">
+                                <span class="info-box-text">@ViewBag.Rubro3Nombre</span>
+                                <span class="info-box-number">Preguntas Totales: @ViewBag.Rubro3Total</span>
+
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 50%"></div>
+                                </div>
+                                <span class="progress-description">
+                                    Preguntas Nuevas: @ViewBag.Rubro3Nuevas
+                                </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                    </a>
+                </div>
+                <!-- /.info-box -->
+                <div class="col-lg-3 col-xs-6">
+                    <a href="/PreguntasFrecuentes?Id=4">
+                        <div class="info-box bg-aqua">
+                            <span class="info-box-icon"><i class="fa fa-bank"></i></span>
+
+                            <div class="info-box-content">
+                                <span class="info-box-text">@ViewBag.Rubro4Nombre</span>
+                                <span class="info-box-number">Preguntas Totales: @ViewBag.Rubro4Total</span>
+
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 50%"></div>
+                                </div>
+                                <span class="progress-description">
+                                    Preguntas Nuevas: @ViewBag.Rubro4Nuevas
+                                </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PreguntasFrecuentesDataTable"></table>
+        </div>
+        <div class="box-footer">
+            <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+                <a href="/" class="btn btn-block btn-success btn-sm">Regresar al Menu Principal</a>
+            </div>
+        </div>
+    </div>
+
+<script type="text/javascript">
+$(function () {
+    var PreguntasFrecuentesTable = $('#PreguntasFrecuentesDataTable').DataTable({
+        order: [[2, 'asc'],[0, 'asc']],
+        columnDefs: [
+             { targets: 1, render: function (data) { return moment(data).format('DD/MM/YYYY'); } },
+            { "width": "30%", "type": "string", targets: 3 },
+            { "width": "40%","type": "string", targets: 4 }
+            ],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("PreguntasFrecuentesDataTable")',
+                    type: "POST",
+                    data: { RubroId: "@ViewBag.RubroId" },
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Orden", title: "Nro Ord" },
+                    { data: "FechaHora", title: "Fecha" },
+                    { data: "Rubro", title: "Rubro"},
+                    { data: "Pregunta", title: "Pregunta"},
+                    { data: "Respuesta", title: "Respuesta" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                            if (row['EsAdministrador'] == 1) {
+                                action = action + `<a datatoggle='tooltip' title='Editar' onclick="editPregunta(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            }
+                            if (row['ConBinario'] == true) {
+                                action = action + `<a datatoggle='tooltip' title='Descarga Archivo' href="/PreguntasFrecuentes/_DescargaBinario/${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-download"></i></a>`;
+                            }
+                            return action;
+                    }
+                 }]
+         });
+    }
+)
+</script>
+<modal title="Edita Pregunta Frecuente" function="editPregunta" load-url="/PreguntasFrecuentes/_Edit/" size="Large"></modal>
+<modal title="Crea Pregunta Frecuente" function="crearPregunta" load-url="/PreguntasFrecuentes/_Create/" size="Large"></modal>

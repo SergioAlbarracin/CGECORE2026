@@ -1,0 +1,92 @@
+﻿@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Panel Partes de Novedades";
+}
+@using System.Globalization;
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+<box-header title="Panel Partes de Novedades">
+    <div class="input-group input-group-sm pull-right">
+        <h5><b>Periodo:</b></h5>
+        <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+        </div>
+</box-header>
+<div class="box-body">
+    <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="PanelPartesDataTable"></table>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var PanelPartesTable = $('#PanelPartesDataTable').DataTable({
+        serverSide: true,
+        processing: true,
+        lengthMenu: [
+            [200],
+            [200]
+        ],
+        pageLength: 200,
+                ajax: {
+                    url: '@Url.Action("PanelPartesDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.liquidacionId = $("#liquidacionId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Codigo", title: "Codigo" },
+                    { data: "NombreUnidad", title: "Unidad"},
+                    { data: "Usuario", title: "Usuario" },
+                    { data: "Fecha", title: "Generado" },
+                    { data: "CantidadNovedadesAprobadas", title: "Aprobadas" },
+                    { data: "CantidadNovedadesRechazadas", title: "Rechazadas" },
+                    {
+                        "title": "Estado",
+                        "sortable": true,
+                        "render": function (data, type, row) {
+                            if (row['EstadoId'] == 1) {
+                                return `<span class='label label-primary'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 2) {
+                                return `<span class='label label-warning'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 3) {
+                                return `<span class='label label-success'>${row['Estado']}</span>`;
+                            }
+                            if (row['EstadoId'] == 4) {
+                                return `<span class='label label-danger'>${row['Estado']}</span>`;
+                            }
+                        }
+                    },
+                    { data: "FechaHoraEnviado", title: "Fecha Enviado" },
+                    { data: "Aprobador", title: "Aprobador" },
+                    { data: "FechaHoraAprobado", title: "Fecha CGE" },
+                    { data: "FechaExtension", title: "Cierre Extendido" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Ver Parte' onclick="VerParte(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Aprueba Parte' href="/PanelPartes/_Aprueba/?Id=${row['Id']}" class="btn btn-success btn-xs"><i class="fa fa-thumbs-up"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Devuelve' onclick="DevuelveParte(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-thumbs-down"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Parte Resumido' onclick="VerParteResumido(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-print"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Extender Fecha Cierre' onclick="ExtenderCierre(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-calendar"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    $("#liquidacionId").change(function () {
+        PanelPartesTable.draw();
+    });
+    }
+)
+</script>
+<modal title="VerParte" function="VerParte" load-url="/PanelPartes/_VerParte/" size="Large"></modal>
+<modal title="Devuelve Parte" function="DevuelveParte" load-url="/PanelPartes/_Devuelve/" size="Large"></modal>
+<modal title="Ver Parte Resumido" function="VerParteResumido" load-url="/PanelPartes/_VerParteResumido/" size="Large"></modal>
+<modal title="Extender Cierre" function="ExtenderCierre" load-url="/PanelPartes/_ExtenderFechaCierre/" size="Large"></modal>

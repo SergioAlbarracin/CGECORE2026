@@ -1,0 +1,23 @@
+﻿@model DAL.Models.PersonasEmbargos
+
+<div class="col-md-4">
+    <div class="form-group">
+        <label class="control-label">Numero de Cuenta</label>
+        <input asp-for="Cuenta" class="form-control">
+        <span asp-validation-for="Cuenta" class="text-danger"></span>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="form-group">
+        <label class="control-label">Numero de SubCuenta</label>
+        <input asp-for="SubCuenta" class="form-control">
+        <span asp-validation-for="SubCuenta" class="text-danger"></span>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="form-group">
+        <label class="control-label">Estado</label>
+        <label class="form-control">@ViewBag.Estado</label>
+        <span asp-validation-for="SubCuenta" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.DocumentosGlobales
+@{
+    ViewData["Title"] = "Devuelve Parte";
+}
+<form asp-action="_ExtenderFechaCierre" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="control-label">Fecha de Cierre Extendido:</label>
+                <input asp-for="CierreExtendido" class="form-control" type="datetime-local">
+                <span asp-validation-for="CierreExtendido" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="MotivoExtendion" class="control-label">Motivo de la Extension de Fecha de Cierre</label>
+                <textarea asp-for="MotivoExtendion" rows="10" class="form-control" style="text-wrap:normal" type="text" placeholder="Describa el motivo de la Devolucion"></textarea>
+                <span asp-validation-for="MotivoExtendion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar" class="btn btn-danger pull-right" />
+        </div>
+    </div>
+</form>

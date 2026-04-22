@@ -1,0 +1,53 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.LiquidacionesMensuales
+@{
+    ViewData["Title"] = "Bajada de Dewcuentos Mensuales";
+}
+    <form asp-action="_Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+            <div class="box box-primary box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Periodo Seleccionado</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label asp-for="Nombre" class="control-label"></label>
+                                <input asp-for="Nombre" class="form-control" type="text">
+                                <span asp-validation-for="Nombre" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Periodo" class="control-label"></label>
+                                <input asp-for="Periodo" class="form-control" type="text">
+                                <span asp-validation-for="Periodo" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box box-success box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Liquidado</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Cantidad Personas</label>
+                                <input value="@ViewBag.CantidadPersonas" class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Importe Liquidado</label>
+                                <input value="@ViewBag.ImporteLiquidado" class="form-control" type="text">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </form>

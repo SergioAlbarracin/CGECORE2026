@@ -1,0 +1,23 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.CertificadoEfectivizacionTraslado
+@{
+    ViewData["Title"] = "Revierte Cargo";
+}
+<form asp-action="_RevierteCargoTotal">
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label asp-for="MotivoReversionCargo" class="control-label"></label>
+                <textarea asp-for="MotivoReversionCargo" id="compose-textarea" class="form-control" style="height: 300px; display: ;" placeholder="Describa su Motivo de Reversion del Cargo">
+                </textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Confirmar Reversion Cargo" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

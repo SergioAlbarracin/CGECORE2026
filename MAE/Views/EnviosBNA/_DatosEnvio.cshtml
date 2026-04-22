@@ -1,0 +1,66 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.EnviosBNA
+@{
+    ViewData["Title"] = "Completa Datos Envio BNA";
+}
+<form id="myForm" asp-action="_DatosEnvio">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input id="Id" type="hidden" value="@Model.Id" name="Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                <label class="control-label">Denominacion</label>
+                <input asp-for="Denominacion" class="form-control" type="text">
+                <span asp-validation-for="Denominacion" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Compensacion GT:</label>
+                <input asp-for="FechaCompensacion" class="form-control" type="date">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Pago GT:</label>
+                <input asp-for="FechaPagoGT" class="form-control" type="date">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Inicio TR:</label>
+                <input asp-for="FechaInicioTR" class="form-control" type="date">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Fecha Final TR:</label>
+                <input asp-for="FechaFinalTR" class="form-control" type="date">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="form-group">
+                <label class="control-label">Numeros SIDIF</label>
+                <input asp-for="NumerosSIDIF" class="form-control" type="text">
+                <span asp-validation-for="NumerosSIDIF" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="form-group">
+                <label class="control-label">Observaciones</label>
+                <input asp-for="Observaciones" class="form-control" type="text">
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Actualizar Datos Envio" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

@@ -1,0 +1,83 @@
+﻿@model IList<DAL.Models.ViaticosRenglonesDTO>
+
+@{
+    ViewData["Title"] = "Renglones de Requisitos de Liquidaciones DGS";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Renglones de Requisitos de Liquidaciones DGS">
+        <div class="input-group input-group-sm pull-right" style="max-width: 600px;">
+            @if (ViewBag.PermiteEditar == true)
+            {
+@*             <input type="checkbox" id="copiaRenglonAnterior" checked="checked" style="vertical-align:middle" />
+                <label for="propertyname">Copia Renglon Anterior</label>
+ *@                <a onclick="TildarPersonas(@ViewBag.CabeceraId)" class="btn btn-primary btn-sm" style="margin-left:10px;">
+                    <i class="fa fa-plus"></i><span class="hidden-xs">  Tildar Personas</span>
+                </a>
+@*                 <a onclick="crearRenglon('?Id=@ViewBag.CabeceraId&CopiaAnterior='+document.getElementById('copiaRenglonAnterior').checked)" class="btn btn-info btn-sm" style="margin-left:10px;">
+                    <i class="fa fa-plus"></i><span class="hidden-xs">  Nuevo Renglon</span>
+                </a>
+                <a onclick="ImportarDesdeExcel(@ViewBag.CabeceraId)" class="btn btn-success btn-sm" style="margin-left:5px;">
+                    <i class="fa fa-file-excel-o"></i><span class="hidden-xs">  Importa Desde Excel</span>
+                </a>
+ *@            }
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ViaticosRenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ViaticosRenglonesTable;
+$(function () {
+    ViaticosRenglonesTable = $('#ViaticosRenglonesDataTable').DataTable({
+        order: [[3, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ViaticosRenglonesDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "DNI", title: "DNI"},
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "Observaciones", title: "Observaciones" },
+                        { data: "Menor", title: "Menor 40 Años" },
+                            { data: "Mayor", title: "Mayor 40 Años" },
+                        { data: "ConAsistencia", title: "Factor de Riesgo" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        // action = action + `<a datatoggle='tooltip' title='Editar' onclick="editRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesRenglones() {
+        ViaticosRenglonesTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Crea Renglon" function="crearRenglon" load-url="/LiquidacionesVariasDGS/_CreateRenglon/" size="Large"></modal>
+    <modal title="Edita Renglon" function="editRenglon" load-url="/LiquidacionesVariasDGS/_EditRenglon/" size="Large"></modal>
+    <modal title="Importar Desde Excel" function="ImportarDesdeExcel" load-url="/LiquidacionesVariasDGS/_ImportaDesdeExcel/" size="Medium"></modal>
+    <modal title="Tildar Personas de la Unidad" function="TildarPersonas" load-url="/LiquidacionesVariasDGS/_TildarPersonas/" size="Large"></modal>
+}

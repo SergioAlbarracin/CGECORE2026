@@ -1,0 +1,38 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.PresentacionesGanancias
+@{
+    ViewData["Title"] = "Importa Archivos Formularios 572 AFIP";
+}
+    <form asp-action="_Importa572" method="post" enctype="multipart/form-data" >
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3>Archivos a Importar</h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="archivo1" class="control-label">Selecciona Archivo XML</label>
+                            <input type="file" name="ArchivoXML" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="archivo2" class="control-label">Selecciona Archivo PDF</label>
+                            <input type="file" name="ArchivoPDF" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="col-md-12">
+                    <a asp-action="Index" class="btn btn-default">Cancelar</a>
+                    <input type="submit" value="Importar Archivos" class="btn btn-primary pull-right" />
+                </div>
+            </div>
+        </div>
+    </form>

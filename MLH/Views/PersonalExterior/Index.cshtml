@@ -1,0 +1,103 @@
+﻿@model IList<DAL.Models.LegajosExteriorDTO>
+
+@{
+    ViewData["Title"] = "Listado de Legajos Exterior";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+<style>
+    .input-group a {
+        margin-left: 5px;
+    }
+</style>
+
+
+<div class="box box-info">
+    <box-header title="Listado de Recibos">
+        <div class="input-group input-group-sm pull-right">
+            <a onclick="nuevoPersonal()" class="btn btn-success btn-sm">
+                <i class="fa fa-plus"></i><span class="hidden-xs"> Nuevo Personal Exterior</span>
+            </a>
+            <select id="liquidacionId" asp-items="@ViewBag.Liquidaciones" width="250px" name="liquidacion"></select>
+            <a onclick="reporteExterior('?liquidacionId='+document.querySelector('#liquidacionId').value)" class="btn btn-success btn-sm">
+                <i class="fa fa-print"><span class="hidden-xs"> Reporte</span></i>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a onclick="ImportaExcel()" class="btn btn-warning btn-sm">
+                <i class="fa fa-upload"><span class="hidden-xs"> Importa Excel</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="LegajosDataTable"></table>
+    </div>
+</div>
+<div id="listadoeventos">
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var LegajosTable = $('#LegajosDataTable').DataTable({
+        order: [[1, 'asc'],[2,'asc']],
+        columnDefs: [{ targets: [5,6,7,8], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 10,
+                ajax: {
+                    url: '@Url.Action("LegajosDataTable")',
+                    type: "POST",
+                    data: function (d) {
+                        d.FiltroId = $("#FiltroId").val();
+                    }
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Categoria", title: "Categoria"},
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "DNI", title: "DNI" },
+                    { data: "Pais", title: "Pais" },
+                    { data: "Desde", title: "Desde" },
+                    { data: "Hasta", title: "Hasta" },
+                        { data: "DesdeME", title: "Desde ME" },
+                        { data: "HastaME", title: "Hasta ME" },
+                        {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                            var action = '';
+                            action = action + `<a datatoggle='tooltip' title='Editar Datos Exterior' onclick="editExterior(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                            action = action + `<a datatoggle='tooltip' title='Ver Eventos' onclick="verEventos(${row['Id']})" class="btn btn-warning btn-xs"><i class="fa fa-calendar-check-o"></i></a>`;
+                        return action;
+                        }
+                 }]
+         });
+    $("#FiltroId").change(function () {
+        LegajosTable.draw();
+    });
+    }
+)
+    function verEventos(id) {
+        $.ajax({
+            url: "/PersonalExterior/_Eventos",
+            data: {
+                id: id
+            },
+            type: "GET",
+            dataType: "html",
+            success: function (data) {
+                $('#listadoeventos').html(data);
+            },
+            error: function (xhr, status) {
+                alert("Sorry, there was a problem!");
+            }
+        })
+    }
+</script>
+<modal title="Nuevo Personal Exterior" function="nuevoPersonal" load-url="/PersonalExterior/_Create/" size="Large"></modal>
+<modal title="Edita Datos Exterior" function="editExterior" load-url="/PersonalExterior/_Edit/" size="Large" callback-modal="true"></modal>
+<modal title="Reporte del Personal En El Exterior" function="reporteExterior" load-url="/PersonalExterior/_Reporte/" size="Large"></modal>
+<modal title="Importa Personal Exterior Desde Excel" function="ImportaExcel" load-url="PersonalExterior/_ImportaExcel/" size="Large"></modal>
+<modal title="Ver Eventos Exterior" function="verEventos" load-url="/PersonalExterior/_Eventos/" size="Large"></modal>
+

@@ -1,0 +1,73 @@
+﻿@model IList<DAL.Models.AprobacionRenglonesDTO>
+
+@{
+    ViewData["Title"] = "Gestion de Aprobacion DGS";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-success">
+    <box-header title="Renglones de la Aprobacion DGS">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="Recalcula(@ViewBag.CabeceraId)" class="btn btn-success btn-sm" style="margin-left:5px;">
+                <i class="fa fa-calculator"></i><span class="hidden-xs">  Recalcula</span>
+            </a>
+        </div>
+    </box-header>
+    <input type="hidden" value="@ViewBag.CabeceraId" id="CabeceraId" />
+    <div id="opcionSeleccionada">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="ApruebaRenglonesDataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var ApruebaRenglonesTable;
+$(function () {
+    ApruebaRenglonesTable = $('#ApruebaRenglonesDataTable').DataTable({
+        order: [[1, 'asc'], [4, 'asc']],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("ApruebaRenglonesDataTable")',
+                    data: {
+                        id: $('#CabeceraId').val()
+                    },
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Descripcion", title: "Descripcion" },
+                    { data: "DNI", title: "DNI"},
+                    { data: "Grado", title: "Grado" },
+                    { data: "Apellido", title: "Apellido"},
+                    { data: "Nombres", title: "Nombres" },
+                    { data: "Menor", title: "Menor a 40" },
+                    { data: "Mayor", title: "Mayor a 40" },
+                    { data: "ConAsistencia", title: "Factor Riesgo" },
+                    { data: "Importe", render: $.fn.dataTable.render.number(',', '.', 2, '$'), title: "Importe" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editRenglon(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                            action = action + `<a datatoggle='tooltip' title='No Aprobar Este Renglon' onclick="deleteRenglon(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i></a>`;
+                                return action;
+                    }
+                 }]
+         });
+    }
+
+)
+    function updateTablesRenglones() {
+        ApruebaRenglonesTable.draw();
+        $('.modal').modal('hide');
+    }
+</script>
+@if (ViewBag.PermiteEditar == true)
+{
+    <modal title="Edita Renglon" function="editRenglon" load-url="/AprobacionDGS/_EditRenglon/" size="Large"></modal>
+    <modal title="No Aprobar Renglon" function="deleteRenglon" load-url="/AprobacionDGS/_DeleteRenglon/" size="Medium"></modal>
+    <modal title="Recalcula" function="Recalcula" load-url="/AprobacionDGS/_Recalcula/" size="Medium"></modal>
+}

@@ -1,0 +1,85 @@
+﻿@using Commons.HtmlHelpers
+@model DAL.Models.DGSTildaRenglonesDTO
+
+@{
+    ViewData["Title"] = "Tildar Personas";
+}
+<form asp-action="_TildarPersonas" data-ajax='true' data-ajax-success='updateTablesRenglones();' data-ajax-failure='xhrError' >
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="box box-primary box-solid">
+        <div class="box-header with-border">
+            <h3 class="box-title">Tilde Las Personas a Incluirse en el Requerimiento</h3>
+        </div>
+        <div class="box-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            Tildar
+                        </th>
+                        <th>
+                            Grado
+                        </th>
+                        <th>
+                            DNI
+                        </th>
+                        <th>
+                            Apellido
+                        </th>
+                        <th>
+                            Nombres
+                        </th>
+                        <th>
+                            Menor a 40
+                        </th>
+                        <th>
+                            Mayor a 40
+                        </th>
+                        <th>
+                            Factor de Riesgo
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int n = 0; n <= Model.Renglones.Count - 1; n++)
+                    {
+                        var item = Model.Renglones[n];
+                        <tr>
+                            <td>
+                                <input type="hidden" name="Renglones[@n].Id" value="@item.Id" />
+                                <input type="checkbox" name="Renglones[@n].Selecciona" checked="@item.Selecciona" value="true" id="Renglones[@n].Selecciona" />
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.Grado)
+                            </td>
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.DNI)
+                            </td>
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.Apellido)
+                            </td>
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.Nombres)
+                            </td>
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.Menor40)
+                            </td>
+                            <td>
+                                    @Html.DisplayFor(modelItem => item.Mayor40)
+                            </td>
+                            <td>
+                                <input type="checkbox" name="Renglones[@n].FactorRiesgo" checked="@item.FactorRiesgo" value="true" id="Renglones[@n].FactorRiesgo" />
+                            <td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <a asp-action="Index" class="btn btn-default">Cancelar</a>
+            <input type="submit" value="Guardar Personas Seleccionadas" class="btn btn-primary pull-right" />
+        </div>
+    </div>
+</form>

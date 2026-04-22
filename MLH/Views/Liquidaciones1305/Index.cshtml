@@ -1,0 +1,60 @@
+﻿@model IList<DAL.Models.LiquidacionesDTO>
+
+@{
+    ViewData["Title"] = "ABM de Liquidaciones 1305";
+    ViewData["BackArrow"] = "/Home/Index";
+}
+
+
+<div class="box box-info">
+    <box-header title="Listado de Liquidaciones 1305">
+        <div class="input-group input-group-sm pull-right" style="max-width: 300px;">
+            <a onclick="crearLiquidacion1305()" class="btn btn-info btn-sm">
+                <i class="fa fa-plus"><span class="hidden-xs"> Nueva Liquidacion</span></i>
+            </a>
+        </div>
+    </box-header>
+    <div class="box-body">
+        <table class="table table-hover table-condensed tableresponsive table-striped table-bordered" id="Liquidaciones1305DataTable"></table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function () {
+    var Liquidaciones1305Table = $('#Liquidaciones1305DataTable').DataTable({
+        order: [[1, 'desc']],
+        columnDefs: [{ targets: [1,2], render: function (data) { return moment(data).format('DD/MM/YYYY'); } }],
+        serverSide: true,
+        processing: true,
+        pageLength: 25,
+                ajax: {
+                    url: '@Url.Action("Liquidaciones1305DataTable")',
+                    type: "POST",
+                      },
+        rowId: 'Id',
+        columns: [
+                    { data: "Nombre", title: "Nombre"},
+                    { data: "FechaAperturaSubida", title: "Apertura"},
+                    { data: "FechaCierreSubida", title: "Cierre" },
+                    {
+                        "title": "Acciones",
+                        "sortable": false,
+                        "render": function(data, type, row) {
+                                    var action = '';
+                                        action = action + `<a datatoggle='tooltip' title='Editar' onclick="editLiquidacion1305(${row['Id']})" class="btn btn-info btn-xs"><i class="fa fa-edit"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Carga Periodos Liquidados a Procesar' onclick="CargaPeriodos(${row['Id']})" class="btn btn-primary btn-xs"><i class="fa fa-upload"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Liquida 1305' onclick="Liquidacion1305(${row['Id']})" class="btn btn-danger btn-xs"><i class="fa fa-calculator"></i></a>`;
+                                        action = action + `<a datatoggle='tooltip' title='Reporte Liquidacion' onclick="ReporteLiquidacion1305(${row['Id']})" class="btn bg-purple btn-xs"><i class="fa fa-print"></i></a>`;
+                            return action;
+                    }
+                 }]
+         });
+    }
+
+)
+</script>
+<modal title="Agrega Nueva Liquidacion 1305" function="crearLiquidacion1305" load-url="/Liquidaciones1305/_Create/" size="Large"></modal>
+<modal title="Edita Liquidacion 1305" function="editLiquidacion1305" load-url="/Liquidaciones1305/_Edit/" size="Large"></modal>
+<modal title="Cargas Periodos Liquidados a Procesar" function="CargaPeriodos" load-url="/Liquidaciones1305/_CargaPeriodos/" size="Medium"></modal>
+<modal title="Liquidacion de 1305" function="Liquidacion1305" data-conf='Seguro de Liquidar 1305?' load-url="/Liquidaciones1305/_Liquida1305/" size="Medium" load-text="La Liquidacion Puede Demorar Unos Minutos..."></modal>
+<modal title="Reporte de Liquidacion" function="ReporteLiquidacion1305" load-url="/Liquidaciones1305/_ReporteLiquidacion/" size="Large"></modal>
